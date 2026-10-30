@@ -28,7 +28,7 @@ const App = {
   // 딥링크 상태 — 현재 슬라이드 패널이 표시 중인 엔티티 (있을 때)
   _deepLink: null, // { type, id }
   // 딥링크 가능한 엔티티 화이트리스트
-  DEEPLINK_TYPES: ['tasks', 'content', 'timeline'],
+  DEEPLINK_TYPES: ['tasks', 'content', 'timeline', 'exhibitions'],
 
   async init() {
     // 세션 확인
@@ -275,6 +275,7 @@ const App = {
       audit: '변경 이력',
       'bulk-delete': '대량 삭제 (관리자)',
       'brand-guide': '브랜드 메시지 가이드',
+      exhibitions: '전시회',
     };
     // 브레드크럼 업데이트
     const currentEl = document.getElementById('topbar-current');
@@ -302,6 +303,7 @@ const App = {
       audit: AuditView,
       'bulk-delete': typeof AdminBulkView !== 'undefined' ? AdminBulkView : null,
       'brand-guide': typeof BrandGuideView !== 'undefined' ? BrandGuideView : null,
+      exhibitions: typeof ExhibitionsView !== 'undefined' ? ExhibitionsView : null,
     };
 
     if (views[view]) views[view].render();
@@ -377,6 +379,8 @@ const App = {
         }
         if (item && typeof TimelineView !== 'undefined') TimelineView.openForm(item);
         else this.toast('해당 타임라인 항목을 찾을 수 없습니다.', 'error');
+      } else if (type === 'exhibitions') {
+        if (typeof ExhibitionsView !== 'undefined') ExhibitionsView.openDetail(id);
       }
     } catch (e) {
       console.error('딥링크 오픈 실패:', e);

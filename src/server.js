@@ -16,6 +16,9 @@ app.use(cookieParser());
 // 정적 파일 (login.html은 인증 없이 접근)
 app.use('/task', express.static(path.join(__dirname, '..', 'public')));
 
+// 전시회 파일은 권한 확인을 거치는 API(/task/api/exhibitions/files/:id)로만 내려준다
+app.use('/task/uploads/_exhibitions', (req, res) => res.status(404).end());
+
 // 업로드 파일 정적 제공
 app.use('/task/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
@@ -41,6 +44,7 @@ app.use('/task/api/weekly-reports', require('./routes/weekly_reports'));
 app.use('/task/api/team-activity', require('./routes/team_activity'));
 app.use('/task/api/admin', require('./routes/admin'));
 app.use('/task/api/brand-guide', require('./routes/brand_guide'));
+app.use('/task/api/exhibitions', require('./routes/exhibitions'));
 
 // 메타 API (제품, 대시보드)
 const authMiddleware = require('./middleware/auth');
@@ -282,6 +286,9 @@ app.get('/task/api/search', authMiddleware, async (req, res, next) => {
 app.get('/task/calendar', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'public', 'team-calendar.html'));
 });
+
+// 전시회 화면 바로가기 (사이드바 정식 노출 전 테스트용 주소)
+app.get('/task/exhibitions', (req, res) => res.redirect('/task/#/exhibitions'));
 
 // SPA 폴백: /task로 접근 시 index.html
 app.get('/task', (req, res) => {
