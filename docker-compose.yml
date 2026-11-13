@@ -33,6 +33,10 @@ services:
       LLM_API_URL: ${LLM_API_URL:-}
       LLM_MODEL:   ${LLM_MODEL:-llama3.1:8b}
       LLM_API_KEY: ${LLM_API_KEY:-}
+      # 직원 공유 꾸러미 슬랙 자동 게시 (.env 주입, 미설정 시 기능만 꺼짐)
+      SLACK_BOT_TOKEN:          ${SLACK_BOT_TOKEN:-}
+      SLACK_SHARE_CHANNEL:      ${SLACK_SHARE_CHANNEL:-}
+      SLACK_SHARE_REMIND_HOURS: ${SLACK_SHARE_REMIND_HOURS:-6}
     depends_on:
       # DB가 실제로 준비된 뒤에 기동 (재부팅 시 마이그레이션 실패 방지)
       db:

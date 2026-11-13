@@ -2,6 +2,7 @@ const express = require('express');
 const db = require('../db');
 const authMiddleware = require('../middleware/auth');
 const auditMiddleware = require('../middleware/audit');
+const slackShare = require('../services/slack_share');
 
 const router = express.Router();
 
@@ -154,6 +155,7 @@ router.post('/', auditMiddleware('content_items'), async (req, res, next) => {
         publish_date || null, finalContentId, finalInflowUrl || null, finalShortUrl || null,
         publish_url || null, status || 'planned', memo || null, req.user.id]);
 
+    slackShare.onContentSaved(rows[0]);
     res.json({ data: rows[0], message: '콘텐츠가 추가되었습니다.' });
   } catch (err) { next(err); }
 });
@@ -201,6 +203,50 @@ router.post('/batch', auditMiddleware('content_items'), async (req, res, next) =
       items.push(rows[0]);
     }
     res.json({ data: items, message: `${items.length}개 콘텐츠가 생성되었습니다.` });
+  } catch (err) { next(err); }
+});
+
+// ───────── 직원 공유 요청 꾸러미 (슬랙) ─────────
+// '/:id' 라우트보다 먼저 등록해야 'share-package'가 id로 잡히지 않는다.
+
+// 꾸러미 조회: ?key=<주제 또는 item:id>
+router.get('/share-package', async (req, res, next) => {
+  try {
+    const key = String(req.query.key || '').trim();
+    if (!key) return res.status(400).json({ error: 'key가 필요합니다.' });
+    const { rows } = await db.query('SELECT * FROM share_packages WHERE topic_key = $1', [key]);
+    res.json({ data: rows[0] || null, slackConfigured: slackShare.isConfigured() });
+  } catch (err) { next(err); }
+});
+
+// 꾸러미 저장 (없으면 생성) 후 슬랙 동기화
+router.put('/share-package', auditMiddleware('share_packages'), async (req, res, next) => {
+  try {
+    const { key, enabled, summary, comment_examples, repost_text } = req.body;
+    const topicKey = String(key || '').trim();
+    if (!topicKey) return res.status(400).json({ error: 'key가 필요합니다.' });
+    await db.query(`
+      INSERT INTO share_packages (topic_key, enabled, summary, comment_examples, repost_text, created_by)
+      VALUES ($1,$2,$3,$4,$5,$6)
+      ON CONFLICT (topic_key) DO UPDATE SET
+        enabled=EXCLUDED.enabled, summary=EXCLUDED.summary,
+        comment_examples=EXCLUDED.comment_examples, repost_text=EXCLUDED.repost_text,
+        updated_at=NOW()
+    `, [topicKey, Boolean(enabled), summary || null, comment_examples || null,
+        repost_text || null, req.user.id]);
+    // 저장 시점에 이미 링크가 있으면 바로 게시. 슬랙 응답까지 기다려 결과를 화면에 보여 준다.
+    const pkg = await slackShare.syncByTopicKey(topicKey);
+    res.json({ data: pkg, slackConfigured: slackShare.isConfigured(), message: '공유 요청 설정이 저장되었습니다.' });
+  } catch (err) { next(err); }
+});
+
+// 실패 후 다시 보내기
+router.post('/share-package/:id/sync', async (req, res, next) => {
+  try {
+    const { rows } = await db.query('SELECT topic_key FROM share_packages WHERE id = $1', [req.params.id]);
+    if (rows.length === 0) return res.status(404).json({ error: '공유 요청을 찾을 수 없습니다.' });
+    const pkg = await slackShare.syncByTopicKey(rows[0].topic_key);
+    res.json({ data: pkg, slackConfigured: slackShare.isConfigured() });
   } catch (err) { next(err); }
 });
 
@@ -280,6 +326,8 @@ router.put('/:id', auditMiddleware('content_items'), async (req, res, next) => {
       return res.status(404).json({ error: '콘텐츠를 찾을 수 없습니다.' });
     }
 
+    // 배포 완료 URL이 붙거나 바뀌면 직원 공유 꾸러미를 슬랙에 게시 또는 수정
+    slackShare.onContentSaved(rows[0], prev);
     res.json({ data: rows[0], message: '콘텐츠가 수정되었습니다.' });
   } catch (err) { next(err); }
 });
@@ -295,6 +343,7 @@ router.delete('/:id', auditMiddleware('content_items'), async (req, res, next) =
       return res.status(404).json({ error: '콘텐츠를 찾을 수 없습니다.' });
     }
 
+    slackShare.onContentSaved(rows[0]);
     res.json({ data: rows[0], message: '콘텐츠가 삭제되었습니다.' });
   } catch (err) { next(err); }
 });

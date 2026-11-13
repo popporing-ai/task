@@ -504,6 +504,7 @@ const ContentView = {
           <label>메모</label>
           <textarea id="f-memo" placeholder="메모">${escHtml(item?.memo || '')}</textarea>
         </div>
+        ${this._shareSectionHtml(item)}
       </div>
     `;
 
@@ -630,13 +631,16 @@ const ContentView = {
       };
       if (!data.title) { App.toast('제목을 입력해주세요.', 'error'); return false; }
       try {
+        let saved;
         if (isEdit) {
-          await API.put(`/content/${item.id}`, data);
+          saved = (await API.put(`/content/${item.id}`, data))?.data;
           App.toast('수정되었습니다.', 'success');
         } else {
-          await API.post('/content', data);
+          saved = (await API.post('/content', data))?.data;
           App.toast('추가되었습니다.', 'success');
         }
+        // 직원 공유 요청 — 콘텐츠 저장 뒤에 주제 기준으로 저장 (저장 결과의 주제를 키로 사용)
+        if (saved) await this._saveShare(saved);
         if (data.publish_date) this.month = data.publish_date.slice(0, 7);
         this.render();
 
@@ -715,6 +719,8 @@ const ContentView = {
       if (shortInput) shortInput.value = '';
     });
 
+    this._bindShareSection(item);
+
     // 인라인 제품 추가 UI 이벤트 (단일/일괄 모드 공용)
     document.querySelectorAll('.btn-inline-add-prod').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -768,6 +774,116 @@ const ContentView = {
         }
       });
     });
+  },
+
+  // ───────── 직원 공유 요청 (슬랙 꾸러미) ─────────
+  // 꾸러미는 주제 단위. 주제가 없는 단독 콘텐츠는 'item:<id>'를 키로 쓴다 (서버와 동일 규칙).
+  _shareKey(item) {
+    const t = item?.topic && String(item.topic).trim();
+    return t ? t : (item?.id ? `item:${item.id}` : null);
+  },
+
+  _shareSectionHtml(item) {
+    const hint = 'font-size:11px;color:var(--color-text-hint);margin-top:4px;';
+    return `
+      <div class="form-group cc-share-box" style="border-top:1px solid var(--color-border);padding-top:16px;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="f-share-enabled">
+          직원 공유 요청 (슬랙에 꾸러미 올리기)
+        </label>
+        <div style="${hint}">배포 완료 URL을 저장하면 직원 채널에 링크와 문구가 자동으로 올라갑니다. 같은 주제는 메시지 1건으로 묶이고, 채널 링크가 추가되면 그 메시지가 수정됩니다. 링크드인, 페이스북, 유튜브, 블로그 링크만 들어갑니다.</div>
+        <div id="f-share-fields" style="display:none;margin-top:12px;">
+          <div class="form-group">
+            <label>한 줄 요약</label>
+            <input type="text" id="f-share-summary" placeholder="직원이 무엇을 공유하는지 한 줄로">
+          </div>
+          <div class="form-group">
+            <label>댓글 방향 예시 (한 줄에 하나)</label>
+            <textarea id="f-share-comments" rows="3" placeholder="현장 담당자 입장에서 공감한 점&#10;본인 업무와 연결되는 한 줄"></textarea>
+          </div>
+          <div class="form-group">
+            <label>리포스트 문구</label>
+            <input type="text" id="f-share-repost" placeholder="예: 우리 팀이 같이 만든 결과물입니다">
+            <div style="${hint}">#버넥트임직원 표기는 자동으로 붙습니다.</div>
+          </div>
+          <div style="${hint}" id="f-share-scope">${item?.topic ? '이 설정은 같은 주제의 모든 채널 콘텐츠에 함께 적용됩니다.' : ''}</div>
+          <div id="f-share-status" style="font-size:12px;margin-top:8px;"></div>
+        </div>
+      </div>
+    `;
+  },
+
+  _renderShareStatus(pkg, slackConfigured) {
+    const el = document.getElementById('f-share-status');
+    if (!el) return;
+    const fmt = (d) => new Date(d).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    let html = '';
+    if (!slackConfigured) {
+      html = '<span style="color:var(--color-text-hint);">서버에 슬랙 연결이 아직 설정되지 않아 저장만 되고 게시되지 않습니다.</span>';
+    } else if (pkg?.last_error) {
+      html = `<span style="color:#D64545;">슬랙 전송 실패: ${escHtml(pkg.last_error)}</span>
+        <button type="button" class="btn btn-default" id="f-share-retry" style="margin-left:8px;padding:4px 10px;font-size:12px;">다시 보내기</button>`;
+    } else if (pkg?.slack_ts) {
+      const remind = pkg.reminder_sent_at ? `, 리마인드 ${fmt(pkg.reminder_sent_at)}` : '';
+      html = `<span style="color:#2E8B57;">슬랙에 게시됨 ${fmt(pkg.posted_at)}${remind}</span>`;
+    } else if (pkg?.enabled) {
+      html = '<span style="color:var(--color-text-hint);">공유 대상 채널의 배포 완료 URL이 저장되면 게시됩니다.</span>';
+    }
+    el.innerHTML = html;
+    document.getElementById('f-share-retry')?.addEventListener('click', async () => {
+      try {
+        const res = await API.post(`/content/share-package/${pkg.id}/sync`);
+        this._renderShareStatus(res.data, res.slackConfigured);
+        App.toast(res.data?.last_error ? '다시 보내기 실패' : '슬랙에 반영했습니다.', res.data?.last_error ? 'error' : 'success');
+      } catch (e) { App.toast(e.message || '다시 보내기 실패', 'error'); }
+    });
+  },
+
+  async _bindShareSection(item) {
+    const cb = document.getElementById('f-share-enabled');
+    const fields = document.getElementById('f-share-fields');
+    if (!cb || !fields) return;
+    this._shareLoaded = null;
+    cb.addEventListener('change', () => { fields.style.display = cb.checked ? '' : 'none'; });
+
+    const key = this._shareKey(item);
+    if (!key) return;
+    try {
+      const res = await API.get(`/content/share-package?key=${encodeURIComponent(key)}`);
+      const pkg = res?.data;
+      this._shareLoaded = pkg || null;
+      if (pkg) {
+        cb.checked = !!pkg.enabled;
+        fields.style.display = pkg.enabled ? '' : 'none';
+        document.getElementById('f-share-summary').value = pkg.summary || '';
+        document.getElementById('f-share-comments').value = pkg.comment_examples || '';
+        document.getElementById('f-share-repost').value = pkg.repost_text || '';
+      }
+      this._renderShareStatus(pkg, res?.slackConfigured);
+    } catch { /* 조회 실패해도 콘텐츠 편집은 계속 가능 */ }
+  },
+
+  async _saveShare(saved) {
+    const cb = document.getElementById('f-share-enabled');
+    if (!cb) return;
+    // 한 번도 켠 적 없고 지금도 꺼져 있으면 아무것도 만들지 않는다
+    if (!cb.checked && !this._shareLoaded) return;
+    const key = this._shareKey(saved);
+    if (!key) return;
+    try {
+      const res = await API.put('/content/share-package', {
+        key,
+        enabled: cb.checked,
+        summary: document.getElementById('f-share-summary').value.trim() || null,
+        comment_examples: document.getElementById('f-share-comments').value.trim() || null,
+        repost_text: document.getElementById('f-share-repost').value.trim() || null,
+      });
+      const pkg = res?.data;
+      if (pkg?.last_error) App.toast(`슬랙 전송 실패: ${pkg.last_error}`, 'error');
+      else if (cb.checked && pkg?.slack_ts && !this._shareLoaded?.slack_ts) App.toast('직원 채널에 꾸러미를 올렸습니다.', 'success');
+    } catch (e) {
+      App.toast(`공유 요청 저장 실패: ${e.message || '알 수 없는 오류'}`, 'error');
+    }
   },
 
   _updateInflowUrl(contentId) {

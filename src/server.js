@@ -329,5 +329,7 @@ async function runMigrations() {
 runMigrations().catch(e => console.error('Migration failed:', e.message)).finally(() => {
   app.listen(PORT, () => {
     console.log(`Task 서버 실행 중: http://localhost:${PORT}/task`);
+    // 직원 공유 꾸러미 리마인드 (슬랙 토큰 미설정 시 꺼짐)
+    require('./services/slack_share').startReminderLoop();
   });
 });
