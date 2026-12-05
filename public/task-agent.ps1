@@ -47,15 +47,36 @@ function Send-Agent($path, $obj) {
   $utf8.GetString($r.RawContentStream.ToArray()) | ConvertFrom-Json
 }
 
-function Invoke-Claude($system, $prompt) {
+# A reference folder named on the web page is used only after the person at this PC says yes, once per folder.
+# The answer is kept in config.json on this PC, so the server alone can never point Claude at a new folder.
+function Approve-Dir($d) {
+  $c = [IO.File]::ReadAllText($cfgPath, $utf8) | ConvertFrom-Json
+  $ok = @($c.approved | Where-Object { $_ })
+  if ($ok -contains $d) { return $true }
+  $msg = "The marketing task tool asks to let Claude read files in this folder as reference material for drafts:`n`n$d`n`nAllow? (asked once per folder)"
+  if ((New-Object -ComObject WScript.Shell).Popup($msg, 0, 'task-agent', 4 + 32 + 4096) -ne 6) { return $false }
+  $c | Add-Member -Force -NotePropertyName approved -NotePropertyValue @($ok + $d)
+  [IO.File]::WriteAllText($cfgPath, ($c | ConvertTo-Json), $utf8)
+  $true
+}
+
+function Invoke-Claude($system, $prompt, $refDir) {
   $sysFile = Join-Path $dir 'system.txt'
   [IO.File]::WriteAllText($sysFile, $system, $utf8)
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $psi.FileName = $env:ComSpec   # claude may be claude.cmd (npm) or claude.exe
   # --safe-mode: no CLAUDE.md, hooks, plugins or MCP servers of this PC leak into the copy; login still works
   # --tools "": writing only, no file or shell access
-  $psi.Arguments = "/d /c claude -p --safe-mode --tools `"`" --system-prompt-file `"$sysFile`""
+  $tools = '--tools ""'
   $psi.WorkingDirectory = $dir
+  if ($refDir) {
+    if (-not (Test-Path -LiteralPath $refDir -PathType Container)) { throw "Reference folder not found on this PC: $refDir" }
+    if (-not (Approve-Dir $refDir)) { throw "Reference folder was not allowed on this PC: $refDir" }
+    # read-only tools; --restricted confines them to the working directory, which is the reference folder
+    $tools = '--restricted --tools Read,Glob,Grep --permission-prompts none'
+    $psi.WorkingDirectory = $refDir
+  }
+  $psi.Arguments = "/d /c claude -p --safe-mode $tools --system-prompt-file `"$sysFile`""
   $psi.UseShellExecute = $false
   $psi.CreateNoWindow = $true
   $psi.RedirectStandardInput = $true
@@ -77,9 +98,9 @@ function Invoke-Claude($system, $prompt) {
 
 while ($true) {
   try {
-    $job = (Send-Agent 'poll' @{}).data
+    $job = (Send-Agent 'poll' @{ v = 2 }).data
     if ($job) {
-      try { $res = @{ id = $job.id; result = (Invoke-Claude $job.system $job.prompt) } }
+      try { $res = @{ id = $job.id; result = (Invoke-Claude $job.system $job.prompt $job.ref_dir) } }
       catch { $res = @{ id = $job.id; error = "$_" } }
       Send-Agent 'result' $res | Out-Null
       continue

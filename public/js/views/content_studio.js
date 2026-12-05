@@ -39,7 +39,7 @@ const StudioShared = {
     }
     const cur = g.items.find(p => p.state === 'run');
     const sec = cur ? Math.floor((Date.now() - cur.startedAt) / 1000) : 0;
-    const expect = cur ? (this.EXPECT_SEC[cur.channel] || 35) : 35;
+    const expect = cur ? (cur.expect || this.EXPECT_SEC[cur.channel] || 35) : 35;
     const ended = g.items.filter(p => p.state === 'done' || p.state === 'error').length;
     const pct = Math.round((ended + Math.min(sec / expect, 0.95)) / g.items.length * 100);
     return `${steps} <span style="margin-left:10px;">${cur ? `${escHtml(this.label(cur.channel))} 작성 중 ${sec}초 · ` : ''}전체 약 ${pct}%</span>`;
@@ -180,6 +180,12 @@ const StudioView = {
                 </label>`).join('')}
             </div>
           </div>
+          ${s.agent && s.agent.thisDevice && s.agent.refDir && s.agent.refCapable && !(s.key && s.key.thisDevice) ? `<div class="form-group">
+            <label style="display:flex;align-items:center;gap:6px;font-weight:400;cursor:pointer;">
+              <input type="checkbox" id="st-use-refs" checked style="width:auto;">
+              내 PC 참고 폴더에서 자료를 찾아 씁니다 (${escHtml(s.agent.refDir)}) · 첫 채널이 1~3분 더 걸립니다
+            </label>
+          </div>` : ''}
           <div style="display:flex;align-items:center;gap:12px;">
             <button class="btn btn-primary" id="st-btn-generate">초안 생성</button>
             <span id="st-progress" style="font-size:13px;color:var(--color-text-secondary);"></span>
@@ -190,6 +196,7 @@ const StudioView = {
 
     document.getElementById('st-btn-agent')?.addEventListener('click', () => this.connectAgent());
     document.getElementById('st-btn-agent-del')?.addEventListener('click', () => this.disconnectAgent());
+    document.getElementById('st-btn-ref')?.addEventListener('click', () => this.openRefDir());
     document.getElementById('st-btn-key')?.addEventListener('click', () => this.openKeyForm());
     document.getElementById('st-btn-key-del')?.addEventListener('click', () => this.deleteKey());
     document.getElementById('st-btn-ideas').addEventListener('click', () => this.loadIdeas());
@@ -212,6 +219,11 @@ const StudioView = {
           <div class="settings-section-title">내 PC의 Claude 연결</div>
           <div class="settings-section-desc" style="margin-top:4px;">${state}</div>
           <div class="settings-section-desc" style="margin-top:6px;">연결한 계정과 연결한 브라우저에서만 쓸 수 있고, PC가 켜져 있어야 합니다. 사용량은 본인 Claude 구독 한도에서 차감됩니다. 아래 API 키를 등록해 두면 키가 먼저 쓰입니다.</div>
+          ${a && a.thisDevice ? `<div class="settings-section-desc" style="margin-top:10px;">
+            <b>참고 폴더</b> · ${a.refDir ? escHtml(a.refDir) : '지정하지 않았습니다'}
+            <a href="javascript:void(0)" id="st-btn-ref" style="margin-left:8px;color:var(--color-primary);">${a.refDir ? '변경' : '지정'}</a>
+            ${a.refDir && !a.refCapable ? '<div style="color:var(--color-warn-text);margin-top:4px;">이 PC의 도우미가 이전 버전이라 참고 폴더를 쓰지 못합니다. "다시 연결"로 설치 명령을 한 번 더 실행하세요.</div>' : ''}
+          </div>` : ''}
         </div>
         <div style="display:flex;gap:8px;flex-shrink:0;">
           <button class="btn btn-default" id="st-btn-agent">${a ? '다시 연결' : '내 PC 연결'}</button>
@@ -238,6 +250,25 @@ const StudioView = {
       <div class="settings-section-desc" style="margin-top:12px;">이 명령에는 내 연결 토큰이 들어 있습니다. 다른 사람에게 보내지 마세요. 이 창을 닫으면 다시 볼 수 없고, 필요하면 "다시 연결"로 새로 받습니다. 도우미는 PC를 켤 때 자동으로 실행됩니다.</div>`,
       async () => { await this.render(); });
     document.getElementById('sa-copy').addEventListener('click', () => StudioShared.copy(cmd));
+  },
+
+  openRefDir() {
+    const cur = StudioShared.status.agent.refDir;
+    App.openPanel('참고 폴더', `
+      <div class="settings-section-desc">이 PC에서 회사·제품 소개서, 사례, 보도자료를 모아 둔 폴더의 전체 경로를 넣으세요. 초안을 쓸 때 이 PC의 Claude Code가 그 폴더 안에서 주제와 관련된 파일을 찾아 읽고 내용의 근거로 씁니다.</div>
+      <div class="form-group" style="margin-top:12px;">
+        <label>폴더 경로</label>
+        <input type="text" id="sr-path" value="${escHtml(cur)}" placeholder="예: D:\\마케팅자료\\소개서" autocomplete="off">
+        <div class="settings-section-desc" style="margin-top:6px;">탐색기에서 폴더를 연 뒤 주소 표시줄을 눌러 복사하면 됩니다. 비워 두고 저장하면 해제됩니다.</div>
+      </div>
+      <div class="settings-section-desc">· 파일은 서버로 올라가지 않고 이 PC 안에서만 읽습니다. 지정한 폴더 밖은 읽지 못합니다.<br>· 폴더를 처음 쓸 때 이 PC 화면에 허용 여부를 묻는 창이 한 번 뜹니다(영문). "예"를 눌러야 읽습니다.<br>· PDF, 텍스트(md, txt, csv, html), 이미지를 읽습니다. PPT와 Word는 PDF로 저장해 넣어 주세요.<br>· 파일이 많으면 주제별 하위 폴더와 알아보기 쉬운 파일 이름이 찾는 데 도움이 됩니다.</div>`,
+      async () => {
+        try {
+          const res = await API.put('/studio/agent/ref-dir', { path: document.getElementById('sr-path').value });
+          App.toast(res.message, 'success');
+          await this.render();
+        } catch (e) { App.toast(e.message, 'error'); return false; }
+      });
   },
 
   async disconnectAgent() {
@@ -398,9 +429,11 @@ const StudioView = {
       topic,
       product_id: document.getElementById('st-product').value || null,
       brief: document.getElementById('st-brief').value.trim(),
+      use_refs: !!document.getElementById('st-use-refs')?.checked,
     };
     document.getElementById('st-btn-generate').disabled = true;
     const gen = StudioShared.gen = { topic, items: channels.map(channel => ({ channel, state: 'wait' })) };
+    if (base.use_refs) gen.items[0].expect = 150; // 폴더를 읽는 것은 첫 채널(원문)뿐이다
     const tick = setInterval(() => StudioShared.renderProgress(), 1000);
     window.onbeforeunload = (e) => { e.preventDefault(); return ''; }; // 생성 중 탭 닫기·새로고침 경고
 
