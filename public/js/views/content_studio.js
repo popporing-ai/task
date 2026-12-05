@@ -20,6 +20,55 @@ const StudioShared = {
     }
   },
 
+  // 초안 생성 진행 상태. 화면을 옮겨도 유지되고 AI 스튜디오, 검수·발행, 그 밖의 화면(아래쪽 알림)에 같이 보인다.
+  // ponytail: 채널 순서는 브라우저가 돌린다 — 탭을 닫거나 새로고침하면 남은 채널은 만들어지지 않는다(닫기 전 경고). 자주 문제되면 서버 대기열로 옮긴다.
+  gen: null, // { topic, items: [{channel, state: 'wait'|'run'|'done'|'error', error, startedAt}] }
+  EXPECT_SEC: { BL: 60 }, // 채널 1개 예상 시간(초). 없으면 35초. 퍼센트는 이 값으로 어림한다.
+
+  running() { return !!this.gen && this.gen.items.some(p => p.state === 'wait' || p.state === 'run'); },
+
+  progressHtml() {
+    const g = this.gen;
+    if (!g) return '';
+    const icon = { wait: '⬜', run: '⏳', done: '✅', error: '❌' };
+    const steps = g.items.map(p =>
+      `<span title="${escHtml(p.error || '')}">${escHtml(this.label(p.channel))} ${icon[p.state]}</span>`).join(' → ');
+    if (!this.running()) {
+      return steps + (g.items.some(p => p.state === 'done')
+        ? ' <a href="javascript:void(0)" onclick="App.navigate(\'content-review\')" style="margin-left:10px;color:var(--color-primary);">검수·발행으로 이동</a>' : '');
+    }
+    const cur = g.items.find(p => p.state === 'run');
+    const sec = cur ? Math.floor((Date.now() - cur.startedAt) / 1000) : 0;
+    const expect = cur ? (this.EXPECT_SEC[cur.channel] || 35) : 35;
+    const ended = g.items.filter(p => p.state === 'done' || p.state === 'error').length;
+    const pct = Math.round((ended + Math.min(sec / expect, 0.95)) / g.items.length * 100);
+    return `${steps} <span style="margin-left:10px;">${cur ? `${escHtml(this.label(cur.channel))} 작성 중 ${sec}초 · ` : ''}전체 약 ${pct}%</span>`;
+  },
+
+  renderProgress() {
+    const html = this.progressHtml();
+    const st = document.getElementById('st-progress');
+    if (st) st.innerHTML = html;
+    const rv = document.getElementById('rv-progress');
+    if (rv) {
+      rv.style.display = this.running() ? '' : 'none';
+      rv.innerHTML = this.running() ? `<b>"${escHtml(this.gen.topic)}" 초안 생성 중</b> · ${html}<div style="margin-top:4px;font-size:12px;">끝나면 아래 목록에 자동으로 나타납니다. 이 탭을 닫거나 새로고침하면 남은 채널은 만들어지지 않습니다.</div>` : '';
+    }
+    // 다른 화면에서는 아래쪽에 작은 알림으로 띄운다
+    let fl = document.getElementById('studio-float');
+    if (this.running() && !st && !rv) {
+      if (!fl) {
+        fl = document.createElement('div');
+        fl.id = 'studio-float';
+        fl.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:900;background:var(--color-surface,#fff);border:1px solid var(--color-border);border-radius:999px;padding:8px 16px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.12);cursor:pointer;white-space:nowrap;';
+        fl.title = '검수·발행으로 이동';
+        fl.addEventListener('click', () => App.navigate('content-review'));
+        document.body.appendChild(fl);
+      }
+      fl.innerHTML = '초안 생성 중 · ' + html;
+    } else if (fl) fl.remove();
+  },
+
   label(ch) { return this.status?.channels?.[ch]?.label || ch; },
 
   textOf(d) { return [d.hook, d.body, d.cta].filter(Boolean).join('\n\n'); },
@@ -65,7 +114,6 @@ const StudioShared = {
 // ─────────────────────────────────────────
 const StudioView = {
   ideas: [],
-  progress: null, // [{channel, state: 'wait'|'run'|'done'|'error', error}]
 
   async render() {
     const content = document.getElementById('content');
@@ -147,7 +195,8 @@ const StudioView = {
     document.getElementById('st-btn-ideas').addEventListener('click', () => this.loadIdeas());
     document.getElementById('st-btn-generate').addEventListener('click', () => this.generate());
     this._renderIdeas();
-    this._renderProgress();
+    document.getElementById('st-btn-generate').disabled = StudioShared.running();
+    StudioShared.renderProgress();
   },
 
   _agentCardHtml(s) {
@@ -340,6 +389,7 @@ const StudioView = {
 
   // 채널을 하나씩 순서대로 생성한다. 한 번에 한 채널만 호출해 게이트웨이 시간 초과를 피한다.
   async generate() {
+    if (StudioShared.running()) return;
     const topic = document.getElementById('st-topic').value.trim();
     const channels = [...document.querySelectorAll('.st-channel:checked')].map(cb => cb.value);
     if (!topic) { App.toast('주제를 입력해주세요.', 'error'); return; }
@@ -349,43 +399,35 @@ const StudioView = {
       product_id: document.getElementById('st-product').value || null,
       brief: document.getElementById('st-brief').value.trim(),
     };
-    const btn = document.getElementById('st-btn-generate');
-    btn.disabled = true;
-    this.progress = channels.map(channel => ({ channel, state: 'wait' }));
-    this._renderProgress();
+    document.getElementById('st-btn-generate').disabled = true;
+    const gen = StudioShared.gen = { topic, items: channels.map(channel => ({ channel, state: 'wait' })) };
+    const tick = setInterval(() => StudioShared.renderProgress(), 1000);
+    window.onbeforeunload = (e) => { e.preventDefault(); return ''; }; // 생성 중 탭 닫기·새로고침 경고
 
     let masterId = null;
-    for (const p of this.progress) {
+    for (const p of gen.items) {
       p.state = 'run';
-      this._renderProgress();
+      p.startedAt = Date.now();
+      StudioShared.renderProgress();
       try {
         const res = await StudioShared.ai('/studio/generate', { ...base, channel: p.channel, source_draft_id: masterId });
         p.state = 'done';
         if (!masterId) masterId = res.data.id;
+        // 검수·발행을 보고 있으면 방금 만든 초안을 목록에 바로 올린다
+        if (document.getElementById('rv-progress')) ContentReviewView.reload();
       } catch (e) {
         p.state = 'error';
         p.error = e.message;
       }
-      this._renderProgress();
     }
+    clearInterval(tick);
+    window.onbeforeunload = null;
+    StudioShared.renderProgress();
     if (document.getElementById('st-btn-generate')) document.getElementById('st-btn-generate').disabled = false;
-    const done = this.progress.filter(p => p.state === 'done').length;
-    const failed = this.progress.filter(p => p.state === 'error');
+    const done = gen.items.filter(p => p.state === 'done').length;
+    const failed = gen.items.filter(p => p.state === 'error');
     if (failed.length) App.toast(`${failed.length}개 채널 생성 실패: ${failed[0].error}`, 'error');
     else App.toast(`초안 ${done}개를 만들었습니다. 검수·발행에서 확인하세요.`, 'success');
-  },
-
-  _renderProgress() {
-    const el = document.getElementById('st-progress');
-    if (!el || !this.progress) return;
-    const icon = { wait: '⬜', run: '⏳', done: '✅', error: '❌' };
-    const allEnded = this.progress.every(p => p.state === 'done' || p.state === 'error');
-    el.innerHTML = this.progress.map(p =>
-      `<span title="${escHtml(p.error || '')}">${escHtml(StudioShared.label(p.channel))} ${icon[p.state]}</span>`
-    ).join(' → ')
-      + (allEnded && this.progress.some(p => p.state === 'done')
-        ? ' <a href="javascript:void(0)" id="st-go-review" style="margin-left:10px;color:var(--color-primary);">검수·발행으로 이동</a>' : '');
-    document.getElementById('st-go-review')?.addEventListener('click', () => App.navigate('content-review'));
   },
 };
 
@@ -410,12 +452,21 @@ const ContentReviewView = {
     this.renderBody();
   },
 
+  // 화면을 비우지 않고 목록만 다시 받아온다(생성이 끝난 초안 반영용)
+  async reload() {
+    try {
+      this.drafts = (await API.get('/studio/drafts')).data || [];
+      if (document.getElementById('rv-progress')) this.renderBody();
+    } catch { /* 다음 새로고침 때 보인다 */ }
+  },
+
   renderBody() {
     const content = document.getElementById('content');
     const count = st => this.drafts.filter(d => d.status === st).length;
     const list = this.drafts.filter(d => d.status === this.filter);
 
     content.innerHTML = `
+      <div id="rv-progress" style="display:none;max-width:960px;margin-bottom:12px;padding:12px 16px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface,#fff);font-size:13px;color:var(--color-text-secondary);"></div>
       <div class="filter-bar">
         ${Object.entries(this.STATUS).map(([st, label]) =>
           `<button class="filter-btn ${this.filter === st ? 'active' : ''}" data-st="${st}">${label} ${count(st)}</button>`).join('')}
@@ -432,6 +483,7 @@ const ContentReviewView = {
       this.filter = b.dataset.st;
       this.renderBody();
     }));
+    StudioShared.renderProgress();
     document.getElementById('rv-go-studio')?.addEventListener('click', () => App.navigate('studio'));
     content.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
       const d = this.drafts.find(x => x.id == b.closest('[data-draft]').dataset.draft);
