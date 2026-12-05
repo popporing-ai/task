@@ -90,7 +90,10 @@ function Invoke-Claude($system, $prompt, $refDir) {
   $bytes = $utf8.GetBytes($prompt)
   $p.StandardInput.BaseStream.Write($bytes, 0, $bytes.Length)
   $p.StandardInput.Close()
-  if (-not $p.WaitForExit(300000)) { $p.Kill(); throw 'Claude Code did not finish within 5 minutes' }
+  $done = $p.WaitForExit(300000)
+  # the writing rules are not left on this PC after the run
+  Remove-Item -LiteralPath $sysFile -Force -ErrorAction SilentlyContinue
+  if (-not $done) { $p.Kill(); throw 'Claude Code did not finish within 5 minutes' }
   $text = $out.Result.Trim()
   if ($p.ExitCode -ne 0 -or -not $text) { throw ("claude exit " + $p.ExitCode + ": " + ($err.Result + ' ' + $text).Trim()) }
   $text

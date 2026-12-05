@@ -3,6 +3,7 @@ const express = require('express');
 const db = require('../db');
 const authMiddleware = require('../middleware/auth');
 const ai = require('../services/ai_studio');
+const guide = require('../services/studio_guide');
 const contentRoutes = require('./content');
 
 const crypto = require('crypto');
@@ -54,48 +55,64 @@ router.post('/agent/result', agentAuth, async (req, res, next) => {
 router.use(authMiddleware);
 
 // 채널별 작성 기준. min/max 는 본문(오프닝+본문+CTA) 글자 수 기준이며 검수 화면 경고에도 쓴다.
+// 구조는 2026-12 조사(Orbit Media 블로그 설문, NN/g 웹 글쓰기 연구, LinkedIn Pages 공식 권고, Socialinsider·Buffer 참여율 데이터,
+// Mailchimp 제목 권고, 정보통신망법 시행령 별표 6)와 마케팅본부의 채널 운영 방침을 합친 것이다.
+// 국문 글자 수 범위는 데이터 출처가 없는 관행값이라 운영하면서 조정한다.
 const CHANNELS = {
   LI: {
-    label: '링크드인', min: 700, max: 1100, hashtags: 3, contentType: 'T',
-    guide: `- 첫 줄(hook)은 숫자나 역설로 스크롤을 멈추게 하는 한 문장.
-- 2~4줄마다 빈 줄을 넣어 호흡을 만든다. 현장 상황 공감 → 전환점(수치는 1개만) → 독자가 자기 현장에 적용할 관점 순서.
-- cta 는 "여러분의 현장에서는 어떻게 하고 계신가요?" 같은 질문형 1~2줄.
-- 해시태그는 정확히 3개(산업, 솔루션, 브랜드). 이모지는 쓰지 않거나 최소.
-- "안녕하세요"로 시작하지 말 것. 회사 공지나 제품 홍보 말투 금지.`,
+    label: '링크드인', min: 500, max: 1500, hashtags: 4, contentType: 'T', lang: 'en',
+    guide: `- 링크드인은 영문으로만 발행한다. hook, body, cta, 해시태그 모두 영어로 쓴다.
+- hook: 첫 1~2줄, 140자 안에 끝낸다("see more"로 접히기 전에 핵심이 보여야 한다). 최근 뉴스·이슈, 숫자 하나, 현장 문제 중 하나로 시작하고, 통념을 뒤집는 한 문장을 붙인다(예: 문제는 기기가 아니라 데이터가 어디로 가느냐다).
+- body 구조: 맥락 2~4줄(누구의 어떤 문제인가) → 근거 2~4줄(수치 하나 또는 현장 사례 하나) → 버넥트의 방식 2~3줄 → 독자가 자기 현장에 적용할 관점 2~3줄.
+- 1~3줄마다 줄을 바꾸고 블록 사이에 빈 줄을 둔다. 전체 30단어 이상, 보통 100~220단어.
+- cta: 질문 한 줄 또는 다음 행동 한 줄. 링크가 없어도 글이 완결되어야 한다. URL은 쓰지 않는다(발행할 때 사람이 붙인다).
+- 해시태그 3~5개. #VIRNECT 와 #PhysicalAI 를 포함한다.
+- 이모지는 쓰지 않거나 2개 이하. 인사말이나 회사 공지 말투로 시작하지 않는다. 제품 홍보만으로 채우지 않는다.`,
   },
   FB: {
-    label: '페이스북', min: 300, max: 500, hashtags: 2, contentType: 'T',
-    guide: `- 첫 줄(hook)은 실제 사람의 이야기처럼 시작한다. 전문 용어 금지.
-- 누구나 이해할 수 있는 이야기 4~5줄 → 해결과 결과 3줄(수치 1개 + 현장 반응).
-- cta 는 "자세한 내용 보기 👇" 처럼 링크 클릭을 유도하는 한 줄.
-- 이모지 2~3개. 보도자료 말투 금지.`,
+    label: '페이스북', min: 150, max: 400, hashtags: 4, contentType: 'T',
+    guide: `- 국문, 이야기체. 링크드인보다 짧다. 보도자료 말투 금지.
+- hook: 현장 장면, 인용문, 뉴스 한 줄 중 하나로 시작한다. 전문 용어 없이, 스크롤을 멈추게 하는 한 문장.
+- body 구조: 무슨 일이 있었고 누구에게 왜 중요한지 2~4줄 → 결과 1~2줄(숫자는 하나만).
+- cta: 한 줄. 전문은 첫 댓글의 블로그 글로 안내한다(예: "자세한 이야기는 첫 댓글 블로그에서 볼 수 있습니다"). 본문에 URL을 쓰지 않는다.
+- 이미지나 짧은 영상과 함께 올리는 글이다. 링크 없이도 내용이 이해되어야 한다.
+- 해시태그 4~5개. #버넥트 와 #피지컬AI 를 포함한다. 이모지는 2~3개 이하.`,
   },
   IG: {
-    label: '인스타그램', min: 250, max: 600, hashtags: 8, contentType: 'I',
-    guide: `- 첫 줄(hook)은 이미지와 함께 읽히는 짧은 한 문장.
-- 본문은 짧은 문단 3~4개. 한 문단에 한 가지 이야기.
-- cta 는 저장·문의·프로필 링크 중 하나를 구체적으로 요청.
-- 해시태그 6~10개(산업, 직무, 제품, 상황).`,
+    label: '인스타그램', min: 150, max: 400, hashtags: 5, contentType: 'I',
+    guide: `- hook: 125자 안에서 핵심 메시지를 한 문장으로 끝낸다(그 뒤는 접힌다).
+- body: 이미지나 캐러셀이 보여주는 것을 보충하는 맥락 2~4줄. 정보는 이미지에 싣고 캡션은 보충한다. 블로그 본문을 옮겨 붙이지 않는다.
+- cta: 프로필 링크, 저장, 질문 중 하나를 구체적으로 요청하는 한 줄. 본문에 URL을 쓰지 않는다.
+- 해시태그는 주제를 나타내는 3~5개만 단다(5개가 상한이다).`,
   },
   BL: {
-    label: '블로그', min: 1800, max: 2500, hashtags: 5, contentType: 'A',
-    guide: `- hook 은 글 제목이다. "[산업] [솔루션] 도입 사례: [구체적 수치]" 처럼 검색 키워드와 수치를 넣는다.
-- body 는 소제목(## )으로 나눈다: 현장 공감 → 문제 정의 → 솔루션(핵심 기능 2~3개, 결과 중심) → 도입 과정 → 결과(수치 먼저) 순서.
-- 이미지를 넣을 자리에 "[이미지: 내용 설명, 권장 비율]" 한 줄을 2곳 넣는다.
-- cta 는 문의·데모 신청을 유도하는 마무리 문단.`,
+    label: '블로그', min: 1800, max: 3200, hashtags: 6, contentType: 'A',
+    guide: `- hook 은 글 제목이다. 검색할 만한 핵심 키워드와 구체적인 대상·결과를 앞쪽에 둔다. 키워드를 나열하거나 반복하지 않는다.
+- body 첫 문단(2~4문장)에 결론이나 핵심 답을 먼저 쓴다. 이 문단만 읽어도 요지를 알 수 있어야 한다. "안녕하세요, 버넥트입니다."로 시작해도 되지만 인사는 한 줄로 끝낸다.
+- body 는 소제목(## ) 3~5개로 나눈다. 순서: 현장이 겪는 문제 → 현장에서 쓰는 방식(핵심 기능 2~3개를 결과 중심으로) → 사례나 실증 → 무엇이 다른가 → 정리.
+- 소제목만 읽어도 흐름이 보여야 한다. 소제목과 문단의 첫 어절에 정보가 되는 말을 둔다. 한 문단에 한 가지 생각, 문단은 2~4문장.
+- 직접 경험한 정보를 넣는다: 현장 장면, 자체 수치, 도입 과정. 수치와 현장 발언은 근거로 쓴다. 개발자·담당자 이야기는 질문과 답 형식으로 쓸 수 있다.
+- 이미지나 GIF를 넣을 자리에 "[이미지: 내용 설명, 권장 비율]" 한 줄을 2~3곳 넣는다. 첫 문단 바로 뒤와 결과·비교를 말하는 곳이 기본이다.
+- 블로그에서는 CES, 코스닥 같은 행사·시장 이름을 써도 된다.
+- cta 는 1~2문장 요약과 문의·데모 신청 안내 하나로 된 마무리 문단이다.
+- 해시태그 5~8개.`,
   },
   EM: {
-    label: '이메일', min: 500, max: 900, hashtags: 0, contentType: 'T',
-    guide: `- hook 은 이메일 제목이다. 30자 이내, 열어볼 이유가 드러나게.
-- body 는 인사 한 줄 뒤 바로 본론. 문단 3~4개, 한 문단에 한 가지.
-- cta 는 버튼 문구로 쓸 수 있는 짧은 한 줄.
+    label: '이메일', min: 500, max: 1000, hashtags: 0, contentType: 'T',
+    guide: `- hook 은 이메일 제목이다. 반드시 "(광고) "로 시작한다(빈칸이나 기호를 끼워 변형하지 않는다). 그 뒤 20~30자 안에 구체적인 내용을 둔다. 문장부호는 3개 이하, 이모지는 쓰지 않는다.
+- body 첫 줄은 "프리헤더: "로 시작하는 미리보기 문구 한 줄(40자 안팎)이다. 제목을 되풀이하지 않고 보충한다. 그다음 줄부터 본문이다.
+- 본문은 인사 한 줄("제조·국방 피지컬 AI 기업 버넥트입니다.") 뒤 바로 본론. 한 메일에 한 가지 목적만 담는다.
+- 본문 구조: 현장 문제 → 해결 방식 → 도입하면 달라지는 점 → 도입 전에 자주 묻는 질문 2~3개(질문과 답). 블록마다 짧은 소제목과 2~4문장.
+- 예상 절감액은 입력에 계산 근거가 있을 때만 쓰고, 가정(생산량, 불량률, 단가)을 함께 적는다.
+- cta 는 버튼 문구로 쓸 짧은 한 줄이다. 주 버튼은 하나다.
+- 전송자 정보와 수신거부 안내(푸터)는 발송 템플릿에 있으므로 쓰지 않는다.
 - 해시태그는 쓰지 않는다(빈 배열).`,
   },
   HM: {
-    label: '홈페이지', min: 80, max: 150, hashtags: 0, contentType: 'T',
-    guide: `- hook 은 배너 헤드라인(20자 이내).
-- body 는 헤드라인을 받치는 설명 1~2문장.
-- cta 는 버튼 문구(8자 이내).
+    label: '홈페이지', min: 60, max: 160, hashtags: 0, contentType: 'T',
+    guide: `- hook 은 히어로 헤드라인 한 줄(25자 이내)이다. 누구의 어떤 문제를 어떻게 해결하는지, 고객의 문제에서 출발해 쓴다. 헤드라인만 읽어도 무엇을 하는 회사·제품인지 알 수 있어야 한다. 추상적인 슬로건 금지.
+- body 는 서브카피 1~2문장이다. 방법, 다른 점, 대상 산업(제조, 조선, 국방 등)을 쉬운 단어로 구체화한다. 약어와 전문 용어를 나열하지 않는다.
+- cta 는 버튼 문구(8자 이내)다. 동사나 결과로 쓴다(예: "데모 신청", "도입 사례 보기"). "자세히 보기" 같은 모호한 문구 금지.
 - 해시태그는 쓰지 않는다(빈 배열).`,
   },
 };
@@ -197,10 +214,14 @@ async function productName(id) {
   return rows[0]?.name || null;
 }
 
-const COMMON_RULES = `## 공통 규칙
-- 한국어로 쓴다. 독자는 B2B 제조·산업 현장의 실무자와 의사결정자다.
+const commonRules = (english) => `## 공통 규칙
+- ${english ? '영어로 쓴다(미국식 표기). 번역한 티가 나지 않게 처음부터 영어로 쓴다.' : '한국어로 쓴다.'} 독자는 제조·국방·조선·에너지 현장의 실무자와 의사결정자다.
 - 추상적인 표현보다 구체적인 현장 상황과 수치를 쓴다. 입력에 없는 고객사 이름, 수치, 인증은 지어내지 않는다. 수치가 필요한데 입력에 없으면 "[수치 확인 필요]"라고 적는다.
-- 금지 표현: ${FORBIDDEN.join(', ')}. 과장, 최상급 표현, AI가 쓴 티가 나는 문장 금지.`;
+- 금지 표현: ${FORBIDDEN.join(', ')}. 과장, 최상급 표현, AI가 쓴 티가 나는 문장 금지.
+- 결론을 먼저 쓴다. 제목, 소제목, 문단, 문장의 앞부분에 정보가 되는 말을 둔다. 꾸미는 말을 줄이고 사실을 쓴다.
+- 실무자(쓰기 쉬운가, 기존 시스템과 붙는가)와 결재자(효과, 비용, 위험)가 모두 읽는다. 앞에서 요지를 빨리 주고 뒤에서 근거를 댄다. 글 안에서 독자를 "실무자", "결재자"라고 부르지 않는다.
+
+${guide.DIRECTION}`;
 
 function draftText(d) {
   return [d.hook, d.body, d.cta, d.hashtags].filter(Boolean).join('\n\n');
@@ -343,8 +364,8 @@ router.post('/ideas', async (req, res, next) => {
     const keyword = clip(req.body.keyword, 300).trim();
     if (!keyword) return res.status(400).json({ error: '분야나 키워드를 입력해주세요.' });
     const product = await productName(req.body.product_id);
-    const system = `너는 B2B 산업용 XR·AI 솔루션 기업의 콘텐츠 마케팅 기획자다.
-${COMMON_RULES}
+    const system = `너는 제조·국방 피지컬 AI 기업 버넥트의 콘텐츠 마케팅 기획자다.
+${commonRules(false)}
 
 ${await brandContext()}`;
     const user = `분야·키워드: ${keyword}
@@ -375,8 +396,8 @@ router.post('/generate', async (req, res, next) => {
     const product = await productName(req.body.product_id);
     const source = req.body.source_draft_id ? await getDraft(req.body.source_draft_id) : null;
 
-    const system = `너는 B2B 산업용 XR·AI 솔루션 기업의 ${spec.label} 콘텐츠 작성자다.
-${COMMON_RULES}
+    const system = `너는 제조·국방 피지컬 AI 기업 버넥트의 ${spec.label} 콘텐츠 작성자다.
+${commonRules(spec.lang === 'en')}
 
 ## ${spec.label} 작성 기준
 - 분량: hook + body + cta 합쳐 ${spec.min}~${spec.max}자.
@@ -431,6 +452,36 @@ router.put('/drafts/:id', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+// 문장 다듬기(휴먼화) — 초안을 만든 직후 화면이 자동으로 한 번 부른다. 기준은 서버에만 있다(services/studio_guide.js).
+// 의미·정보·구조는 두고 AI가 쓴 티가 나는 표현만 바꾼다. 결과가 원문과 분량이 크게 다르면 버리고 원문을 지킨다.
+router.post('/drafts/:id/humanize', async (req, res, next) => {
+  try {
+    const cur = await getDraft(req.params.id);
+    if (!cur) return res.status(404).json({ error: '초안을 찾을 수 없습니다.' });
+    if (cur.status === 'scheduled') return res.status(400).json({ error: '이미 캘린더에 등록된 초안입니다.' });
+    const spec = CHANNELS[cur.channel];
+    const src = { hook: cur.hook || '', body: cur.body || '', cta: cur.cta || '' };
+    const llm = await runLLM(req, {
+      system: guide.humanizeSystem(spec?.label || '', spec?.lang === 'en'),
+      user: `아래 초안(JSON)을 교정해줘.
+${JSON.stringify(src)}`,
+      maxTokens: 16000,
+    });
+    const out = normalizeBlocks({ ...ai.parseJson(llm.text), hashtags: cur.hashtags });
+    const len = b => (b.hook + b.body + b.cta).length;
+    if (!out.body || len(out) < len(src) * 0.7 || len(out) > len(src) * 1.3) {
+      throw new ai.AiError('문장 다듬기 결과가 원문과 너무 달라 적용하지 않았습니다. 다시 시도해주세요.');
+    }
+    await db.query(
+      `UPDATE content_drafts SET hook=$1, body=$2, cta=$3, humanized=true,
+         status='draft', reviewed_by=NULL, reviewed_at=NULL, updated_at=NOW()
+       WHERE id=$4`,
+      [out.hook, out.body, out.cta, cur.id]
+    );
+    res.json({ data: await getDraft(cur.id) });
+  } catch (err) { next(err); }
+});
+
 // AI 다듬기 — 제안만 돌려주고 저장하지 않는다(사람이 보고 저장)
 router.post('/drafts/:id/rewrite', async (req, res, next) => {
   try {
@@ -441,8 +492,8 @@ router.post('/drafts/:id/rewrite', async (req, res, next) => {
     const spec = CHANNELS[cur.channel];
     // 화면에서 아직 저장하지 않은 편집 내용이 있으면 그것을 기준으로 다듬는다
     const base = normalizeBlocks({ ...cur, ...req.body.blocks });
-    const system = `너는 B2B ${spec?.label || ''} 콘텐츠 편집자다. 사실 관계와 수치는 바꾸지 않는다.
-${COMMON_RULES}
+    const system = `너는 제조·국방 피지컬 AI 기업 버넥트의 ${spec?.label || ''} 콘텐츠 편집자다. 사실 관계와 수치는 바꾸지 않는다.
+${commonRules(spec?.lang === 'en')}
 ${spec ? `\n## ${spec.label} 작성 기준\n- 분량: ${spec.min}~${spec.max}자.\n${spec.guide}\n` : ''}
 ${await brandContext()}`;
     const user = `아래 글을 요청대로 다듬어줘.

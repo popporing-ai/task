@@ -32,17 +32,17 @@ const StudioShared = {
     if (!g) return '';
     const icon = { wait: '⬜', run: '⏳', done: '✅', error: '❌' };
     const steps = g.items.map(p =>
-      `<span title="${escHtml(p.error || '')}">${escHtml(this.label(p.channel))} ${icon[p.state]}</span>`).join(' → ');
+      `<span title="${escHtml(p.error || p.note || '')}">${escHtml(this.label(p.channel))} ${icon[p.state]}</span>`).join(' → ');
     if (!this.running()) {
       return steps + (g.items.some(p => p.state === 'done')
         ? ' <a href="javascript:void(0)" onclick="App.navigate(\'content-review\')" style="margin-left:10px;color:var(--color-primary);">검수·발행으로 이동</a>' : '');
     }
     const cur = g.items.find(p => p.state === 'run');
     const sec = cur ? Math.floor((Date.now() - cur.startedAt) / 1000) : 0;
-    const expect = cur ? (cur.expect || this.EXPECT_SEC[cur.channel] || 35) : 35;
+    const expect = cur ? (cur.expect || this.EXPECT_SEC[cur.channel] || 35) + 40 : 75; // +40초: 문장 다듬기
     const ended = g.items.filter(p => p.state === 'done' || p.state === 'error').length;
     const pct = Math.round((ended + Math.min(sec / expect, 0.95)) / g.items.length * 100);
-    return `${steps} <span style="margin-left:10px;">${cur ? `${escHtml(this.label(cur.channel))} 작성 중 ${sec}초 · ` : ''}전체 약 ${pct}%</span>`;
+    return `${steps} <span style="margin-left:10px;">${cur ? `${escHtml(this.label(cur.channel))} ${cur.polish ? '문장 다듬는 중' : '작성 중'} ${sec}초 · ` : ''}전체 약 ${pct}%</span>`;
   },
 
   renderProgress() {
@@ -85,7 +85,10 @@ const StudioShared = {
       if (len > spec.max) out.push(`분량이 깁니다 (${len}자, 기준 ${spec.min}~${spec.max}자)`);
       const tags = (d.hashtags || '').split(/\s+/).filter(Boolean).length;
       if (spec.hashtags === 0 && tags > 0) out.push('이 채널은 해시태그를 쓰지 않습니다');
-      if (d.channel === 'LI' && tags !== 3) out.push(`링크드인 해시태그는 3개가 기준입니다 (현재 ${tags}개)`);
+      if (d.channel === 'LI' && (tags < 3 || tags > 5)) out.push(`링크드인 해시태그는 3~5개가 기준입니다 (현재 ${tags}개)`);
+      if (d.channel === 'IG' && tags > 5) out.push(`인스타그램 해시태그는 5개까지입니다 (현재 ${tags}개)`);
+      if (d.channel === 'LI' && /[가-힣]/.test(text)) out.push('링크드인은 영문으로만 발행합니다. 한글이 남아 있습니다');
+      if (d.channel === 'EM' && !(d.hook || '').startsWith('(광고)')) out.push('광고성 이메일 제목은 "(광고)"로 시작해야 합니다');
     }
     const hit = (this.status?.forbidden || []).filter(w => text.includes(w));
     if (hit.length) out.push(`금지 표현: ${hit.join(', ')}`);
@@ -444,8 +447,13 @@ const StudioView = {
       StudioShared.renderProgress();
       try {
         const res = await StudioShared.ai('/studio/generate', { ...base, channel: p.channel, source_draft_id: masterId });
-        p.state = 'done';
         if (!masterId) masterId = res.data.id;
+        // 초안마다 문장 다듬기를 한 번 자동으로 돌린다. 실패해도 초안은 남고, 검수 화면에서 다시 돌릴 수 있다.
+        p.polish = true;
+        StudioShared.renderProgress();
+        try { await StudioShared.ai(`/studio/drafts/${res.data.id}/humanize`, {}); }
+        catch (e) { p.note = '문장 다듬기 실패: ' + e.message; }
+        p.state = 'done';
         // 검수·발행을 보고 있으면 방금 만든 초안을 목록에 바로 올린다
         if (document.getElementById('rv-progress')) ContentReviewView.reload();
       } catch (e) {
@@ -460,6 +468,7 @@ const StudioView = {
     const done = gen.items.filter(p => p.state === 'done').length;
     const failed = gen.items.filter(p => p.state === 'error');
     if (failed.length) App.toast(`${failed.length}개 채널 생성 실패: ${failed[0].error}`, 'error');
+    else if (gen.items.some(p => p.note)) App.toast(`초안 ${done}개를 만들었지만 일부는 문장 다듬기가 되지 않았습니다. 검수·발행에서 "문장 다듬기"를 눌러주세요.`, 'error');
     else App.toast(`초안 ${done}개를 만들었습니다. 검수·발행에서 확인하세요.`, 'success');
   },
 };
@@ -534,6 +543,7 @@ const ContentReviewView = {
       rejected: btn('edit', '편집') + btn('copy', '복사') + btn('remove', '삭제', 'btn-danger'),
       scheduled: btn('copy', '복사') + btn('openCalendar', '캘린더에서 보기'),
     }[d.status];
+    const polish = !d.humanized && d.status !== 'scheduled' ? btn('polish', '문장 다듬기') : '';
     return `
       <div class="card" data-draft="${d.id}" style="padding:18px 20px;">
         <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
@@ -544,11 +554,11 @@ const ContentReviewView = {
               ${d.product_name ? `<span class="tag-pill">${escHtml(d.product_name)}</span>` : ''}
             </div>
             <div style="font-size:12px;color:var(--color-text-muted);margin-top:4px;">
-              ${escHtml(d.created_by_name || '')} · ${new Date(d.created_at).toLocaleDateString('ko-KR')} · ${len}자${d.model ? ` · ${escHtml(d.model)}` : ''}
+              ${escHtml(d.created_by_name || '')} · ${new Date(d.created_at).toLocaleDateString('ko-KR')} · ${len}자${d.model ? ` · ${escHtml(d.model)}` : ''}${d.humanized ? '' : ' · <span style="color:var(--color-warn-text);">문장 다듬기 전</span>'}
               ${d.reviewed_by_name ? ` · 검수 ${escHtml(d.reviewed_by_name)}` : ''}
             </div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0;">${actions}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0;">${polish}${actions}</div>
         </div>
         <div style="margin-top:12px;font-size:14px;color:var(--color-text-primary);font-weight:600;white-space:pre-wrap;">${escHtml(d.hook || '')}</div>
         <div style="margin-top:6px;font-size:13px;color:var(--color-text-secondary);white-space:pre-wrap;max-height:120px;overflow:hidden;">${escHtml(d.body || '')}</div>
@@ -564,6 +574,14 @@ const ContentReviewView = {
   },
 
   _copy(d) { StudioShared.copy(StudioShared.fullText(d)); },
+
+  async _polish(d) {
+    App.toast('문장을 다듬는 중입니다. 1분쯤 걸립니다.', 'success');
+    try {
+      this._replace((await StudioShared.ai(`/studio/drafts/${d.id}/humanize`, {})).data);
+      App.toast('문장 다듬기가 끝났습니다.', 'success');
+    } catch (e) { App.toast(e.message, 'error'); }
+  },
 
   _openCalendar() { App.navigate('content'); },
 
