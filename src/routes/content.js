@@ -348,4 +348,8 @@ router.delete('/:id', auditMiddleware('content_items'), async (req, res, next) =
   } catch (err) { next(err); }
 });
 
+// AI 스튜디오(routes/studio.js)의 캘린더 예약에서 같은 규칙을 쓴다
+router.generateContentId = generateContentId;
+router.buildInflowUrl = buildInflowUrl;
+
 module.exports = router;

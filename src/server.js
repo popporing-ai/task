@@ -26,6 +26,7 @@ app.use('/task/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 app.use('/task/api/auth', require('./routes/auth'));
 app.use('/task/api/tasks', require('./routes/tasks'));
 app.use('/task/api/content', require('./routes/content'));
+app.use('/task/api/studio', require('./routes/studio'));
 app.use('/task/api/timeline', require('./routes/timeline'));
 app.use('/task/api/rrr', require('./routes/rrr'));
 app.use('/task/api/audit', require('./routes/audit'));

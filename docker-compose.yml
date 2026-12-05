@@ -33,6 +33,8 @@ services:
       LLM_API_URL: ${LLM_API_URL:-}
       LLM_MODEL:   ${LLM_MODEL:-llama3.1:8b}
       LLM_API_KEY: ${LLM_API_KEY:-}
+      # 콘텐츠 AI 스튜디오 — 사용자별 AI 키 암호화 비밀값 (.env 주입, 미설정 시 기능만 꺼짐)
+      AI_KEY_SECRET: ${AI_KEY_SECRET:-}
       # 직원 공유 꾸러미 슬랙 자동 게시 (.env 주입, 미설정 시 기능만 꺼짐)
       SLACK_BOT_TOKEN:          ${SLACK_BOT_TOKEN:-}
       SLACK_SHARE_CHANNEL:      ${SLACK_SHARE_CHANNEL:-}
