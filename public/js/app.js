@@ -1,5 +1,5 @@
 // === 글로벌 이벤트 버스 ===
-// 같은 브라우저 내에서 데이터 변경 즉시 반영 (예: tasks CRUD → 팀 활동 자동 갱신)
+// 같은 브라우저 내에서 데이터 변경 즉시 반영 (예: tasks CRUD -> 팀 활동 자동 갱신)
 const AppEvents = {
   _listeners: {},
   on(event, fn) {
@@ -25,9 +25,9 @@ const App = {
   products: [],
   users: [],
   events: AppEvents,
-  // 딥링크 상태 — 현재 슬라이드 패널이 표시 중인 엔티티 (있을 때)
+  // 딥링크 상태 - 현재 슬라이드 패널이 표시 중인 엔티티 (있을 때)
   _deepLink: null, // { type, id }
-  // 딥링크 가능한 엔티티 화이트리스트
+  // 딥링크 가능한 엔티티 허용 목록
   DEEPLINK_TYPES: ['tasks', 'content', 'timeline', 'exhibitions'],
 
   async init() {
@@ -55,8 +55,11 @@ const App = {
     // 사이드바 뱃지 업데이트
     this.updateSidebarBadges();
 
-    // 딥링크 라우팅 (해시 → 엔티티 직접 오픈)
+    // 딥링크 라우팅 (해시 -> 엔티티 직접 오픈)
     this._bindHashRouting();
+
+    // 화면 버튼을 첫 도구 줄 오른쪽 끝에 붙인다 (service-shell.md 4절)
+    this._bindPageToolbar();
 
     // 초기 뷰 렌더링
     const initialRoute = this._parseHash();
@@ -91,7 +94,7 @@ const App = {
           const title = current.title ? ` - ${current.title}` : '';
           const note = current.change_note || '';
           const effectiveDate = current.effective_date
-            ? new Date(current.effective_date).toLocaleDateString('ko-KR')
+            ? vnDate(current.effective_date)
             : '';
           const dateStr = effectiveDate ? `${effectiveDate} 시행` : '';
           // 팝오버 모달로 표시
@@ -99,16 +102,16 @@ const App = {
           overlay.className = 'popover-overlay';
           overlay.innerHTML = `
             <div class="popover" style="max-width:420px;width:90%;text-align:center;padding:32px 28px;">
-              <button class="popover-close" title="닫기">×</button>
-              <div style="font-size:32px;margin-bottom:12px;">&#128221;</div>
-              <div style="font-size:17px;font-weight:700;margin-bottom:6px;">R&R이 업데이트되었습니다</div>
+              <button class="popover-close" title="닫기" aria-label="닫기"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button>
+              <div style="margin-bottom:12px;color:var(--vn-color-brand-blue);">${vnIcon('file-text', 32)}</div>
+              <div style="font-size:var(--vn-text-heading-1-size);font-weight:700;margin-bottom:6px;">R&R이 새 버전으로 바뀌었습니다</div>
               <div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:10px;">
                 <span class="brand-guide-version-badge">v${escHtml(current.version)}</span>
-                ${dateStr ? `<span style="font-size:12px;color:var(--color-text-muted);">${escHtml(dateStr)}</span>` : ''}
+                ${dateStr ? `<span style="font-size:var(--vn-text-body-sm-size);color:var(--color-text-muted);">${escHtml(dateStr)}</span>` : ''}
               </div>
-              ${title ? `<div style="font-size:14px;font-weight:600;margin-bottom:6px;">${escHtml(title.slice(3))}</div>` : ''}
-              ${note ? `<div style="font-size:13px;color:var(--color-text-muted);line-height:1.6;margin-bottom:16px;">${escHtml(note)}</div>` : ''}
-              <button class="btn btn-primary" id="rrr-announce-ok" style="min-width:120px;">확인</button>
+              ${title ? `<div style="font-size:var(--vn-text-body-lg-size);font-weight:700;margin-bottom:6px;">${escHtml(title.slice(3))}</div>` : ''}
+              ${note ? `<div style="font-size:var(--vn-text-body-size);color:var(--color-text-muted);line-height:1.6;margin-bottom:16px;">${escHtml(note)}</div>` : ''}
+              <button class="vn-btn vn-btn--primary" id="rrr-announce-ok" style="min-width:120px;">확인</button>
             </div>
           `;
           document.body.appendChild(overlay);
@@ -128,7 +131,7 @@ const App = {
     } catch {}
   },
 
-  // 사이드바 뱃지 업데이트 — 마지막 방문 이후 새로 추가된 항목 수 표시
+  // 사이드바 뱃지 업데이트 - 마지막 방문 이후 새로 추가된 항목 수 표시
   async updateSidebarBadges() {
     if (!this.user) return;
     const userId = this.user.id;
@@ -157,7 +160,7 @@ const App = {
     } catch {}
   },
 
-  // 해당 뷰 방문 시 현재 카운트를 localStorage에 저장 → 뱃지 0으로 초기화
+  // 해당 뷰 방문 시 현재 카운트를 localStorage에 저장 -> 뱃지 0으로 초기화
   async _markViewSeen(view) {
     if (!this.user) return;
     const userId = this.user.id;
@@ -178,11 +181,11 @@ const App = {
   _setSidebarBadge(view, count) {
     const navItem = document.querySelector(`.nav-item[data-view="${view}"]`);
     if (!navItem) return;
-    let badge = navItem.querySelector('.nav-badge');
+    let badge = navItem.querySelector('.vn-nav-item__count');
     if (count > 0) {
       if (!badge) {
         badge = document.createElement('span');
-        badge.className = 'nav-badge';
+        badge.className = 'vn-badge vn-badge--count vn-nav-item__count';
         navItem.appendChild(badge);
       }
       badge.textContent = count > 99 ? '99+' : count;
@@ -219,6 +222,8 @@ const App = {
       avatar.style.color = this.user.avatar_text;
     }
     name.textContent = this.user.name;
+    const roleEl = document.getElementById('sb-user-role');
+    if (roleEl) roleEl.textContent = this.user.role === 'admin' ? '관리자' : '구성원';
 
     const logoutBtn = document.getElementById('btn-logout');
     const newLogout = logoutBtn.cloneNode(true);
@@ -239,14 +244,58 @@ const App = {
 
   bindNav() {
     document.querySelectorAll('.nav-item[data-view]').forEach(item => {
-      item.addEventListener('click', () => {
+      item.addEventListener('click', (e) => {
+        // 새 탭 열기(Ctrl, Shift, 가운데 버튼)는 브라우저에 맡긴다
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
         this.navigate(item.dataset.view);
       });
     });
-    // 로고 영역 클릭 → 홈(대시보드)
-    document.querySelector('.sb-logo')?.addEventListener('click', () => {
+    // 로고 영역 클릭 -> 홈(대시보드)
+    document.querySelector('.sb-logo')?.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
       this.navigate('dashboard');
     });
+    this.bindSidebarCollapse();
+  },
+
+  // 도구 막대: 화면이 #topbar-actions에 넣은 버튼을 본문 첫 줄(필터, 탭 줄) 오른쪽 끝에 겹쳐 둔다.
+  // 첫 줄이 도구 줄이 아니면 버튼만 한 줄로 둔다.
+  _bindPageToolbar() {
+    const page = document.getElementById('page');
+    const end = document.getElementById('topbar-actions');
+    const content = document.getElementById('content');
+    if (!page || !end || !content) return;
+    const TOOLBAR_SEL = '.filter-bar, .dash-toolbar, .calendar-nav, .ta-toolbar, .rrr-filter-bar, .settings-tabs-bar';
+    const sync = () => {
+      const first = content.firstElementChild;
+      const inline = end.children.length > 0 && !!first && first.matches(TOOLBAR_SEL);
+      page.classList.toggle('has-inline-actions', inline);
+      page.style.setProperty('--page-actions-w', inline ? `${end.offsetWidth}px` : '0px');
+    };
+    const mo = new MutationObserver(sync);
+    mo.observe(content, { childList: true });
+    mo.observe(end, { childList: true, subtree: true, characterData: true });
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(sync).observe(end);
+    sync();
+  },
+
+  // 메뉴 접기: 상태는 localStorage vn-sidebar-collapsed (service-shell.md 2.3)
+  bindSidebarCollapse() {
+    const sidebar = document.getElementById('sidebar');
+    const btn = document.getElementById('btn-collapse');
+    if (!sidebar || !btn) return;
+    const setCollapsed = (on) => {
+      sidebar.classList.toggle('is-collapsed', on);
+      btn.setAttribute('aria-label', on ? '메뉴 펼치기' : '메뉴 접기');
+      btn.querySelector('use')?.setAttribute('href', on ? '#i-panel-left-open' : '#i-panel-left-close');
+      try { localStorage.setItem('vn-sidebar-collapsed', on ? '1' : '0'); } catch {}
+    };
+    // 창 폭 1280 미만에서는 처음에 접어 둔다
+    const saved = localStorage.getItem('vn-sidebar-collapsed');
+    setCollapsed(saved === null ? window.innerWidth < 1280 : saved === '1');
+    btn.addEventListener('click', () => setCollapsed(!sidebar.classList.contains('is-collapsed')));
   },
 
   navigate(view) {
@@ -258,9 +307,9 @@ const App = {
     this.currentView = view;
 
     // 네비게이션 활성 상태
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.removeAttribute('aria-current'));
     const active = document.querySelector(`.nav-item[data-view="${view}"]`);
-    if (active) active.classList.add('active');
+    if (active) active.setAttribute('aria-current', 'page');
 
     // 뷰 타이틀 매핑
     const titles = {
@@ -269,19 +318,37 @@ const App = {
       timeline: '연간 타임라인',
       content: '콘텐츠 캘린더',
       studio: 'AI 스튜디오',
-      'content-review': '검수·발행',
+      'content-review': '검수와 발행',
       rrr: 'R&R 현황',
       calendar: '팀 캘린더',
       'weekly-report': '팀 활동',
       settings: '설정',
       audit: '변경 이력',
-      'bulk-delete': '대량 삭제 (관리자)',
+      'bulk-delete': '대량 삭제',
       'brand-guide': '브랜드 메시지 가이드',
       exhibitions: '전시회',
     };
-    // 브레드크럼 업데이트
+    // 메뉴 구역 이름 (경로 표시). 대시보드는 구역 없이 제목만
+    const sections = {
+      tasks: '업무', timeline: '업무', calendar: '업무',
+      content: '콘텐츠', studio: '콘텐츠', 'content-review': '콘텐츠', 'brand-guide': '콘텐츠',
+      'weekly-report': '팀', rrr: '팀',
+      exhibitions: '행사',
+      audit: '관리', 'bulk-delete': '관리', settings: '관리',
+    };
+    // 경로 표시 업데이트
     const currentEl = document.getElementById('topbar-current');
     if (currentEl) currentEl.textContent = titles[view] || '';
+    const sectionEl = document.getElementById('topbar-section');
+    const sepEl = document.getElementById('topbar-sep');
+    if (sectionEl && sepEl) {
+      const sec = sections[view] || '';
+      sectionEl.textContent = sec;
+      sectionEl.hidden = !sec;
+      sepEl.toggleAttribute('hidden', !sec);
+    }
+    // 탭 제목: 화면 제목 - 서비스 이름 (service-shell.md 8절)
+    document.title = `${titles[view] || '대시보드'} - 마케팅 업무 현황`;
 
     // 콘텐츠 영역에 fade-in 애니메이션 재트리거
     const contentEl = document.getElementById('content');
@@ -315,7 +382,7 @@ const App = {
     // 뷰 변경 이벤트 발행 (다른 뷰가 _isActive 토글에 사용)
     this.events.emit('view-changed', view);
 
-    // 해당 뷰 방문 처리 → 뱃지 초기화
+    // 해당 뷰 방문 처리 -> 뱃지 초기화
     this._markViewSeen(view);
 
     // 뷰 변경 시 해시도 갱신 (딥링크 활성 상태 아닐 때만)
@@ -353,7 +420,7 @@ const App = {
           setTimeout(() => this._openEntityById(view, id), 200);
         }
       } else {
-        // ID 없는 해시 → 패널 열려있으면 닫기
+        // ID 없는 해시 -> 패널 열려있으면 닫기
         if (this._deepLink) this.closePanel();
       }
     });
@@ -373,7 +440,7 @@ const App = {
         if (item && typeof ContentView !== 'undefined') ContentView.openForm(item);
         else this.toast('해당 콘텐츠를 찾을 수 없습니다.', 'error');
       } else if (type === 'timeline') {
-        // 타임라인은 다년도일 수 있어 올해 → 작년 → 내년 순으로 탐색
+        // 타임라인은 다년도일 수 있어 올해 -> 작년 -> 내년 순으로 탐색
         const years = [new Date().getFullYear(), new Date().getFullYear() - 1, new Date().getFullYear() + 1];
         let item = null;
         for (const y of years) {
@@ -391,7 +458,7 @@ const App = {
     }
   },
 
-  // 뷰의 openDetail/openForm 안에서 호출 — 현재 패널이 가리키는 엔티티 등록
+  // 뷰의 openDetail/openForm 안에서 호출 - 현재 패널이 가리키는 엔티티 등록
   setDeepLink(type, id) {
     if (!type || !id) return;
     if (!this.DEEPLINK_TYPES.includes(type)) return;
@@ -407,7 +474,7 @@ const App = {
     if (!this._deepLink) { this.toast('공유할 항목이 없습니다.', 'error'); return; }
     const { type, id } = this._deepLink;
     const url = `${location.origin}${location.pathname}#/${type}/${id}`;
-    const done = () => this.toast('링크가 복사되었습니다', 'success');
+    const done = () => this.toast('링크가 복사됐습니다', 'success');
     if (navigator.clipboard) {
       navigator.clipboard.writeText(url).then(done).catch(() => this._fallbackCopy(url, done));
     } else {
@@ -473,7 +540,7 @@ const App = {
   closePanel() {
     document.getElementById('slide-panel').classList.remove('open');
     document.getElementById('overlay').style.display = 'none';
-    // 딥링크 정리 — share 버튼 숨기고 해시를 현재 뷰 단위로 되돌림
+    // 딥링크 정리 - share 버튼 숨기고 해시를 현재 뷰 단위로 되돌림
     if (this._deepLink) {
       this._deepLink = null;
       const btn = document.getElementById('panel-share');
@@ -489,8 +556,8 @@ const App = {
     });
   },
 
-  // opts.confirmLabel / opts.confirmClass 로 확인 버튼 라벨·스타일 재정의 가능.
-  // 미지정 시 삭제 확인용 기본값('삭제', btn btn-danger) 유지.
+  // opts.confirmLabel / opts.confirmClass 로 확인 버튼 라벨, 스타일 재정의 가능.
+  // 미지정 시 삭제 확인용 기본값("삭제", vn-btn vn-btn--danger) 유지.
   confirm(msg, opts = {}) {
     return new Promise(resolve => {
       document.getElementById('dialog-msg').textContent = msg;
@@ -501,7 +568,7 @@ const App = {
       confirmBtn.parentNode.replaceChild(newBtn, confirmBtn);
       newBtn.id = 'dialog-confirm';
       newBtn.textContent = opts.confirmLabel || '삭제';
-      newBtn.className = opts.confirmClass || 'btn btn-danger';
+      newBtn.className = opts.confirmClass || 'vn-btn vn-btn--danger';
 
       const escHandler = (e) => {
         if (e.key === 'Escape') {
@@ -595,7 +662,7 @@ const App = {
       results.innerHTML = html;
       results.style.display = 'block';
 
-      // 결과 클릭 → 해당 뷰로 이동 + 상세 팝업 열기
+      // 결과 클릭 -> 해당 뷰로 이동 + 상세 팝업 열기
       results.querySelectorAll('.search-result-item').forEach(item => {
         item.addEventListener('click', async () => {
           results.style.display = 'none';
@@ -648,7 +715,7 @@ const App = {
   // 글로벌 키보드 단축키
   bindGlobalKeys() {
     document.addEventListener('keydown', (e) => {
-      // Ctrl+K → 검색 포커스
+      // Ctrl+K -> 검색 포커스
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
         e.preventDefault();
         const searchInput = document.getElementById('global-search');
@@ -679,9 +746,9 @@ const App = {
   // 토스트 알림 (onUndo 전달 시 취소 버튼 표시)
   toast(message, type = 'info', onUndo = null) {
     const colors = {
-      success: { bg: 'rgba(74,185,100,0.15)', border: 'rgba(74,185,100,0.35)', text: '#5DD984', icon: '✓' },
-      error:   { bg: 'rgba(226,75,74,0.15)',  border: 'rgba(226,75,74,0.35)',  text: '#F07070', icon: '✕' },
-      info:    { bg: 'rgba(79,110,247,0.15)', border: 'rgba(79,110,247,0.35)', text: '#7B9BFA', icon: 'i' },
+      success: { bg: 'color-mix(in srgb, var(--vn-color-status-success) 15%, transparent)', border: 'color-mix(in srgb, var(--vn-color-status-success) 35%, transparent)', text: 'var(--vn-color-status-success)', icon: '✓' },
+      error:   { bg: 'color-mix(in srgb, var(--vn-color-status-error) 15%, transparent)',  border: 'color-mix(in srgb, var(--vn-color-status-error) 35%, transparent)',  text: 'var(--vn-color-status-error)', icon: '✕' },
+      info:    { bg: 'color-mix(in srgb, var(--vn-color-status-info) 15%, transparent)', border: 'color-mix(in srgb, var(--vn-color-status-info) 35%, transparent)', text: 'var(--vn-color-status-info)', icon: 'i' },
     };
     const c = colors[type] || colors.info;
 
@@ -739,7 +806,7 @@ const App = {
     return this.categories.find(c => c.id == id)?.name || '';
   },
   getCategoryColor(id) {
-    return this.categories.find(c => c.id == id)?.color || '#EEF1FD';
+    return this.categories.find(c => c.id == id)?.color || 'var(--vn-color-bg-muted)';
   },
   getUserName(id) {
     return this.users.find(u => u.id == id)?.name || '';
@@ -784,8 +851,8 @@ const App = {
     if (user.avatar_url) {
       return `<span class="avatar avatar-img"><img src="${escHtml(user.avatar_url)}" alt="${escHtml(user.name || '')}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;"></span>`;
     }
-    const bg = user.avatar_bg || '#EEF1FD';
-    const color = user.avatar_text || '#4F6EF7';
+    const bg = user.avatar_bg || 'var(--vn-color-bg-muted)';
+    const color = user.avatar_text || 'var(--vn-color-data-cat-1)';
     const initial = escHtml((user.name || user.assignee_name || '?').charAt(0));
     return `<span class="avatar" style="background:${escHtml(bg)};color:${escHtml(color)}">${initial}</span>`;
   },
@@ -794,7 +861,7 @@ const App = {
     if (!dateStr) return '';
     if (status === 'done') {
       const d = new Date(dateStr);
-      return `<span class="due-badge due-done">${d.getMonth()+1}/${d.getDate()} 완료</span>`;
+      return `<span class="due-badge due-done">${vnDate(d)} 완료</span>`;
     }
     const today = new Date();
     today.setHours(0,0,0,0);
@@ -821,7 +888,7 @@ const App = {
     return `<span class="badge ${s.cls}">${s.label}</span>`;
   },
 
-  // 알림 초기화 — init()에서 호출
+  // 알림 초기화 - init()에서 호출
   async initNotifications() {
     const bell = document.getElementById('notif-bell');
     const dropdown = document.getElementById('notif-dropdown');
@@ -829,7 +896,7 @@ const App = {
 
     if (!bell || !dropdown) return;
 
-    // 벨 클릭 → 드롭다운 토글
+    // 벨 클릭 -> 드롭다운 토글
     bell.addEventListener('click', (e) => {
       e.stopPropagation();
       this._toggleNotifDropdown();
@@ -867,7 +934,7 @@ const App = {
     this._notifTimer = setInterval(() => this._fetchUnreadCount(), 8000);
   },
 
-  // 미읽음 수 조회 → 배지 업데이트 + 팝업 표시
+  // 미읽음 수 조회 -> 배지 업데이트 + 팝업 표시
   async _fetchUnreadCount() {
     try {
       const res = await API.get('/notifications/unread-count');
@@ -909,13 +976,13 @@ const App = {
     if (!container) return;
 
     const typeMap = {
-      task_assigned: { label: '업무 배정', color: '#4F6EF7', icon: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M5 8h6M5 5.5h6M5 10.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>' },
-      task_updated: { label: '업무 수정', color: '#8B5CF6', icon: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M11.5 1.5l3 3-9 9H2.5v-3l9-9z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>' },
-      comment_added: { label: '댓글', color: '#10B981', icon: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 2h12v9H9l-3 3v-3H2V2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>' },
-      mention: { label: '멘션', color: '#F59E0B', icon: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M11 8c0 2.2-1.3 3-3 3-2.2 0-3-1.8-3-3s.8-3 3-3 3 .8 3 3z" stroke="currentColor" stroke-width="1.4"/><path d="M11 8v1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>' },
-      due_soon: { label: '마감 임박', color: '#EF4444', icon: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M8 5v3.5l2 1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>' },
+      task_assigned: { label: '업무 배정', color: 'var(--vn-color-data-cat-1)', icon: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M5 8h6M5 5.5h6M5 10.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>' },
+      task_updated: { label: '업무 수정', color: 'var(--vn-color-chart-violet)', icon: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M11.5 1.5l3 3-9 9H2.5v-3l9-9z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>' },
+      comment_added: { label: '댓글', color: 'var(--vn-color-chart-teal)', icon: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 2h12v9H9l-3 3v-3H2V2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>' },
+      mention: { label: '멘션', color: 'var(--vn-color-status-warning)', icon: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M11 8c0 2.2-1.3 3-3 3-2.2 0-3-1.8-3-3s.8-3 3-3 3 .8 3 3z" stroke="currentColor" stroke-width="1.4"/><path d="M11 8v1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>' },
+      due_soon: { label: '마감 임박', color: 'var(--vn-color-status-error)', icon: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M8 5v3.5l2 1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>' },
     };
-    const t = typeMap[notif.type] || { label: '알림', color: '#4F6EF7', icon: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2a5 5 0 015 5v3l1.5 2h-13L3 10V7a5 5 0 015-5zM6.5 13.5a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
+    const t = typeMap[notif.type] || { label: '알림', color: 'var(--vn-color-data-cat-1)', icon: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2a5 5 0 015 5v3l1.5 2h-13L3 10V7a5 5 0 015-5zM6.5 13.5a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
 
     const popup = document.createElement('div');
     popup.className = 'notif-popup';
@@ -923,15 +990,15 @@ const App = {
     popup.style.setProperty('--np-color', t.color);
     popup.innerHTML = `
       <div class="notif-popup-header">
-        <span class="notif-popup-badge" style="background:${t.color}22;color:${t.color}">
+        <span class="notif-popup-badge" style="background:color-mix(in srgb, ${t.color} 13%, transparent);color:${t.color}">
           ${t.icon}${t.label}
         </span>
-        <button class="notif-popup-close" title="닫기">✕</button>
+        <button class="notif-popup-close" title="닫기" aria-label="닫기"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
       <div class="notif-popup-msg">${escHtml(notif.message)}</div>
       <div class="notif-popup-footer">
         <span class="notif-popup-time">${this._timeAgoNotif(notif.created_at)}</span>
-        ${notif.link_view ? `<span class="notif-popup-action">바로가기 →</span>` : ''}
+        ${notif.link_view ? `<span class="notif-popup-action">바로가기 -></span>` : ''}
       </div>
       <div class="notif-popup-progress"><div class="notif-popup-progress-bar"></div></div>
     `;
@@ -949,7 +1016,7 @@ const App = {
       this._dismissNotifPopup(popup);
     });
 
-    // 클릭 → 이동 + 상세 열기
+    // 클릭 -> 이동 + 상세 열기
     if (notif.link_view) {
       popup.style.cursor = 'pointer';
       popup.addEventListener('click', () => {
@@ -1010,7 +1077,7 @@ const App = {
   async _loadNotifications() {
     const list = document.getElementById('notif-list');
     if (!list) return;
-    list.innerHTML = '<div style="padding:16px;text-align:center;color:var(--color-text-muted);font-size:12px;">불러오는 중...</div>';
+    list.innerHTML = '<div style="padding:16px;text-align:center;color:var(--color-text-muted);font-size:var(--vn-text-body-sm-size);">불러오고 있습니다</div>';
     try {
       const res = await API.get('/notifications');
       const notifs = res.data || [];
@@ -1025,7 +1092,7 @@ const App = {
         </div>
       `).join('');
 
-      // 클릭 → 이동 + 상세 열기 + 읽음 처리
+      // 클릭 -> 이동 + 상세 열기 + 읽음 처리
       list.querySelectorAll('.notif-item').forEach(item => {
         item.addEventListener('click', async () => {
           const id = item.dataset.notifId;
@@ -1045,7 +1112,7 @@ const App = {
     }
   },
 
-  // 알림 클릭 → 뷰 이동 + 해당 항목 상세 열기
+  // 알림 클릭 -> 뷰 이동 + 해당 항목 상세 열기
   // notif: { link_view, link_id, type }
   async _openNotifTarget(notif) {
     const view = notif.link_view;
@@ -1083,7 +1150,7 @@ const App = {
           const found = (res.data || []).find(e => e.id == id);
           if (found) CalendarView.openForm?.(found);
         }
-      } catch (e) { /* 무시 — 뷰만 보여주면 됨 */ }
+      } catch (e) { /* 무시 - 뷰만 보여주면 됨 */ }
     }, 250);
   },
 
@@ -1111,28 +1178,28 @@ const App = {
     if (diff < 60) return `${diff}초 전`;
     if (diff < 3600) return `${Math.floor(diff / 60)}분 전`;
     if (diff < 86400) return `${Math.floor(diff / 3600)}시간 전`;
-    return new Date(dateStr).toLocaleDateString('ko-KR');
+    return vnDate(dateStr);
   },
 };
 
 // 카테고리 태그 색상 매핑 (다크 테마 호환)
 const CATEGORY_TAG_COLORS = {
-  '소개자료':        { bg: 'rgba(245,158,11,0.18)',  text: '#F5A94A' },
-  '회사소개서':      { bg: 'rgba(245,158,11,0.18)',  text: '#F5A94A' },
-  '홈페이지':        { bg: 'rgba(59,130,246,0.18)',  text: '#7BA8F7' },
-  '전시회':          { bg: 'rgba(139,92,246,0.18)',  text: '#B08CF9' },
-  '온라인광고':      { bg: 'rgba(34,197,94,0.16)',   text: '#5DD984' },
-  'PR':              { bg: 'rgba(236,72,153,0.16)',  text: '#F07DB0' },
-  '브랜딩':          { bg: 'rgba(148,163,184,0.16)', text: '#94A3B8' },
-  '콘텐츠 제작':     { bg: 'rgba(79,110,247,0.18)',  text: '#7B9BFA' },
-  '고도화 자료 제작':{ bg: 'rgba(251,146,60,0.18)',  text: '#FB924A' },
-  '1층 체험관':      { bg: 'rgba(99,102,241,0.18)',  text: '#9DA3FA' },
-  '지원사업':        { bg: 'rgba(148,163,184,0.12)', text: '#9A9BA3' },
-  '제안서 지원':     { bg: 'rgba(148,163,184,0.12)', text: '#9A9BA3' },
+  '소개자료':        { bg: 'color-mix(in srgb, var(--vn-color-status-warning) 18%, transparent)',  text: 'var(--vn-color-status-warning)' },
+  '회사소개서':      { bg: 'color-mix(in srgb, var(--vn-color-status-warning) 18%, transparent)',  text: 'var(--vn-color-status-warning)' },
+  '홈페이지':        { bg: 'color-mix(in srgb, var(--vn-color-status-info) 18%, transparent)',  text: 'var(--vn-color-chart-cerulean)' },
+  '전시회':          { bg: 'color-mix(in srgb, var(--vn-color-chart-violet) 18%, transparent)',  text: 'var(--vn-color-chart-violet)' },
+  '온라인광고':      { bg: 'color-mix(in srgb, var(--vn-color-status-success) 16%, transparent)',   text: 'var(--vn-color-status-success)' },
+  'PR':              { bg: 'color-mix(in srgb, var(--vn-color-chart-magenta) 16%, transparent)',  text: 'var(--vn-color-chart-magenta)' },
+  '브랜딩':          { bg: 'color-mix(in srgb, var(--vn-color-data-neutral) 16%, transparent)', text: 'var(--vn-color-data-neutral)' },
+  '콘텐츠 제작':     { bg: 'color-mix(in srgb, var(--vn-color-status-info) 18%, transparent)',  text: 'var(--vn-color-status-info)' },
+  '고도화 자료 제작':{ bg: 'color-mix(in srgb, var(--vn-color-chart-orange) 18%, transparent)',  text: 'var(--vn-color-chart-orange)' },
+  '1층 체험관':      { bg: 'color-mix(in srgb, var(--vn-color-chart-violet) 18%, transparent)',  text: 'var(--vn-color-chart-violet)' },
+  '지원사업':        { bg: 'color-mix(in srgb, var(--vn-color-data-neutral) 12%, transparent)', text: 'var(--vn-color-data-neutral)' },
+  '제안서 지원':     { bg: 'color-mix(in srgb, var(--vn-color-data-neutral) 12%, transparent)', text: 'var(--vn-color-data-neutral)' },
 };
 
 function categoryTag(name) {
-  const c = CATEGORY_TAG_COLORS[name] || { bg: 'rgba(148,163,184,0.12)', text: '#9A9BA3' };
+  const c = CATEGORY_TAG_COLORS[name] || { bg: 'color-mix(in srgb, var(--vn-color-data-neutral) 12%, transparent)', text: 'var(--vn-color-data-neutral)' };
   return `<span class="card-category" style="background:${c.bg};color:${c.text}">${escHtml(name)}</span>`;
 }
 

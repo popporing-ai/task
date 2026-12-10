@@ -1,198 +1,76 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light" data-density="admin">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>마케팅 업무 현황 — 로그인</title>
+  <title>로그인 - 마케팅 업무 현황</title>
   <base href="/task/">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <!-- 화면 기준: D:/apps/UIUX/APPLY.md, 공통 CSS(css/vn-tokens) -->
+  <link rel="stylesheet" href="css/vn-tokens/tokens.css">
+  <link rel="stylesheet" href="css/vn-tokens/app.css">
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #1C1E26;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      position: relative;
-      overflow: hidden;
-    }
-    /* 배경 장식 */
-    body::before {
-      content: '';
-      position: absolute;
-      width: 600px; height: 600px;
-      background: radial-gradient(circle, rgba(79,110,247,0.12) 0%, transparent 70%);
-      top: -200px; left: -150px;
-      pointer-events: none;
-    }
-    body::after {
-      content: '';
-      position: absolute;
-      width: 400px; height: 400px;
-      background: radial-gradient(circle, rgba(79,110,247,0.07) 0%, transparent 70%);
-      bottom: -100px; right: -50px;
-      pointer-events: none;
-    }
-    .login-card {
-      background: #23242D;
-      border: 0.5px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
-      padding: 48px 40px 40px;
-      width: 400px;
-      box-shadow: 0 8px 40px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.35);
-      position: relative;
-      z-index: 1;
-    }
-    .logo {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
-    .logo-badge {
-      width: 32px; height: 32px;
-      background: #4F6EF7;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center; justify-content: center;
-      font-size: 16px; font-weight: 700; color: #fff;
-      box-shadow: 0 2px 10px rgba(79,110,247,0.45);
-    }
-    .logo-text { font-size: 22px; font-weight: 700; color: #EAEAEF; }
-    .subtitle {
-      text-align: center;
-      font-size: 13px;
-      color: rgba(255,255,255,0.38);
-      margin-bottom: 32px;
-    }
-    .tabs {
-      display: flex;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      margin-bottom: 24px;
-    }
-    .tab {
-      flex: 1;
-      text-align: center;
-      padding: 10px;
-      font-size: 14px;
-      font-weight: 500;
-      color: rgba(255,255,255,0.35);
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      transition: all 0.2s;
-      margin-bottom: -1px;
-    }
-    .tab.active {
-      color: #4F6EF7;
-      border-bottom-color: #4F6EF7;
-    }
-    .tab:hover:not(.active) { color: rgba(255,255,255,0.65); }
-    .form-group { margin-bottom: 16px; }
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: 500;
-      color: rgba(255,255,255,0.55);
-      margin-bottom: 6px;
-    }
-    .form-group input {
-      width: 100%;
-      height: 40px;
-      padding: 0 12px;
-      border: 0.5px solid rgba(255,255,255,0.12);
-      border-radius: 8px;
-      font-size: 13px;
-      font-family: 'Pretendard', sans-serif;
-      background: #1C1D24;
-      color: #E8E9ED;
-      outline: none;
-      transition: all 0.2s;
-    }
-    .form-group input::placeholder { color: rgba(255,255,255,0.22); }
-    .form-group input:focus {
-      border-color: #4F6EF7;
-      box-shadow: 0 0 0 3px rgba(79,110,247,0.18);
-      background: #1E1F28;
-    }
-    .btn-submit {
-      width: 100%;
-      height: 42px;
-      background: #4F6EF7;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      font-family: 'Pretendard', sans-serif;
-      cursor: pointer;
-      margin-top: 8px;
-      transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
-      box-shadow: 0 2px 12px rgba(79,110,247,0.42);
-    }
-    .btn-submit:hover { background: #3D5CE0; box-shadow: 0 4px 18px rgba(79,110,247,0.52); }
-    .btn-submit:active { transform: translateY(1px); }
-    .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
-    .error-msg {
-      color: #F07070;
-      font-size: 12px;
-      margin-top: 8px;
-      min-height: 18px;
-    }
-    .form-panel { display: none; }
-    .form-panel.active { display: block; }
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--vn-color-bg-subtle); }
+    .login-card { width: 400px; max-width: calc(100vw - 32px); padding: var(--vn-space-40) var(--vn-space-32) var(--vn-space-32); }
+    .login-brand { display: flex; align-items: center; justify-content: center; gap: var(--vn-space-12); margin-bottom: var(--vn-space-8); }
+    .login-brand__name { font-size: var(--vn-text-heading-2-size); line-height: var(--vn-text-heading-2-line-height); font-weight: var(--vn-font-weight-bold); }
+    .login-sub { text-align: center; color: var(--vn-color-text-muted); margin-bottom: var(--vn-space-24); }
+    .login-tabs { display: flex; width: 100%; margin-bottom: var(--vn-space-24); }
+    .login-tabs .vn-segmented__item { flex: 1; }
+    .form-panel { display: none; flex-direction: column; gap: var(--vn-space-16); }
+    .form-panel.active { display: flex; }
+    .form-panel .vn-field { max-width: none; }
+    .form-panel .vn-btn { width: 100%; height: var(--vn-admin-input-height); }
+    .error-msg:empty { display: none; }
   </style>
 </head>
 <body>
-  <div class="login-card">
-    <div class="logo">
-      <span class="logo-badge">M</span>
-      <span class="logo-text">Marketing</span>
+  <div class="vn-card login-card">
+    <div class="login-brand">
+      <span class="vn-appmark">MK</span>
+      <span class="login-brand__name">마케팅 업무 현황</span>
     </div>
-    <p class="subtitle">마케팅 업무 현황 관리 도구</p>
+    <p class="login-sub">VIRNECT</p>
 
-    <div class="tabs">
-      <div class="tab active" data-tab="login">로그인</div>
-      <div class="tab" data-tab="register">회원가입</div>
+    <div class="vn-segmented login-tabs" role="radiogroup" aria-label="로그인 또는 회원가입">
+      <button type="button" class="vn-segmented__item tab" role="radio" aria-checked="true" data-tab="login">로그인</button>
+      <button type="button" class="vn-segmented__item tab" role="radio" aria-checked="false" data-tab="register">회원가입</button>
     </div>
 
     <!-- 로그인 폼 -->
     <div id="login-form" class="form-panel active">
-      <div class="form-group">
-        <label>이메일</label>
-        <input type="email" id="login-email" placeholder="이메일을 입력하세요" autocomplete="email">
+      <div class="vn-field">
+        <label class="vn-field__label" for="login-email">이메일</label>
+        <input class="vn-input" type="email" id="login-email" placeholder="이메일" autocomplete="email">
       </div>
-      <div class="form-group">
-        <label>비밀번호</label>
-        <input type="password" id="login-password" placeholder="비밀번호를 입력하세요" autocomplete="current-password">
+      <div class="vn-field">
+        <label class="vn-field__label" for="login-password">비밀번호</label>
+        <input class="vn-input" type="password" id="login-password" placeholder="비밀번호" autocomplete="current-password">
       </div>
-      <div class="error-msg" id="login-error"></div>
-      <button class="btn-submit" id="login-btn">로그인</button>
+      <div class="vn-field__error error-msg" id="login-error" role="alert"></div>
+      <button class="vn-btn vn-btn--primary" id="login-btn">로그인</button>
     </div>
 
     <!-- 회원가입 폼 -->
     <div id="register-form" class="form-panel">
-      <div class="form-group">
-        <label>이름</label>
-        <input type="text" id="reg-name" placeholder="이름을 입력하세요" autocomplete="name">
+      <div class="vn-field">
+        <label class="vn-field__label" for="reg-name">이름</label>
+        <input class="vn-input" type="text" id="reg-name" placeholder="이름" autocomplete="name">
       </div>
-      <div class="form-group">
-        <label>이메일</label>
-        <input type="email" id="reg-email" placeholder="이메일을 입력하세요" autocomplete="email">
+      <div class="vn-field">
+        <label class="vn-field__label" for="reg-email">이메일</label>
+        <input class="vn-input" type="email" id="reg-email" placeholder="이메일" autocomplete="email">
       </div>
-      <div class="form-group">
-        <label>비밀번호</label>
-        <input type="password" id="reg-password" placeholder="비밀번호를 입력하세요" autocomplete="new-password">
+      <div class="vn-field">
+        <label class="vn-field__label" for="reg-password">비밀번호</label>
+        <input class="vn-input" type="password" id="reg-password" placeholder="비밀번호" autocomplete="new-password">
       </div>
-      <div class="form-group">
-        <label>비밀번호 확인</label>
-        <input type="password" id="reg-password2" placeholder="비밀번호를 다시 입력하세요" autocomplete="new-password">
+      <div class="vn-field">
+        <label class="vn-field__label" for="reg-password2">비밀번호 확인</label>
+        <input class="vn-input" type="password" id="reg-password2" placeholder="비밀번호를 한 번 더" autocomplete="new-password">
       </div>
-      <div class="error-msg" id="reg-error"></div>
-      <button class="btn-submit" id="reg-btn">회원가입</button>
+      <div class="vn-field__error error-msg" id="reg-error" role="alert"></div>
+      <button class="vn-btn vn-btn--primary" id="reg-btn">회원가입</button>
     </div>
   </div>
 
@@ -202,9 +80,9 @@
     // 탭 전환
     document.querySelectorAll('.tab').forEach(tab => {
       tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-checked', 'false'));
         document.querySelectorAll('.form-panel').forEach(f => f.classList.remove('active'));
-        tab.classList.add('active');
+        tab.setAttribute('aria-checked', 'true');
         document.getElementById(tab.dataset.tab + '-form').classList.add('active');
       });
     });
@@ -212,7 +90,7 @@
     // 버튼 로딩 상태
     function setLoading(btn, loading) {
       btn.disabled = loading;
-      btn.textContent = loading ? '처리 중...' : (btn.id === 'login-btn' ? '로그인' : '회원가입');
+      btn.textContent = loading ? '처리하고 있습니다' : (btn.id === 'login-btn' ? '로그인' : '회원가입');
     }
 
     // 로그인
@@ -223,7 +101,7 @@
       const btn = document.getElementById('login-btn');
       errEl.textContent = '';
 
-      if (!email || !password) { errEl.textContent = '이메일과 비밀번호를 입력해주세요.'; return; }
+      if (!email || !password) { errEl.textContent = '이메일과 비밀번호를 입력해 주세요.'; return; }
       setLoading(btn, true);
       try {
         const res = await fetch(`${BASE}/auth/login`, {
@@ -234,7 +112,7 @@
         const body = await res.json();
         if (!res.ok) { errEl.textContent = body.error; return; }
         window.location.href = '/task/';
-      } catch (e) { errEl.textContent = '서버 연결에 실패했습니다.'; }
+      } catch (e) { errEl.textContent = '서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; }
       finally { setLoading(btn, false); }
     }
 
@@ -256,11 +134,11 @@
       errEl.textContent = '';
 
       if (!name || !email || !password) {
-        errEl.textContent = '모든 항목을 입력해주세요.';
+        errEl.textContent = '이름, 이메일, 비밀번호를 모두 입력해 주세요.';
         return;
       }
       if (password !== password2) {
-        errEl.textContent = '비밀번호가 일치하지 않습니다.';
+        errEl.textContent = '두 비밀번호가 다릅니다. 다시 입력해 주세요.';
         return;
       }
 
@@ -274,7 +152,7 @@
         const body = await res.json();
         if (!res.ok) { errEl.textContent = body.error; return; }
         window.location.href = '/task/';
-      } catch (e) { errEl.textContent = '서버 연결에 실패했습니다.'; }
+      } catch (e) { errEl.textContent = '서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; }
       finally { setLoading(btn, false); }
     }
 

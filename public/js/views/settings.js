@@ -1,4 +1,4 @@
-// 설정 뷰 — 분류 / 제품 / 채널 / 콘텐츠 타입 관리 (탭 기반)
+// 설정 뷰 - 분류 / 제품 / 채널 / 콘텐츠 타입 관리 (탭 기반)
 const SettingsView = {
   // 현재 활성 탭
   activeTab: 'myaccount',
@@ -165,7 +165,7 @@ const SettingsView = {
   // ─────────────────────────────────────────
   async _renderEventTypes() {
     const wrap = document.getElementById('settings-tab-content');
-    wrap.innerHTML = `<div class="loading-state"><div class="loading-spinner"></div><span>불러오는 중...</span></div>`;
+    wrap.innerHTML = `<div class="loading-state"><div class="loading-spinner"></div><span>불러오고 있습니다</span></div>`;
     document.getElementById('topbar-actions').innerHTML = '';
 
     let types = [];
@@ -183,11 +183,11 @@ const SettingsView = {
           <div class="settings-section-title">일정 유형</div>
           <div class="settings-section-desc">팀 캘린더에서 사용할 일정 유형. 기본 유형은 색상, 이름만 수정 가능합니다.</div>
         </div>
-        <button class="btn btn-primary" id="btn-add-event-type">+ 유형 추가</button>
+        <button class="vn-btn vn-btn--primary" id="btn-add-event-type"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>유형 추가</button>
       </div>
       <div class="card" style="padding:0;overflow:hidden">
         <table class="settings-table">
-          <thead><tr><th style="width:80px">색상</th><th>이름</th><th style="width:90px;color:var(--color-text-muted);font-size:11px;">분류</th><th style="width:160px;text-align:right">작업</th></tr></thead>
+          <thead><tr><th style="width:80px">색상</th><th>이름</th><th style="width:90px;color:var(--color-text-muted);font-size:var(--vn-text-caption-size);">분류</th><th style="width:160px;text-align:right">작업</th></tr></thead>
           <tbody id="event-type-tbody">
             ${types.length === 0
               ? `<tr><td colspan="4" style="text-align:center;color:var(--color-text-hint);padding:40px">등록된 유형이 없습니다.</td></tr>`
@@ -216,11 +216,11 @@ const SettingsView = {
           App.toast('기본 유형은 삭제할 수 없습니다.', 'error');
           return;
         }
-        const ok = await App.confirm(`"${t.label}" 유형을 삭제하시겠습니까? (해당 유형 사용 중인 일정은 '일반'으로 변경됩니다.)`);
+        const ok = await App.confirm(`"${t.label}" 유형을 삭제할까요? (해당 유형 사용 중인 일정은 '일반'으로 변경됩니다.)`);
         if (!ok) return;
         try {
           await API.del(`/calendar/event-types/${t.id}`);
-          App.toast(`"${t.label}" 유형이 삭제되었습니다.`, 'info');
+          App.toast(`"${t.label}" 유형이 삭제됐습니다.`, 'info');
           await this._renderEventTypes();
         } catch (err) {
           App.toast(err.message || '삭제 실패', 'error');
@@ -231,21 +231,21 @@ const SettingsView = {
 
   _eventTypeRowHtml(t, isAdmin) {
     const badge = t.is_builtin
-      ? `<span class="badge badge-plan" style="font-size:10px;">기본</span>`
-      : `<span class="badge badge-skip" style="font-size:10px;">사용자</span>`;
+      ? `<span class="badge badge-plan" style="font-size:var(--vn-text-caption-size);">기본</span>`
+      : `<span class="badge badge-skip" style="font-size:var(--vn-text-caption-size);">사용자</span>`;
     const actionsCol = isAdmin ? `
         <td style="text-align:right">
-          <button class="btn btn-default btn-edit-et" data-id="${t.id}" style="margin-right:6px">수정</button>
+          <button class="vn-btn btn-edit-et" data-id="${t.id}" style="margin-right:6px">수정</button>
           ${t.is_builtin
-            ? `<button class="btn btn-default" disabled title="기본 유형은 삭제할 수 없습니다" style="opacity:0.45;cursor:not-allowed;">삭제</button>`
-            : `<button class="btn btn-danger btn-del-et" data-id="${t.id}">삭제</button>`}
+            ? `<button class="vn-btn" disabled title="기본 유형은 삭제할 수 없습니다" style="opacity:0.45;cursor:not-allowed;">삭제</button>`
+            : `<button class="vn-btn vn-btn--danger btn-del-et" data-id="${t.id}">삭제</button>`}
         </td>` : '';
     return `
       <tr>
         <td>
           <div style="display:flex;align-items:center;gap:8px">
-            <span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:${escHtml(t.color)};flex-shrink:0;box-shadow:0 0 6px ${escHtml(t.color)}55"></span>
-            <span style="font-size:12px;color:var(--color-text-muted)">${escHtml(t.color)}</span>
+            <span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:${escHtml(t.color)};flex-shrink:0;box-shadow:0 0 6px color-mix(in srgb, ${escHtml(t.color)} 33%, transparent)"></span>
+            <span style="font-size:var(--vn-text-body-sm-size);color:var(--color-text-muted)">${escHtml(t.color)}</span>
           </div>
         </td>
         <td>${escHtml(t.label)}</td>
@@ -266,15 +266,15 @@ const SettingsView = {
       <div class="form-group">
         <label>색상</label>
         <div style="display:flex;align-items:center;gap:10px">
-          <input type="color" id="f-et-color" value="${escHtml(et?.color || '#4F6EF7')}" style="width:44px;height:36px;padding:2px;border-radius:8px;cursor:pointer;background:transparent;border:1px solid var(--color-border);">
-          <span id="f-et-color-preview" style="font-size:13px;color:var(--color-text-muted)">${escHtml(et?.color || '#4F6EF7')}</span>
+          <input type="color" id="f-et-color" value="${escHtml(et?.color || vnToken('--vn-color-brand-blue'))}" style="width:44px;height:36px;padding:2px;border-radius:8px;cursor:pointer;background:transparent;border:1px solid var(--color-border);">
+          <span id="f-et-color-preview" style="font-size:var(--vn-text-body-size);color:var(--color-text-muted)">${escHtml(et?.color || vnToken('--vn-color-brand-blue'))}</span>
         </div>
-        <div style="font-size:11px;color:var(--color-text-hint);margin-top:6px;">이 색상이 캘린더의 해당 일정에 자동 적용됩니다.</div>
+        <div style="font-size:var(--vn-text-caption-size);color:var(--color-text-hint);margin-top:6px;">이 색상이 캘린더의 해당 일정에 자동 적용됩니다.</div>
       </div>
       ${isEdit && et.is_builtin ? `
-      <div class="rrr-permission-banner" style="margin:8px 0 0;font-size:12px;">
+      <div class="rrr-permission-banner" style="margin:8px 0 0;font-size:var(--vn-text-body-sm-size);">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 5v3M8 11h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-        기본 제공 유형이라 삭제는 불가하지만, 이름·색상은 자유롭게 변경할 수 있습니다.
+        기본 제공 유형이라 삭제는 불가하지만, 이름, 색상은 자유롭게 변경할 수 있습니다.
       </div>` : ''}
     `;
 
@@ -285,10 +285,10 @@ const SettingsView = {
       try {
         if (isEdit) {
           await API.put(`/calendar/event-types/${et.id}`, { label, color });
-          App.toast('유형이 수정되었습니다.', 'success');
+          App.toast('유형이 수정됐습니다.', 'success');
         } else {
           await API.post('/calendar/event-types', { label, color });
-          App.toast('유형이 추가되었습니다.', 'success');
+          App.toast('유형이 추가됐습니다.', 'success');
         }
         await this._renderEventTypes();
       } catch (e) {
@@ -315,14 +315,14 @@ const SettingsView = {
 
     wrap.innerHTML = `
       <div class="my-account-wrap">
-        <!-- 프로필 이미지 -->
+        ${/* 프로필 이미지 */''}
         <div class="card" style="padding:24px;">
           <div class="settings-section-title">프로필 이미지</div>
           <div style="display:flex;align-items:center;gap:20px;margin-top:16px;">
             <label class="avatar-upload-wrap" title="클릭하여 이미지 변경" style="cursor:pointer;width:64px;height:64px;border-radius:50%;flex-shrink:0;">
               ${u.avatar_url
-                ? `<span class="avatar" style="width:64px;height:64px;font-size:24px;"><img src="${escHtml(u.avatar_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;"></span>`
-                : `<span class="avatar" style="width:64px;height:64px;font-size:24px;background:${escHtml(u.avatar_bg)};color:${escHtml(u.avatar_text)}">${escHtml(u.name.charAt(0))}</span>`
+                ? `<span class="avatar" style="width:64px;height:64px;font-size:var(--vn-text-heading-1-size);"><img src="${escHtml(u.avatar_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;"></span>`
+                : `<span class="avatar" style="width:64px;height:64px;font-size:var(--vn-text-heading-1-size);background:${escHtml(u.avatar_bg)};color:${escHtml(u.avatar_text)}">${escHtml(u.name.charAt(0))}</span>`
               }
               <span class="avatar-upload-overlay" style="inset:0;width:64px;height:64px;">
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
@@ -330,14 +330,14 @@ const SettingsView = {
               <input type="file" id="my-avatar-input" accept="image/*" style="display:none;">
             </label>
             <div>
-              <div style="font-size:14px;font-weight:600;color:var(--color-text-primary);margin-bottom:4px;">${escHtml(u.name)}</div>
-              <div style="font-size:12px;color:var(--color-text-muted);">${escHtml(u.email)}</div>
-              ${u.avatar_url ? `<button class="btn btn-danger" id="btn-del-avatar" style="margin-top:10px;font-size:12px;padding:4px 12px;">이미지 삭제</button>` : ''}
+              <div style="font-size:var(--vn-text-body-lg-size);font-weight:700;color:var(--color-text-primary);margin-bottom:4px;">${escHtml(u.name)}</div>
+              <div style="font-size:var(--vn-text-body-sm-size);color:var(--color-text-muted);">${escHtml(u.email)}</div>
+              ${u.avatar_url ? `<button class="vn-btn vn-btn--sm vn-btn--danger" id="btn-del-avatar" style="margin-top:10px;">이미지 삭제</button>` : ''}
             </div>
           </div>
         </div>
 
-        <!-- 비밀번호 변경 -->
+        ${/* 비밀번호 변경 */''}
         <div class="card" style="padding:24px;margin-top:16px;">
           <div class="settings-section-title">비밀번호 변경</div>
           <div style="max-width:360px;margin-top:16px;">
@@ -346,14 +346,14 @@ const SettingsView = {
               <input type="password" id="pw-current" placeholder="현재 비밀번호 입력">
             </div>
             <div class="form-group">
-              <label>새 비밀번호 <span style="color:var(--color-text-hint);font-size:11px;">(8자 이상)</span></label>
+              <label>새 비밀번호 <span style="color:var(--color-text-hint);font-size:var(--vn-text-caption-size);">(8자 이상)</span></label>
               <input type="password" id="pw-new" placeholder="새 비밀번호 입력">
             </div>
             <div class="form-group">
               <label>새 비밀번호 확인</label>
               <input type="password" id="pw-confirm" placeholder="새 비밀번호 재입력">
             </div>
-            <button class="btn btn-primary" id="btn-change-pw" style="width:100%;">비밀번호 변경</button>
+            <button class="vn-btn vn-btn--primary" id="btn-change-pw" style="width:100%;">비밀번호 변경</button>
           </div>
         </div>
       </div>
@@ -367,7 +367,7 @@ const SettingsView = {
       formData.append('avatar', file);
       try {
         await API.upload(`/users/${u.id}/avatar`, formData);
-        App.toast('프로필 이미지가 변경되었습니다.', 'success');
+        App.toast('프로필 이미지가 변경됐습니다.', 'success');
         const res = await API.get('/auth/me');
         App.user = res.data;
         App.renderUserInfo();
@@ -379,11 +379,11 @@ const SettingsView = {
 
     // 아바타 삭제
     document.getElementById('btn-del-avatar')?.addEventListener('click', async () => {
-      const ok = await App.confirm('프로필 이미지를 삭제하시겠습니까?');
+      const ok = await App.confirm('프로필 이미지를 삭제할까요?');
       if (!ok) return;
       try {
         await API.del(`/users/${u.id}/avatar`);
-        App.toast('이미지가 삭제되었습니다.', 'info');
+        App.toast('이미지가 삭제됐습니다.', 'info');
         const res = await API.get('/auth/me');
         App.user = res.data;
         App.renderUserInfo();
@@ -409,7 +409,7 @@ const SettingsView = {
       }
       try {
         await API.patch('/auth/me/password', { current_password: current, new_password: newPw });
-        App.toast('비밀번호가 변경되었습니다.', 'success');
+        App.toast('비밀번호가 변경됐습니다.', 'success');
         document.getElementById('pw-current').value = '';
         document.getElementById('pw-new').value = '';
         document.getElementById('pw-confirm').value = '';
@@ -424,14 +424,14 @@ const SettingsView = {
   // ─────────────────────────────────────────
   async _renderCategories() {
     const wrap = document.getElementById('settings-tab-content');
-    wrap.innerHTML = `<div class="loading-state"><div class="loading-spinner"></div><span>불러오는 중...</span></div>`;
+    wrap.innerHTML = `<div class="loading-state"><div class="loading-spinner"></div><span>불러오고 있습니다</span></div>`;
 
     let categories = [];
     try {
       const res = await API.get('/categories');
       categories = res.data;
     } catch (e) {
-      wrap.innerHTML = `<div class="empty-state"><span class="empty-state-icon">⚠</span><div class="empty-state-title">카테고리를 불러오지 못했습니다</div></div>`;
+      wrap.innerHTML = `<div class="empty-state"><span class="empty-state-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-circle-alert"/></svg></span><div class="empty-state-title">카테고리를 불러오지 못했습니다</div></div>`;
       return;
     }
 
@@ -445,7 +445,7 @@ const SettingsView = {
           <div class="settings-section-title">업무 분류</div>
           <div class="settings-section-desc">업무 카드의 분류 태그로 사용됩니다. 행을 드래그하거나 화살표로 순서를 바꾸면 분류 선택 목록에도 그 순서로 반영됩니다.</div>
         </div>
-        <button class="btn btn-primary" id="btn-add-category">+ 분류 추가</button>
+        <button class="vn-btn vn-btn--primary" id="btn-add-category"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>분류 추가</button>
       </div>
       <div class="card" style="padding:0;overflow:hidden">
         <table class="settings-table settings-table-sortable">
@@ -458,7 +458,7 @@ const SettingsView = {
             ${categories.length === 0
               ? `<tr><td colspan="3" style="text-align:center;color:var(--color-text-hint);padding:40px">
                    등록된 분류가 없습니다.<br>
-                   <span style="font-size:12px;margin-top:4px;display:block">상단의 + 분류 추가 버튼으로 만들어보세요</span>
+                   <span style="font-size:var(--vn-text-body-sm-size);margin-top:4px;display:block">오른쪽 위 [분류 추가]로 만들 수 있습니다</span>
                  </td></tr>`
               : categories.map(c => this._categoryRowHtml(c, true)).join('')}
           </tbody>
@@ -544,11 +544,11 @@ const SettingsView = {
 
       if (delBtn) {
         const cat = categories.find(c => String(c.id) === delBtn.dataset.id);
-        const ok = await App.confirm(`"${cat?.name}" 분류를 삭제하시겠습니까?`);
+        const ok = await App.confirm(`"${cat?.name}" 분류를 삭제할까요?`);
         if (!ok) return;
         try {
           await API.del(`/categories/${cat.id}`);
-          App.toast(`"${cat?.name}" 분류가 삭제되었습니다.`, 'info');
+          App.toast(`"${cat?.name}" 분류가 삭제됐습니다.`, 'info');
           await App.loadMeta();
           await this._renderCategories();
         } catch {
@@ -564,10 +564,10 @@ const SettingsView = {
       : '<td></td>';
     const actionsCol = isAdmin ? `
         <td style="text-align:right;white-space:nowrap">
-          <button class="btn btn-default btn-cat-up" data-id="${c.id}" title="위로" style="padding:4px 8px;margin-right:2px">↑</button>
-          <button class="btn btn-default btn-cat-down" data-id="${c.id}" title="아래로" style="padding:4px 8px;margin-right:8px">↓</button>
-          <button class="btn btn-default btn-edit-cat" data-id="${c.id}" style="margin-right:6px">수정</button>
-          <button class="btn btn-danger btn-del-cat" data-id="${c.id}">삭제</button>
+          <button class="vn-btn btn-cat-up" data-id="${c.id}" title="위로" style="padding:4px 8px;margin-right:2px">↑</button>
+          <button class="vn-btn btn-cat-down" data-id="${c.id}" title="아래로" style="padding:4px 8px;margin-right:8px">↓</button>
+          <button class="vn-btn btn-edit-cat" data-id="${c.id}" style="margin-right:6px">수정</button>
+          <button class="vn-btn vn-btn--danger btn-del-cat" data-id="${c.id}">삭제</button>
         </td>` : '';
     return `
       <tr class="cat-row" data-id="${c.id}" ${isAdmin ? 'draggable="true"' : ''}>
@@ -593,8 +593,8 @@ const SettingsView = {
       <div class="form-group">
         <label>색상</label>
         <div style="display:flex;align-items:center;gap:10px">
-          <input type="color" id="f-cat-color" value="${escHtml(category?.color || '#4F6EF7')}" style="width:44px;height:36px;padding:2px;border:0.5px solid rgba(255,255,255,0.12);border-radius:6px;cursor:pointer;background:transparent">
-          <span id="f-cat-color-preview" style="font-size:13px;color:var(--color-text-muted)">${escHtml(category?.color || '#4F6EF7')}</span>
+          <input type="color" id="f-cat-color" value="${escHtml(category?.color || vnToken('--vn-color-brand-blue'))}" style="width:44px;height:36px;padding:2px;border:0.5px solid var(--vn-color-border-default);border-radius:6px;cursor:pointer;background:transparent">
+          <span id="f-cat-color-preview" style="font-size:var(--vn-text-body-size);color:var(--color-text-muted)">${escHtml(category?.color || vnToken('--vn-color-brand-blue'))}</span>
         </div>
       </div>
     `;
@@ -606,10 +606,10 @@ const SettingsView = {
       try {
         if (isEdit) {
           await API.put(`/categories/${category.id}`, { name, color });
-          App.toast('분류가 수정되었습니다.', 'success');
+          App.toast('분류가 수정됐습니다.', 'success');
         } else {
           await API.post('/categories', { name, color });
-          App.toast('분류가 추가되었습니다.', 'success');
+          App.toast('분류가 추가됐습니다.', 'success');
         }
         await App.loadMeta();
         await this._renderCategories();
@@ -632,14 +632,14 @@ const SettingsView = {
   // ─────────────────────────────────────────
   async _renderProducts() {
     const wrap = document.getElementById('settings-tab-content');
-    wrap.innerHTML = `<div class="loading-state"><div class="loading-spinner"></div><span>불러오는 중...</span></div>`;
+    wrap.innerHTML = `<div class="loading-state"><div class="loading-spinner"></div><span>불러오고 있습니다</span></div>`;
 
     let products = [];
     try {
       const res = await API.get('/products');
       products = res.data;
     } catch (e) {
-      wrap.innerHTML = `<div class="empty-state"><span class="empty-state-icon">⚠</span><div class="empty-state-title">제품 목록을 불러오지 못했습니다</div></div>`;
+      wrap.innerHTML = `<div class="empty-state"><span class="empty-state-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-circle-alert"/></svg></span><div class="empty-state-title">제품 목록을 불러오지 못했습니다</div></div>`;
       return;
     }
 
@@ -652,7 +652,7 @@ const SettingsView = {
           <div class="settings-section-title">제품 목록</div>
           <div class="settings-section-desc">콘텐츠/업무에서 제품 태그로 사용됩니다.</div>
         </div>
-        <button class="btn btn-primary" id="btn-add-product">+ 제품 추가</button>
+        <button class="vn-btn vn-btn--primary" id="btn-add-product"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>제품 추가</button>
       </div>
       <div class="card" style="padding:0;overflow:hidden">
         <table class="settings-table">
@@ -681,11 +681,11 @@ const SettingsView = {
 
       if (delBtn) {
         const prod = products.find(p => String(p.id) === delBtn.dataset.id);
-        const ok = await App.confirm(`"${prod?.name}" 제품을 삭제하시겠습니까?`);
+        const ok = await App.confirm(`"${prod?.name}" 제품을 삭제할까요?`);
         if (!ok) return;
         try {
           await API.del(`/products/${prod.id}`);
-          App.toast(`"${prod?.name}" 제품이 삭제되었습니다.`, 'info');
+          App.toast(`"${prod?.name}" 제품이 삭제됐습니다.`, 'info');
           await App.loadMeta();
           await this._renderProducts();
         } catch {
@@ -698,8 +698,8 @@ const SettingsView = {
   _productRowHtml(p, isAdmin = true) {
     const actionsCol = isAdmin ? `
         <td style="text-align:right">
-          <button class="btn btn-default btn-edit-prod" data-id="${p.id}" style="margin-right:6px">수정</button>
-          <button class="btn btn-danger btn-del-prod" data-id="${p.id}">삭제</button>
+          <button class="vn-btn btn-edit-prod" data-id="${p.id}" style="margin-right:6px">수정</button>
+          <button class="vn-btn vn-btn--danger btn-del-prod" data-id="${p.id}">삭제</button>
         </td>` : '';
     return `
       <tr>
@@ -724,10 +724,10 @@ const SettingsView = {
       try {
         if (isEdit) {
           await API.put(`/products/${product.id}`, { name });
-          App.toast('제품이 수정되었습니다.', 'success');
+          App.toast('제품이 수정됐습니다.', 'success');
         } else {
           await API.post('/products', { name });
-          App.toast('제품이 추가되었습니다.', 'success');
+          App.toast('제품이 추가됐습니다.', 'success');
         }
         await App.loadMeta();
         await this._renderProducts();
@@ -803,14 +803,14 @@ const SettingsView = {
   async _renderMembers() {
     const wrap = document.getElementById('settings-tab-content');
     document.getElementById('topbar-actions').innerHTML = '';
-    wrap.innerHTML = '<div class="loading-state"><div class="loading-spinner"></div><span>불러오는 중...</span></div>';
+    wrap.innerHTML = '<div class="loading-state"><div class="loading-spinner"></div><span>불러오고 있습니다</span></div>';
 
     let users = [];
     try {
       const res = await API.get('/users');
       users = res.data || [];
     } catch {
-      wrap.innerHTML = '<div class="empty-state"><span class="empty-state-icon">⚠</span><div class="empty-state-title">사용자 목록을 불러오지 못했습니다</div></div>';
+      wrap.innerHTML = '<div class="empty-state"><span class="empty-state-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-circle-alert"/></svg></span><div class="empty-state-title">사용자 목록을 불러오지 못했습니다</div></div>';
       return;
     }
 
@@ -849,7 +849,7 @@ const SettingsView = {
         const newRole = roleBtn.dataset.currentRole === 'admin' ? 'user' : 'admin';
         try {
           await API.patch(`/users/${userId}/role`, { role: newRole });
-          App.toast(`권한이 ${newRole === 'admin' ? '관리자' : '일반'}(으)로 변경되었습니다.`, 'success');
+          App.toast(`권한이 ${newRole === 'admin' ? '관리자' : '일반'}(으)로 변경됐습니다.`, 'success');
           await App.loadMeta();
           await this._renderMembers();
         } catch {
@@ -862,7 +862,7 @@ const SettingsView = {
         const newActive = activeBtn.dataset.currentActive === 'true' ? false : true;
         try {
           await API.patch(`/users/${userId}/active`, { is_active: newActive });
-          App.toast(newActive ? '활성화되었습니다.' : '비활성화되었습니다.', 'success');
+          App.toast(newActive ? '활성화됐습니다.' : '비활성화됐습니다.', 'success');
           await App.loadMeta();
           await this._renderMembers();
         } catch {
@@ -875,7 +875,7 @@ const SettingsView = {
         const newVal = mktBtn.dataset.currentMkt === 'true' ? false : true;
         try {
           await API.patch(`/users/${userId}/marketing-member`, { is_marketing_member: newVal });
-          App.toast(newVal ? '마케팅본부 소속으로 설정되었습니다.' : '마케팅본부 소속이 해제되었습니다.', 'success');
+          App.toast(newVal ? '마케팅본부 소속으로 설정됐습니다.' : '마케팅본부 소속이 해제됐습니다.', 'success');
           await App.loadMeta();
           await this._renderMembers();
         } catch {
@@ -890,11 +890,11 @@ const SettingsView = {
           App.toast('자기 자신은 삭제할 수 없습니다.', 'error');
           return;
         }
-        const ok = await App.confirm(`"${userName}" 사용자를 삭제하시겠습니까? 이 사용자의 세션, 알림, 댓글, R&R 등이 함께 삭제되고, 배정된 업무는 담당자가 비워집니다. 되돌릴 수 없습니다.`);
+        const ok = await App.confirm(`"${userName}" 사용자를 삭제할까요? 이 사용자의 세션, 알림, 댓글, R&R 등이 함께 삭제되고, 배정된 업무는 담당자가 비워집니다. 되돌릴 수 없습니다.`);
         if (!ok) return;
         try {
           await API.del(`/users/${userId}`);
-          App.toast(`"${userName}" 사용자가 삭제되었습니다.`, 'success');
+          App.toast(`"${userName}" 사용자가 삭제됐습니다.`, 'success');
           await App.loadMeta();
           await this._renderMembers();
         } catch (err) {
@@ -910,7 +910,7 @@ const SettingsView = {
     const isSelf = String(u.id) === String(App.user?.id);
     const roleBadge = u.role === 'admin'
       ? '<span class="badge badge-plan">관리자</span>'
-      : '<span class="badge" style="background:rgba(148,163,184,0.15);color:#94A3B8;">일반</span>';
+      : '<span class="badge" style="background:color-mix(in srgb, var(--vn-color-data-neutral) 15%, transparent);color:var(--vn-color-data-neutral);">일반</span>';
     const mktBadge = isMkt
       ? '<span class="badge badge-done">소속</span>'
       : '<span class="badge badge-skip">미소속</span>';
@@ -933,16 +933,16 @@ const SettingsView = {
         <td>${statusBadge}</td>
         <td>${joinDate}</td>
         <td style="text-align:right">
-          <button class="btn btn-default btn-toggle-role" data-id="${u.id}" data-current-role="${u.role}" style="margin-right:4px;font-size:12px;padding:4px 8px;">
+          <button class="vn-btn vn-btn--sm btn-toggle-role" data-id="${u.id}" data-current-role="${u.role}" style="margin-right:4px;">
             ${u.role === 'admin' ? '일반으로' : '관리자로'}
           </button>
-          <button class="btn btn-default btn-toggle-mkt" data-id="${u.id}" data-current-mkt="${isMkt}" style="margin-right:4px;font-size:12px;padding:4px 8px;">
+          <button class="vn-btn vn-btn--sm btn-toggle-mkt" data-id="${u.id}" data-current-mkt="${isMkt}" style="margin-right:4px;">
             ${isMkt ? '본부 해제' : '본부 설정'}
           </button>
-          <button class="btn ${isActive ? 'btn-danger' : 'btn-primary'} btn-toggle-active" data-id="${u.id}" data-current-active="${isActive}" style="margin-right:4px;font-size:12px;padding:4px 8px;">
+          <button class="vn-btn vn-btn--sm ${isActive ? 'vn-btn--danger' : 'vn-btn--primary'} btn-toggle-active" data-id="${u.id}" data-current-active="${isActive}" style="margin-right:4px;">
             ${isActive ? '비활성화' : '활성화'}
           </button>
-          ${isSelf ? '' : `<button class="btn btn-danger btn-del-user" data-id="${u.id}" data-name="${escHtml(u.name || '')}" style="font-size:12px;padding:4px 8px;" title="사용자 삭제">삭제</button>`}
+          ${isSelf ? '' : `<button class="vn-btn vn-btn--sm vn-btn--danger btn-del-user" data-id="${u.id}" data-name="${escHtml(u.name || '')}" title="사용자 삭제">삭제</button>`}
         </td>
       </tr>
     `;

@@ -5,8 +5,28 @@ function escHtml(str) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+    .replace(/\x22/g, '&quot;')
+    .replace(/\x27/g, '&#39;');
+}
+
+// Lucide 아이콘 (index.html 맨 위 symbol 묶음을 쓴다). 크기 16은 선 2.25, 20은 1.8 (UIUX iconography.md 1.1)
+function vnIcon(name, size = 16) {
+  const sw = size >= 20 ? 1.8 : 2.25;
+  return `<svg width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:-0.2em"><use href="#i-${name}"/></svg>`;
+}
+
+// 토큰 값 읽기: 색 고르기 입력(<input type="color">)처럼 실제 값이 필요한 곳에 쓴다
+function vnToken(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+// 날짜 표기: 표와 카드 안 날짜는 YYYY-MM-DD (UIUX service-shell.md 8절)
+function vnDate(value) {
+  if (!value) return '-';
+  const d = value instanceof Date ? value : new Date(value);
+  if (isNaN(d)) return String(value).slice(0, 10);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
 // API 유틸리티
@@ -27,14 +47,14 @@ const API = {
       return null;
     }
 
-    // JSON 파싱 — 게이트웨이(Nginx)나 LLM 서버 오류로 HTML 응답이 올 수 있음
+    // JSON 파싱 - 게이트웨이(Nginx)나 LLM 서버 오류로 HTML 응답이 올 수 있음
     let data;
     try {
       data = await res.clone().json();
     } catch (parseErr) {
       const raw = await res.text().catch(() => '');
       const looksHtml = /^\s*<(?:!doctype|html|head|body)\b/i.test(raw);
-      // 변경 메서드(POST/PUT/PATCH/DELETE)가 504 등으로 끊겼다면 서버에서 작업은 완료됐을 수 있음 → 데이터 자동 새로고침
+      // 변경 메서드(POST/PUT/PATCH/DELETE)가 504 등으로 끊겼다면 서버에서 작업은 완료됐을 수 있음 -> 데이터 자동 새로고침
       if (method !== 'GET' && typeof AppEvents !== 'undefined') {
         AppEvents.emit('data-changed', { source: 'timeout', method, path });
       }
@@ -86,7 +106,7 @@ const API = {
     const res = await fetch(`${this.BASE}${path}`, {
       method: 'POST',
       body: formData,
-      // Content-Type 헤더 생략 → 브라우저가 multipart/form-data + boundary 자동 설정
+      // Content-Type 헤더 생략 -> 브라우저가 multipart/form-data + boundary 자동 설정
     });
     if (res.status === 401) {
       window.location.href = '/task/login.html';

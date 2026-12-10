@@ -1,4 +1,4 @@
-// 콘텐츠 캘린더 뷰 — 주제별 그룹 + 캘린더 뷰 + 일괄 생성
+// 콘텐츠 캘린더 뷰 - 주제별 그룹 + 캘린더 뷰 + 일괄 생성
 const ContentView = {
   // ─ 상수 ─
   CHANNEL_LABELS: {
@@ -10,15 +10,16 @@ const ContentView = {
     Q: 'Q&A / FAQ', A: '아티클', L: '라이브', T: '텍스트',
   },
   CHANNEL_COLOR: {
-    IG: '#E1306C', FB: '#1877F2', LI: '#0A66C2',
-    YT: '#FF0000', BL: '#5DD984', EM: '#F5A94A', HM: '#4F6EF7',
+    IG: '#E1306C', FB: '#1877F2', LI: '#0A66C2', // vn-check-ignore 외부 채널(인스타그램, 페이스북, 링크드인) 고유 색
+    YT: '#FF0000', // vn-check-ignore 유튜브 고유 색
+    BL: 'var(--vn-color-status-success)', EM: 'var(--vn-color-status-warning)', HM: 'var(--vn-color-data-cat-1)',
   },
   PRODUCT_URLS: {
     'Core':        'https://virnect.com/support/inquiry',
     'Remote':      'https://remotehome.virnect.com/ko-kr/pages/contact',
     'Scout':       'https://scout.virnect.com/ko-kr/pages/contact-us-1',
     'VisionX':     'https://visionx.virnect.com/ko-kr/pages/contact',
-    'Make&View':   'https://makeview.virnect.com/ko-kr/pages/contact',
+    'Make&View':   'https://makeview.virnect.com/ko-kr/pages/contact', // vn-check-ignore DB 제품명 키와 맞춰야 한다
     'Robotics':    'https://robotics.virnect.com/ko-kr/pages/contact',
     'Inspect':     'https://xr.virnect.com/ko-kr/pages/contact',
     'HoloX':       'https://xr.virnect.com/ko/pages/contact',
@@ -37,10 +38,10 @@ const ContentView = {
   async render() {
     const content = document.getElementById('content');
     const actions = document.getElementById('topbar-actions');
-    actions.innerHTML = '<button class="btn btn-primary" id="btn-add-content">+ 콘텐츠 추가</button>';
+    actions.innerHTML = '<button class="vn-btn vn-btn--primary" id="btn-add-content"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>콘텐츠 추가</button>';
     document.getElementById('btn-add-content').addEventListener('click', () => this.openForm());
 
-    content.innerHTML = `<div class="loading-state"><div class="loading-spinner"></div><span>콘텐츠 불러오는 중...</span></div>`;
+    content.innerHTML = `<div class="loading-state"><div class="loading-spinner"></div><span>콘텐츠를 불러오고 있습니다</span></div>`;
 
     await this.loadData();
     this.renderBody();
@@ -68,15 +69,15 @@ const ContentView = {
     const filterHtml = `
       <div class="filter-bar">
         <div class="content-view-toggle">
-          <button class="filter-btn ${this.viewMode === 'list' ? 'active' : ''}" data-vm="list">📋 리스트</button>
-          <button class="filter-btn ${this.viewMode === 'calendar' ? 'active' : ''}" data-vm="calendar">🗓️ 캘린더</button>
+          <button class="filter-btn ${this.viewMode === 'list' ? 'active' : ''}" data-vm="list"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-table"/></svg>표</button>
+          <button class="filter-btn ${this.viewMode === 'calendar' ? 'active' : ''}" data-vm="calendar"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-calendar"/></svg>캘린더</button>
         </div>
         <div class="filter-sep"></div>
         <select id="f-assignee">${assigneeOptions}</select>
         <div class="filter-sep"></div>
-        <label style="font-size:12px;color:var(--color-text-muted)">월 선택:</label>
+        <label style="font-size:var(--vn-text-body-sm-size);color:var(--color-text-muted)">월 선택:</label>
         <input type="month" value="${this.month}" id="f-month">
-        <button class="filter-btn" id="btn-reset-filters" title="필터 초기화">✕ 초기화</button>
+        <button class="filter-btn" id="btn-reset-filters" title="필터 초기화"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg>초기화</button>
       </div>
     `;
 
@@ -89,7 +90,7 @@ const ContentView = {
     this._bindRowEvents(content);
   },
 
-  // ───────── 리스트 뷰 (주제별 그룹) ─────────
+  // ───────── 표 보기 (주제별 그룹) ─────────
   _renderListView() {
     if (this.items.length === 0) {
       return `
@@ -98,12 +99,12 @@ const ContentView = {
             <svg width="48" height="48" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1"/><path d="M1 5h14" stroke="currentColor" stroke-width="1"/></svg>
           </div>
           <div class="empty-state-title">${this.month} 콘텐츠가 없습니다</div>
-          <div class="empty-state-action"><button class="btn btn-primary empty-add-content">+ 콘텐츠 추가</button></div>
+          <div class="empty-state-action"><button class="vn-btn vn-btn--primary empty-add-content"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>콘텐츠 추가</button></div>
         </div>
       `;
     }
 
-    // topic 기준 그룹핑 — topic이 없으면 title을 단일 그룹으로
+    // topic 기준 그룹핑 - topic이 없으면 title을 단일 그룹으로
     const groups = new Map();
     for (const item of this.items) {
       const key = item.topic && item.topic.trim() ? item.topic.trim() : `__solo__:${item.id}`;
@@ -134,11 +135,11 @@ const ContentView = {
         : `${String(dateMin || '').slice(5,10)} ~ ${String(dateMax || '').slice(5,10)}`;
 
       const channelsBadge = channels.map(c =>
-        `<span class="cc-channel-chip" style="background:${this.CHANNEL_COLOR[c] || '#9A9BA3'}22;color:${this.CHANNEL_COLOR[c] || '#9A9BA3'};">${escHtml(c)}</span>`
+        `<span class="cc-channel-chip" style="background:color-mix(in srgb, ${this.CHANNEL_COLOR[c] || 'var(--vn-color-data-neutral)'} 13%, transparent);color:${this.CHANNEL_COLOR[c] || 'var(--vn-color-data-neutral)'};">${escHtml(c)}</span>`
       ).join('');
 
       if (isSolo) {
-        // 단독 콘텐츠 — 행 그대로
+        // 단독 콘텐츠 - 행 그대로
         return `
           <div class="cc-group cc-solo">
             ${this._renderItemRow(items[0])}
@@ -150,7 +151,7 @@ const ContentView = {
       return `
         <div class="cc-group" data-group-key="${escHtml(key)}">
           <div class="cc-group-header ${isCollapsed ? 'collapsed' : ''}" data-toggle-group="${escHtml(key)}">
-            <span class="cc-group-caret">${isCollapsed ? '▶' : '▼'}</span>
+            <span class="cc-group-caret">${isCollapsed ? vnIcon('chevron-right') : vnIcon('chevron-down')}</span>
             <span class="cc-group-title">${escHtml(topic)}</span>
             <span class="cc-group-meta">
               <span class="cc-group-channels">${channelsBadge}</span>
@@ -167,13 +168,13 @@ const ContentView = {
   },
 
   _renderItemRow(item) {
-    const chColor = this.CHANNEL_COLOR[item.channel] || '#9A9BA3';
+    const chColor = this.CHANNEL_COLOR[item.channel] || 'var(--vn-color-data-neutral)';
     const chLabel = this.CHANNEL_LABELS[item.channel] || item.channel;
     const typeLabel = this.TYPE_LABELS[item.content_type] || item.content_type;
     const publishLink = item.publish_url
-      ? `<a href="${escHtml(item.publish_url)}" target="_blank" rel="noopener" class="cc-row-link" title="배포 URL 열기">↗</a>`
+      ? `<a href="${escHtml(item.publish_url)}" target="_blank" rel="noopener" class="cc-row-link" title="배포 URL 열기" aria-label="배포 URL 열기"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-external-link"/></svg></a>`
       : '';
-    // 원본 유입 URL 복사 + 게시용 URL 복사 — 둘 다 노출 (있을 때만)
+    // 원본 유입 URL 복사 + 게시용 URL 복사 - 둘 다 노출 (있을 때만)
     const copyIcon = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="9" rx="1.3" stroke="currentColor" stroke-width="1.4"/><path d="M3 11V3.3A1.3 1.3 0 0 1 4.3 2H11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
     const shortCopyIcon = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 2.5a2 2 0 11.7 1.55L6.95 6.45a2 2 0 010 3.1l3.75 2.4A2 2 0 1110 13.5a2 2 0 01.3-1.05L6.55 10.05a2 2 0 110-4.1L10.3 3.55A2 2 0 0110 2.5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
     let copyButtons = '';
@@ -188,11 +189,11 @@ const ContentView = {
     }
     const idBadge = item.content_id
       ? `<span class="cc-row-cid" title="${escHtml(item.content_id)}">${escHtml(item.content_id)}${copyButtons}</span>`
-      : '<span class="cc-row-cid cc-row-cid-empty">—</span>';
+      : '<span class="cc-row-cid cc-row-cid-empty">-</span>';
 
     return `
       <div class="cc-row" data-row-id="${item.id}">
-        <span class="cc-row-ch" style="background:${chColor}22;color:${chColor};" title="${escHtml(chLabel)}">${escHtml(item.channel)}</span>
+        <span class="cc-row-ch" style="background:color-mix(in srgb, ${chColor} 13%, transparent);color:${chColor};" title="${escHtml(chLabel)}">${escHtml(item.channel)}</span>
         <span class="cc-row-type" title="${escHtml(typeLabel)}">${escHtml(item.content_type)}</span>
         <span class="cc-row-product">${escHtml(item.product_name || '-')}</span>
         ${idBadge}
@@ -263,8 +264,8 @@ const ContentView = {
 
         const items = byDate.get(dateStr) || [];
         const chips = items.slice(0, 5).map(it => {
-          const color = this.CHANNEL_COLOR[it.channel] || '#9A9BA3';
-          return `<div class="cc-cal-chip" data-row-id="${it.id}" style="background:${color}22;color:${color};border-left:3px solid ${color};" title="${escHtml(it.title || it.topic || '')}">${escHtml(it.channel)} ${escHtml(it.content_type)}</div>`;
+          const color = this.CHANNEL_COLOR[it.channel] || 'var(--vn-color-data-neutral)';
+          return `<div class="cc-cal-chip" data-row-id="${it.id}" style="background:color-mix(in srgb, ${color} 13%, transparent);color:${color};border-left:3px solid ${color};" title="${escHtml(it.title || it.topic || '')}">${escHtml(it.channel)} ${escHtml(it.content_type)}</div>`;
         }).join('');
         const more = items.length > 5 ? `<div class="cc-cal-more">+${items.length - 5}</div>` : '';
 
@@ -333,7 +334,7 @@ const ContentView = {
         if (!text) { App.toast('복사할 내용이 없습니다.', 'error'); return; }
         const kindMap = { url: '원본 URL', short: '게시용 URL', id: '콘텐츠 ID' };
         const kind = kindMap[btn.dataset.copyKind] || 'URL';
-        const done = () => App.toast(`${kind}이(가) 복사되었습니다`, 'success');
+        const done = () => App.toast(`${kind}이(가) 복사됐습니다`, 'success');
         if (navigator.clipboard) {
           navigator.clipboard.writeText(text).then(done).catch(() => {
             const ta = document.createElement('textarea');
@@ -356,7 +357,7 @@ const ContentView = {
       });
     });
 
-    // 행/캘린더 칩 클릭 → 수정 폼
+    // 행/캘린더 칩 클릭 -> 수정 폼
     content.querySelectorAll('.cc-row, .cc-cal-chip').forEach(el => {
       el.addEventListener('click', (e) => {
         if (e.target.closest('button') || e.target.closest('a')) return;
@@ -375,10 +376,10 @@ const ContentView = {
     content.querySelectorAll('[data-del]').forEach(btn => {
       btn.addEventListener('click', async (e) => {
         e.stopPropagation();
-        const ok = await App.confirm('이 콘텐츠를 삭제하시겠습니까?');
+        const ok = await App.confirm('이 콘텐츠를 삭제할까요?');
         if (ok) {
           await API.del(`/content/${btn.dataset.del}`);
-          App.toast('삭제되었습니다.', 'info');
+          App.toast('삭제됐습니다.', 'info');
           this.render();
         }
       });
@@ -392,23 +393,23 @@ const ContentView = {
     const title = isEdit ? '콘텐츠 수정' : '콘텐츠 추가';
 
     const chOpts = Object.entries(this.CHANNEL_LABELS).map(([c, label]) =>
-      `<option value="${c}" title="${escHtml(label)}" ${item?.channel===c?'selected':''}>${c} — ${escHtml(label)}</option>`
+      `<option value="${c}" title="${escHtml(label)}" ${item?.channel===c?'selected':''}>${c} - ${escHtml(label)}</option>`
     ).join('');
     const typeOpts = Object.entries(this.TYPE_LABELS).map(([t, label]) =>
-      `<option value="${t}" title="${escHtml(label)}" ${item?.content_type===t?'selected':''}>${t} — ${escHtml(label)}</option>`
+      `<option value="${t}" title="${escHtml(label)}" ${item?.content_type===t?'selected':''}>${t} - ${escHtml(label)}</option>`
     ).join('');
 
-    // 일괄 생성용 — 채널 체크박스 + 각 채널별 타입 선택
+    // 일괄 생성용 - 채널 체크박스 + 각 채널별 타입 선택
     const channelCheckboxes = Object.entries(this.CHANNEL_LABELS).map(([c, label]) => {
-      const color = this.CHANNEL_COLOR[c] || '#9A9BA3';
+      const color = this.CHANNEL_COLOR[c] || 'var(--vn-color-data-neutral)';
       const tOpts = Object.entries(this.TYPE_LABELS).map(([t, l]) =>
-        `<option value="${t}">${t} — ${l}</option>`
+        `<option value="${t}">${t} - ${l}</option>`
       ).join('');
       return `
         <div class="cc-batch-row" data-batch-ch="${c}">
           <label class="cc-batch-check">
             <input type="checkbox" data-bch="${c}">
-            <span class="cc-batch-ch-badge" style="background:${color}22;color:${color};">${escHtml(c)}</span>
+            <span class="cc-batch-ch-badge" style="background:color-mix(in srgb, ${color} 13%, transparent);color:${color};">${escHtml(c)}</span>
             <span class="cc-batch-ch-label">${escHtml(label)}</span>
           </label>
           <select class="cc-batch-type" data-btype="${c}" disabled>
@@ -438,20 +439,20 @@ const ContentView = {
         <div class="form-group">
           <label>주제 ${isEdit ? '' : '(선택, 같은 주제로 묶고 싶다면)'}</label>
           <input type="text" id="f-topic-single" value="${escHtml(item?.topic || '')}" placeholder="예: 2026 신제품 런칭 캠페인">
-          <div style="font-size:11px;color:var(--color-text-hint);margin-top:4px;">같은 주제끼리 리스트에서 한 그룹으로 묶입니다. 비우면 그룹에서 빠져 단독 항목이 됩니다.</div>
+          <div style="font-size:var(--vn-text-caption-size);color:var(--color-text-hint);margin-top:4px;">같은 주제끼리 목록에서 한 그룹으로 묶입니다. 비우면 그룹에서 빠져 단독 항목이 됩니다.</div>
         </div>
         <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
           <div class="form-group">
             <label>제품</label>
             <div style="display:flex;align-items:center;gap:6px;">
               <select id="f-product" style="flex:1">${App.productOptions(item?.product_id)}</select>
-              <button type="button" class="btn btn-default btn-inline-add-prod" data-target="f-product" style="white-space:nowrap;padding:8px 10px;font-size:12px;">+ 신규</button>
+              <button type="button" class="vn-btn vn-btn--sm btn-inline-add-prod" data-target="f-product"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>추가</button>
             </div>
             <div class="inline-add-prod-area" data-target="f-product" style="display:none;margin-top:8px;padding:10px 12px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-bg-secondary);">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <input type="text" class="inline-prod-name" placeholder="제품명" style="flex:1;min-width:120px;padding:6px 10px;font-size:13px;">
-                <button type="button" class="btn btn-primary btn-inline-prod-confirm" style="padding:6px 12px;font-size:12px;">추가</button>
-                <button type="button" class="btn btn-default btn-inline-prod-cancel" style="padding:6px 12px;font-size:12px;">취소</button>
+                <input type="text" class="inline-prod-name" placeholder="제품명" style="flex:1;min-width:120px;padding:6px 10px;font-size:var(--vn-text-body-size);">
+                <button type="button" class="vn-btn vn-btn--sm btn-inline-prod-cancel">취소</button>
+                <button type="button" class="vn-btn vn-btn--sm vn-btn--primary btn-inline-prod-confirm">추가</button>
               </div>
             </div>
           </div>
@@ -486,7 +487,7 @@ const ContentView = {
         <div class="form-group">
           <label>게시용 URL</label>
           <input type="text" id="f-short-url" value="${escHtml((item?.short_url && !/^https?:\/\/(da\.gd|tinyurl\.com|is\.gd|v\.gd)\//i.test(item.short_url)) ? item.short_url : '')}" placeholder="비우면 유입 URL이 그대로 채워집니다">
-          <div style="font-size:11px;color:var(--color-text-hint);margin-top:4px;">SNS 게시용 링크. 비워두면 유입 URL이 그대로 채워집니다. 외부 단축 서비스(da.gd, tinyurl 등)는 클릭 시 경고/미리보기 페이지가 떠서 더 이상 쓰지 않습니다.</div>
+          <div style="font-size:var(--vn-text-caption-size);color:var(--color-text-hint);margin-top:4px;">SNS 게시용 링크. 비워두면 유입 URL이 그대로 채워집니다. 외부 단축 서비스(da.gd, tinyurl 등)는 클릭 시 경고/미리보기 페이지가 떠서 더 이상 쓰지 않습니다.</div>
         </div>
         <div class="form-group">
           <label>배포 완료 URL</label>
@@ -513,20 +514,20 @@ const ContentView = {
         <div class="form-group">
           <label>주제 *</label>
           <input type="text" id="f-topic-batch" placeholder="예: 2026 신제품 런칭 캠페인">
-          <div style="font-size:11px;color:var(--color-text-hint);margin-top:4px;">선택한 모든 채널의 콘텐츠가 이 주제 하위로 묶입니다.</div>
+          <div style="font-size:var(--vn-text-caption-size);color:var(--color-text-hint);margin-top:4px;">선택한 모든 채널의 콘텐츠가 이 주제 하위로 묶입니다.</div>
         </div>
         <div class="form-row">
           <div class="form-group">
             <label>제품</label>
             <div style="display:flex;align-items:center;gap:6px;">
               <select id="f-product-batch" style="flex:1">${App.productOptions()}</select>
-              <button type="button" class="btn btn-default btn-inline-add-prod" data-target="f-product-batch" style="white-space:nowrap;padding:8px 10px;font-size:12px;">+ 신규</button>
+              <button type="button" class="vn-btn vn-btn--sm btn-inline-add-prod" data-target="f-product-batch"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>추가</button>
             </div>
             <div class="inline-add-prod-area" data-target="f-product-batch" style="display:none;margin-top:8px;padding:10px 12px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-bg-secondary);">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <input type="text" class="inline-prod-name" placeholder="제품명" style="flex:1;min-width:120px;padding:6px 10px;font-size:13px;">
-                <button type="button" class="btn btn-primary btn-inline-prod-confirm" style="padding:6px 12px;font-size:12px;">추가</button>
-                <button type="button" class="btn btn-default btn-inline-prod-cancel" style="padding:6px 12px;font-size:12px;">취소</button>
+                <input type="text" class="inline-prod-name" placeholder="제품명" style="flex:1;min-width:120px;padding:6px 10px;font-size:var(--vn-text-body-size);">
+                <button type="button" class="vn-btn vn-btn--sm btn-inline-prod-cancel">취소</button>
+                <button type="button" class="vn-btn vn-btn--sm vn-btn--primary btn-inline-prod-confirm">추가</button>
               </div>
             </div>
           </div>
@@ -551,7 +552,7 @@ const ContentView = {
         <div class="form-group">
           <label>채널 × 타입 선택 *</label>
           <div class="cc-batch-list">${channelCheckboxes}</div>
-          <div style="font-size:11px;color:var(--color-text-hint);margin-top:6px;">체크한 채널마다 타입을 선택해야 생성됩니다. 콘텐츠 ID는 각 채널별로 자동 생성됩니다.</div>
+          <div style="font-size:var(--vn-text-caption-size);color:var(--color-text-hint);margin-top:6px;">체크한 채널마다 타입을 선택해야 생성됩니다. 콘텐츠 ID는 각 채널별로 자동 생성됩니다.</div>
         </div>
         <div class="form-group">
           <label>메모 (공통)</label>
@@ -592,7 +593,7 @@ const ContentView = {
         };
         try {
           const res = await API.post('/content/batch', data);
-          App.toast(`${res.data.length}개 콘텐츠가 생성되었습니다.`, 'success');
+          App.toast(`${res.data.length}개 콘텐츠가 생성됐습니다.`, 'success');
           if (data.publish_date) this.month = data.publish_date.slice(0, 7);
           this.render();
 
@@ -600,7 +601,7 @@ const ContentView = {
           if (pendingProductReview) {
             const review = pendingProductReview;
             pendingProductReview = null;
-            const ok = await App.confirm(`방금 추가한 제품 "${review.name}"의 세부 설정을 설정 화면에서 확인하시겠어요?`, { confirmLabel: '확인', confirmClass: 'btn btn-primary' });
+            const ok = await App.confirm(`방금 추가한 제품 "${review.name}"의 세부 설정을 설정 화면에서 확인할까요?`, { confirmLabel: '설정 열기', confirmClass: 'vn-btn vn-btn--primary' });
             if (ok) {
               SettingsView.focusEntity = { type: 'product', id: review.id };
               App.navigate('settings');
@@ -634,12 +635,12 @@ const ContentView = {
         let saved;
         if (isEdit) {
           saved = (await API.put(`/content/${item.id}`, data))?.data;
-          App.toast('수정되었습니다.', 'success');
+          App.toast('수정됐습니다.', 'success');
         } else {
           saved = (await API.post('/content', data))?.data;
-          App.toast('추가되었습니다.', 'success');
+          App.toast('추가됐습니다.', 'success');
         }
-        // 직원 공유 요청 — 콘텐츠 저장 뒤에 주제 기준으로 저장 (저장 결과의 주제를 키로 사용)
+        // 직원 공유 요청 - 콘텐츠 저장 뒤에 주제 기준으로 저장 (저장 결과의 주제를 키로 사용)
         if (saved) await this._saveShare(saved);
         if (data.publish_date) this.month = data.publish_date.slice(0, 7);
         this.render();
@@ -648,7 +649,7 @@ const ContentView = {
         if (pendingProductReview) {
           const review = pendingProductReview;
           pendingProductReview = null;
-          const ok = await App.confirm(`방금 추가한 제품 "${review.name}"의 세부 설정을 설정 화면에서 확인하시겠어요?`);
+          const ok = await App.confirm(`방금 추가한 제품 "${review.name}"의 세부 설정을 설정 화면에서 확인할까요?`, { confirmLabel: '설정 열기', confirmClass: 'vn-btn vn-btn--primary' });
           if (ok) {
             SettingsView.focusEntity = { type: 'product', id: review.id };
             App.navigate('settings');
@@ -671,7 +672,7 @@ const ContentView = {
       });
     });
 
-    // 일괄 모드 — 체크박스 활성화 → 타입 select 활성화
+    // 일괄 모드 - 체크박스 활성화 -> 타입 select 활성화
     document.querySelectorAll('[data-bch]').forEach(cb => {
       cb.addEventListener('change', () => {
         const sel = document.querySelector(`[data-btype="${cb.dataset.bch}"]`);
@@ -705,7 +706,7 @@ const ContentView = {
     document.getElementById('f-channel')?.addEventListener('change', onSourceFieldChange);
     document.getElementById('f-type')?.addEventListener('change', onSourceFieldChange);
 
-    // 제품 변경 → inflow_url + short_url 비움 (content_id는 유지)
+    // 제품 변경 -> inflow_url + short_url 비움 (content_id는 유지)
     document.getElementById('f-product')?.addEventListener('change', () => {
       const inflowInput = document.getElementById('f-inflow-url');
       const shortInput = document.getElementById('f-short-url');
@@ -713,7 +714,7 @@ const ContentView = {
       if (shortInput) shortInput.value = '';
     });
 
-    // 유입 URL이 사용자에 의해 직접 수정되면 게시용 URL 비움 → 저장 시 서버가 새 유입 URL로 채움
+    // 유입 URL이 사용자에 의해 직접 수정되면 게시용 URL 비움 -> 저장 시 서버가 새 유입 URL로 채움
     document.getElementById('f-inflow-url')?.addEventListener('input', () => {
       const shortInput = document.getElementById('f-short-url');
       if (shortInput) shortInput.value = '';
@@ -751,7 +752,7 @@ const ContentView = {
         if (!name) { App.toast('제품명을 입력해주세요.', 'error'); return; }
         try {
           const res = await API.post('/products', { name });
-          App.toast(`"${res.data.name}" 제품이 추가되었습니다.`, 'success');
+          App.toast(`"${res.data.name}" 제품이 추가됐습니다.`, 'success');
           await App.loadMeta();
           // 두 select 모두 갱신 (현재 선택 유지하되, 방금 생성한 제품을 신규 대상 select에 선택)
           const selSingle = document.getElementById('f-product');
@@ -784,7 +785,7 @@ const ContentView = {
   },
 
   _shareSectionHtml(item) {
-    const hint = 'font-size:11px;color:var(--color-text-hint);margin-top:4px;';
+    const hint = 'font-size:var(--vn-text-caption-size);color:var(--color-text-hint);margin-top:4px;';
     return `
       <div class="form-group cc-share-box" style="border-top:1px solid var(--color-border);padding-top:16px;">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
@@ -807,7 +808,7 @@ const ContentView = {
             <div style="${hint}">#버넥트임직원 표기는 자동으로 붙습니다.</div>
           </div>
           <div style="${hint}" id="f-share-scope">${item?.topic ? '이 설정은 같은 주제의 모든 채널 콘텐츠에 함께 적용됩니다.' : ''}</div>
-          <div id="f-share-status" style="font-size:12px;margin-top:8px;"></div>
+          <div id="f-share-status" style="font-size:var(--vn-text-body-sm-size);margin-top:8px;"></div>
         </div>
       </div>
     `;
@@ -821,11 +822,11 @@ const ContentView = {
     if (!slackConfigured) {
       html = '<span style="color:var(--color-text-hint);">서버에 슬랙 연결이 아직 설정되지 않아 저장만 되고 게시되지 않습니다.</span>';
     } else if (pkg?.last_error) {
-      html = `<span style="color:#D64545;">슬랙 전송 실패: ${escHtml(pkg.last_error)}</span>
-        <button type="button" class="btn btn-default" id="f-share-retry" style="margin-left:8px;padding:4px 10px;font-size:12px;">다시 보내기</button>`;
+      html = `<span style="color:var(--vn-color-status-error);">슬랙 전송 실패: ${escHtml(pkg.last_error)}</span>
+        <button type="button" class="vn-btn vn-btn--sm" id="f-share-retry" style="margin-left:8px;">다시 보내기</button>`;
     } else if (pkg?.slack_ts) {
       const remind = pkg.reminder_sent_at ? `, 리마인드 ${fmt(pkg.reminder_sent_at)}` : '';
-      html = `<span style="color:#2E8B57;">슬랙에 게시됨 ${fmt(pkg.posted_at)}${remind}</span>`;
+      html = `<span style="color:var(--vn-color-status-success);">슬랙에 게시됨 ${fmt(pkg.posted_at)}${remind}</span>`;
     } else if (pkg?.enabled) {
       html = '<span style="color:var(--color-text-hint);">공유 대상 채널의 배포 완료 URL이 저장되면 게시됩니다.</span>';
     }

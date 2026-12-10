@@ -1,6 +1,6 @@
-// R&R 현황 뷰 — 엑셀 업무분장표와 동일한 표 형태
+// R&R 현황 뷰 - 엑셀 업무분장표와 동일한 표 형태
 
-// 엑셀(업무분장표) 업무명 순서 — 표 정렬 기준
+// 엑셀(업무분장표) 업무명 순서 - 표 정렬 기준
 const EXCEL_ORDER = [
   '마케팅본부 업무 총괄', '대외 산출물 검토, 승인', '주간 보고', '인력 운영, 평가, 면담', '예산, 비용 집행 관리', '기타 정의되지 않은 본부 운영 업무',
   '브랜드 가이드라인, 슬로건 관리', 'CI, 디자인 자산 관리', '마케팅 아이디어 등록', '마케팅 아이디어 기획 판단', '기타 정의되지 않은 기획, 브랜드 업무',
@@ -35,7 +35,7 @@ const RRRView = {
     content.innerHTML = `
       <div class="loading-state">
         <div class="loading-spinner"></div>
-        <span>R&R 데이터 불러오는 중...</span>
+        <span>R&R 데이터를 불러오고 있습니다</span>
       </div>
     `;
 
@@ -73,16 +73,16 @@ const RRRView = {
     const isAdmin = App.user?.role === 'admin';
     const isViewingCurrent = !this.viewingVersionId || (this.currentVersion && this.viewingVersionId === this.currentVersion.id);
 
-    // 탑바 액션 — 아카이브(보관본)는 되돌릴 수 없음. 현재 버전에서만 편집 가능.
+    // 탑바 액션 - 아카이브(보관본)는 되돌릴 수 없음. 현재 버전에서만 편집 가능.
     if (isAdmin && isViewingCurrent) {
       actions.innerHTML = `
-        <button class="btn btn-default" id="btn-archive-rrr" title="현재 R&R을 보관하고 새 버전 시작">새 버전으로 아카이브</button>
-        <button class="btn btn-primary" id="btn-add-rrr">+ R&R 추가</button>
+        <button class="vn-btn" id="btn-archive-rrr" title="현재 R&R을 보관하고 새 버전 시작">새 버전으로 아카이브</button>
+        <button class="vn-btn vn-btn--primary" id="btn-add-rrr"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>R&R 추가</button>
       `;
       document.getElementById('btn-add-rrr').addEventListener('click', () => this.openAddForm());
       document.getElementById('btn-archive-rrr').addEventListener('click', () => this.openArchiveForm());
     } else if (isAdmin && !isViewingCurrent) {
-      actions.innerHTML = '<button class="btn btn-default" id="btn-back-current">현재 버전으로 돌아가기</button>';
+      actions.innerHTML = '<button class="vn-btn" id="btn-back-current">현재 버전으로 돌아가기</button>';
       document.getElementById('btn-back-current').addEventListener('click', () => {
         this.viewingVersionId = null;
         this._renderFull(document.getElementById('content'), document.getElementById('topbar-actions'));
@@ -105,7 +105,7 @@ const RRRView = {
 
   _memberButtons() {
     const members = App.assignableUsers();
-    const btn = (id, label) => `<button class="rrr-filter-btn ${(id === 'all' ? !this.filterUserId : this.filterUserId === id) ? 'active' : ''}" data-filter="${id}">${escHtml(label)}</button>`;
+    const btn = (id, label) => `<button class="filter-btn rrr-filter-btn ${(id === 'all' ? !this.filterUserId : this.filterUserId === id) ? 'active' : ''}" data-filter="${id}">${escHtml(label)}</button>`;
     return `<div class="rrr-filter-bar">${btn('all', '전체')}${members.map(m => btn(m.id, m.name)).join('')}</div>`;
   },
 
@@ -141,8 +141,8 @@ const RRRView = {
       ${!hasAny ? `
         <div class="empty-state">
           <div class="empty-state-title">표시할 R&R이 없습니다</div>
-          <div class="empty-state-desc">${this.filterUserId ? '이 담당자에게 배정된 업무가 없습니다' : (isViewingCurrent ? '업무를 등록해보세요' : '이 버전에 등록된 업무가 없습니다')}</div>
-          ${isEditable ? '<div class="empty-state-action"><button class="btn btn-primary" id="empty-add-rrr">+ R&R 추가</button></div>' : ''}
+          <div class="empty-state-desc">${this.filterUserId ? '이 담당자에게 배정된 업무가 없습니다' : (isViewingCurrent ? '업무를 등록해 주세요' : '이 버전에 등록된 업무가 없습니다')}</div>
+          ${isEditable ? '<div class="empty-state-action"><button class="vn-btn vn-btn--primary" id="empty-add-rrr"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>R&R 추가</button></div>' : ''}
         </div>
       ` : `
         ${this._funcTableHtml(funcItems, isEditable)}
@@ -251,11 +251,11 @@ const RRRView = {
   _versionHeaderHtml(version, isViewingCurrent) {
     if (!version) return '';
     const effectiveDate = version.effective_date
-      ? new Date(version.effective_date).toLocaleDateString('ko-KR')
+      ? vnDate(version.effective_date)
       : '-';
 
     const historyOptions = this.versions.map(h => {
-      const d = h.effective_date ? new Date(h.effective_date).toLocaleDateString('ko-KR') : '';
+      const d = h.effective_date ? vnDate(h.effective_date) : '';
       const label = `v${escHtml(h.version)}${d ? ' (' + d + ')' : ''}${h.is_current ? ' - 현재' : ' - 보관본'}`;
       return `<option value="${h.id}" ${h.id === version.id ? 'selected' : ''}>${label}</option>`;
     }).join('');
@@ -331,11 +331,11 @@ const RRRView = {
     content.querySelectorAll('[data-rrr-del]').forEach(btn => {
       btn.addEventListener('click', async (e) => {
         e.stopPropagation();
-        const confirmed = await App.confirm('이 항목을 삭제하시겠습니까?');
+        const confirmed = await App.confirm('이 항목을 삭제할까요?');
         if (confirmed) {
           try {
             await API.del(`/rrr/${btn.dataset.rrrDel}`);
-            App.toast('항목이 삭제되었습니다.', 'info');
+            App.toast('항목이 삭제됐습니다.', 'info');
             this.render();
           } catch { App.toast('삭제에 실패했습니다.', 'error'); }
         }
@@ -355,24 +355,23 @@ const RRRView = {
     document.querySelector('.popover-overlay')?.remove();
     const isLead = item.role_type === 'solution_lead';
 
-    const row = (label, value) => value
-      ? `<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--color-border);font-size:13px;">
-           <span style="flex-shrink:0;width:64px;color:var(--color-text-muted);font-weight:600;">${label}</span>
+    const row = (label, value) => (value ? `<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--color-border);font-size:var(--vn-text-body-size);">
+           <span style="flex-shrink:0;width:64px;color:var(--color-text-muted);font-weight:700;">${label}</span>
            <span style="flex:1;color:var(--color-text-primary);line-height:1.6;word-break:break-word;">${escHtml(value)}</span>
          </div>`
-      : '';
+      : '');
 
     const overlay = document.createElement('div');
     overlay.className = 'popover-overlay';
     overlay.innerHTML = `
       <div class="popover" style="max-width:480px;width:92%;max-height:85vh;display:flex;flex-direction:column;">
-        <button class="popover-close" title="닫기">×</button>
+        <button class="popover-close" title="닫기" aria-label="닫기"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button>
         <div style="margin-bottom:14px;padding-right:24px;">
-          <div style="display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:8px;
-            ${isLead ? 'background:rgba(79,110,247,0.14);color:#4F6EF7;' : 'background:rgba(52,199,89,0.16);color:#2F9E52;'}">
+          <div style="display:inline-block;font-size:var(--vn-text-caption-size);font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:8px;
+            ${isLead ? 'background:color-mix(in srgb, var(--vn-color-status-info) 14%, transparent);color:var(--vn-color-data-cat-1);' : 'background:color-mix(in srgb, var(--vn-color-status-success) 16%, transparent);color:var(--vn-color-status-success);'}">
             ${isLead ? '솔루션 리드' : '역할/기능'}
           </div>
-          <div style="font-size:18px;font-weight:700;letter-spacing:-0.02em;line-height:1.35;">${escHtml(item.description)}</div>
+          <div style="font-size:var(--vn-text-heading-1-size);font-weight:700;letter-spacing:-0.02em;line-height:1.35;">${escHtml(item.description)}</div>
         </div>
         <div style="flex:1;overflow-y:auto;padding-right:4px;">
           ${row('담당', item._user_name)}
@@ -383,8 +382,8 @@ const RRRView = {
           ${isLead ? row('상태, 비고', item.status_note) : ''}
           ${item.task_detail ? `
             <div style="padding:12px 0 4px;">
-              <div style="font-size:11px;font-weight:700;color:var(--color-text-muted);margin-bottom:6px;letter-spacing:0.02em;">주요 내용</div>
-              <div style="font-size:13px;color:var(--color-text-primary);line-height:1.75;word-break:break-word;">${escHtml(item.task_detail)}</div>
+              <div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);margin-bottom:6px;letter-spacing:0.02em;">주요 내용</div>
+              <div style="font-size:var(--vn-text-body-size);color:var(--color-text-primary);line-height:1.75;word-break:break-word;">${escHtml(item.task_detail)}</div>
             </div>
           ` : ''}
         </div>
@@ -504,7 +503,7 @@ const RRRView = {
         return false;
       }
       await API.post('/rrr', data);
-      App.toast('R&R이 추가되었습니다.', 'success');
+      App.toast('R&R이 추가됐습니다.', 'success');
       this.render();
     });
     this._bindFormToggle();
@@ -518,13 +517,13 @@ const RRRView = {
         return false;
       }
       await API.put(`/rrr/${item.id}`, data);
-      App.toast('R&R이 수정되었습니다.', 'success');
+      App.toast('R&R이 수정됐습니다.', 'success');
       this.render();
     });
     this._bindFormToggle();
   },
 
-  // 새 버전 아카이브 폼 — 현재 R&R을 보관본으로 넘기고 새 버전 시작
+  // 새 버전 아카이브 폼 - 현재 R&R을 보관본으로 넘기고 새 버전 시작
   openArchiveForm() {
     let suggestedVersion = '1.0.0';
     if (this.currentVersion && this.currentVersion.version) {
@@ -555,14 +554,14 @@ const RRRView = {
         <label>변경 요약</label>
         <textarea id="f-change-note" rows="3" placeholder="이번 변경 사항 요약"></textarea>
       </div>
-      <p style="font-size:12px;color:var(--color-text-muted);margin-top:8px;">
+      <p style="font-size:var(--vn-text-body-sm-size);color:var(--color-text-muted);margin-top:8px;">
         현재 R&R이 보관본으로 넘어가고, 동일한 내용의 새 버전이 생성됩니다.
         보관본은 열람만 가능하며 되돌릴 수 없습니다.
       </p>
     `;
 
     App.openPanel('새 R&R 버전 아카이브', html, async () => {
-      const confirmed = await App.confirm('현재 R&R을 보관본으로 넘기고 새 버전을 시작하시겠습니까? 보관본은 되돌릴 수 없습니다.');
+      const confirmed = await App.confirm('현재 R&R을 보관본으로 넘기고 새 버전을 시작할까요? 보관본은 되돌릴 수 없습니다.', { confirmLabel: '새 버전 시작', confirmClass: 'vn-btn vn-btn--primary' });
       if (!confirmed) return false;
 
       try {
@@ -572,7 +571,7 @@ const RRRView = {
           title: document.getElementById('f-title').value.trim() || null,
           change_note: document.getElementById('f-change-note').value.trim() || null,
         });
-        App.toast('새 R&R 버전이 생성되었습니다.', 'success');
+        App.toast('새 R&R 버전이 생성됐습니다.', 'success');
         this.viewingVersionId = null;
         await this.loadData();
         this._renderFull(document.getElementById('content'), document.getElementById('topbar-actions'));

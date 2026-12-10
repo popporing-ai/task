@@ -1,6 +1,6 @@
-// 대시보드 — 큐레이션 된 고정 레이아웃 (Linear/Toss 스타일)
+// 대시보드 - 큐레이션 된 고정 레이아웃 (Linear/Toss 스타일)
 // 데이터: /dashboard, /tasks, /calendar/upcoming, /team-activity/team-matrix
-// 핵심: 기간 선택 → KPI → 내 할일·일정 → 분석 차트 → 팀 현황 → 액션 필요
+// 핵심: 기간 선택 -> KPI -> 내 할일, 일정 -> 분석 차트 -> 팀 현황 -> 액션 필요
 const DashboardView = {
   _period: 'week',   // week | month | quarter | year | custom
   _dateFrom: '',
@@ -20,18 +20,19 @@ const DashboardView = {
       <div class="dash-toolbar">
         <div class="dash-presets" id="dash-presets"></div>
         <div class="dash-custom-range">
-          <input type="date" id="dash-from" value="${escHtml(this._dateFrom)}">
+          <input type="date" id="dash-from" aria-label="시작일" value="${escHtml(this._dateFrom)}">
           <span class="dash-range-sep">~</span>
-          <input type="date" id="dash-to" value="${escHtml(this._dateTo)}">
-          <button class="btn btn-default" id="dash-apply">적용</button>
+          <input type="date" id="dash-to" aria-label="종료일" value="${escHtml(this._dateTo)}">
         </div>
       </div>
       <div id="dash-body">
-        <div class="loading-state"><div class="loading-spinner"></div><span>대시보드 불러오는 중...</span></div>
+        <div class="loading-state"><div class="loading-spinner"></div><span>대시보드를 불러오고 있습니다</span></div>
       </div>
     `;
 
     if (!this._dateFrom || !this._dateTo) this._applyPreset(this._period);
+    document.getElementById('dash-from').value = this._dateFrom;
+    document.getElementById('dash-to').value = this._dateTo;
     this._renderPresets();
     this._bindToolbar();
 
@@ -89,7 +90,7 @@ const DashboardView = {
         document.getElementById('dash-from').value = this._dateFrom;
         document.getElementById('dash-to').value = this._dateTo;
         document.getElementById('dash-body').innerHTML =
-          '<div class="loading-state"><div class="loading-spinner"></div><span>불러오는 중...</span></div>';
+          '<div class="loading-state"><div class="loading-spinner"></div><span>불러오고 있습니다</span></div>';
         await this._fetchAll();
         this._renderBody();
       });
@@ -97,18 +98,21 @@ const DashboardView = {
   },
 
   _bindToolbar() {
-    document.getElementById('dash-apply')?.addEventListener('click', async () => {
+    // 기간 직접 입력: 두 날짜를 고르면 바로 적용한다(service-shell.md 4절). [적용] 버튼 없음
+    const apply = async () => {
       const f = document.getElementById('dash-from').value;
       const t = document.getElementById('dash-to').value;
-      if (!f || !t) { App.toast('기간을 입력해주세요', 'error'); return; }
-      if (f > t) { App.toast('시작일이 종료일보다 늦습니다', 'error'); return; }
+      if (!f || !t) return;
+      if (f > t) { App.toast('시작일을 종료일보다 앞 날짜로 골라 주세요.', 'error'); return; }
       this._dateFrom = f; this._dateTo = t; this._period = 'custom';
       this._renderPresets();
       document.getElementById('dash-body').innerHTML =
-        '<div class="loading-state"><div class="loading-spinner"></div><span>불러오는 중...</span></div>';
+        '<div class="loading-state"><div class="loading-spinner"></div><span>불러오고 있습니다</span></div>';
       await this._fetchAll();
       this._renderBody();
-    });
+    };
+    document.getElementById('dash-from')?.addEventListener('change', apply);
+    document.getElementById('dash-to')?.addEventListener('change', apply);
   },
 
   // ───────── 데이터 수집 ─────────
@@ -147,7 +151,7 @@ const DashboardView = {
   _renderBody() {
     const body = document.getElementById('dash-body');
     if (!this._data) {
-      body.innerHTML = '<div class="empty-state"><span class="empty-state-icon">⚠</span><div class="empty-state-title">대시보드 데이터를 불러올 수 없습니다</div></div>';
+      body.innerHTML = `<div class="empty-state"><span class="empty-state-icon">${vnIcon('circle-alert', 20)}</span><div class="empty-state-title">대시보드 데이터를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</div></div>`;
       return;
     }
     const periodLabel = this._formatPeriod();
@@ -171,9 +175,9 @@ const DashboardView = {
       ${this._renderActionRequired()}
     `;
 
-    // 카드 클릭 → 해당 뷰 이동
+    // 카드 클릭 -> 해당 뷰 이동
     body.querySelectorAll('[data-goto]').forEach(el => {
-      el.addEventListener('click', () => App.navigate(el.dataset.goto));
+      el.addEventListener('click', (e) => { e.preventDefault(); App.navigate(el.dataset.goto); });
     });
   },
 
@@ -203,31 +207,33 @@ const DashboardView = {
       return days >= 0 && days <= 3;
     }).length;
 
-    const trendArrow = (n) => n > 0 ? `<span class="dash-trend-up">▲ ${n}</span>`
-                       : n < 0 ? `<span class="dash-trend-down">▼ ${Math.abs(n)}</span>`
-                       : `<span class="dash-trend-flat">—</span>`;
+    // 비교는 글자로 쓴다 (kpi-tile.md 6절): "전기 대비 4건 증가"
+    const trendText = (n) => 0 < n ? `전기 대비 ${n}건 증가`
+                       : n < 0 ? `전기 대비 ${Math.abs(n)}건 감소`
+                       : '전기와 같음';
 
     return `
-      <div class="dash-hero">
-        <div class="dash-hero-card" data-goto="tasks">
-          <div class="dash-hero-label">완료한 업무</div>
-          <div class="dash-hero-value">${done}<span class="dash-hero-unit">건</span></div>
-          <div class="dash-hero-sub">완료율 ${completionRate}% · 전기 대비 ${trendArrow(diff)}</div>
-        </div>
-        <div class="dash-hero-card" data-goto="tasks">
-          <div class="dash-hero-label">진행 중</div>
-          <div class="dash-hero-value">${pending}<span class="dash-hero-unit">건</span></div>
-          <div class="dash-hero-sub">기간 내 마감 예정 업무</div>
-        </div>
-        <div class="dash-hero-card ${dueSoonCount + overdueCount > 0 ? 'dash-hero-warn' : ''}" data-goto="tasks">
-          <div class="dash-hero-label">주의 필요</div>
-          <div class="dash-hero-value">${overdueCount + dueSoonCount}<span class="dash-hero-unit">건</span></div>
-          <div class="dash-hero-sub">지연 ${overdueCount} · D-3 이내 ${dueSoonCount}</div>
-        </div>
-        <div class="dash-hero-card" data-goto="content">
-          <div class="dash-hero-label">콘텐츠 발행</div>
-          <div class="dash-hero-value">${contDone}<span class="dash-hero-unit">/${contTotal}</span></div>
-          <div class="dash-hero-sub">${contTotal > 0 ? Math.round(contDone/contTotal*100) : 0}% 완료</div>
+      <div class="vn-grid vn-grid--kpi dash-hero">
+        <a class="vn-card vn-kpi" href="#/tasks" data-goto="tasks">
+          <span class="vn-kpi__label">완료한 업무</span>
+          <span><span class="vn-kpi__value">${done}</span><span class="vn-kpi__unit">건</span></span>
+          <span class="vn-kpi__note">완료율 ${completionRate}%, ${trendText(diff)}</span>
+        </a>
+        <a class="vn-card vn-kpi" href="#/tasks" data-goto="tasks">
+          <span class="vn-kpi__label">진행 중</span>
+          <span><span class="vn-kpi__value">${pending}</span><span class="vn-kpi__unit">건</span></span>
+          <span class="vn-kpi__note">기간 안에 마감할 업무</span>
+        </a>
+        <a class="vn-card vn-kpi ${dueSoonCount + overdueCount > 0 ? 'is-alert' : ''}" href="#/tasks" data-goto="tasks">
+          <span class="vn-kpi__label">${dueSoonCount + overdueCount > 0 ? vnIcon('circle-alert') : ''}주의 필요</span>
+          <span><span class="vn-kpi__value">${overdueCount + dueSoonCount}</span><span class="vn-kpi__unit">건</span></span>
+          <span class="vn-kpi__note">지연 ${overdueCount}건, D-3 이내 ${dueSoonCount}건</span>
+        </a>
+        <a class="vn-card vn-kpi" href="#/content" data-goto="content">
+          <span class="vn-kpi__label">콘텐츠 발행</span>
+          <span><span class="vn-kpi__value">${contDone}</span><span class="vn-kpi__unit">/${contTotal}건</span></span>
+          <span class="vn-kpi__note">${contTotal > 0 ? Math.round(contDone/contTotal*100) : 0}% 완료</span>
+        </a>
         </div>
       </div>
     `;
@@ -260,10 +266,10 @@ const DashboardView = {
         }).join('')}</ul>`;
 
     return `
-      <div class="dash-card">
-        <div class="dash-card-header">
-          <h3 class="dash-card-title">나의 다음 업무</h3>
-          <button class="dash-card-action" data-goto="tasks">전체 보기 →</button>
+      <div class="vn-card dash-card">
+        <div class="vn-card__head">
+          <h3 class="vn-card__title">나의 다음 업무</h3>
+          <button class="vn-btn vn-btn--text vn-card__more" type="button" data-goto="tasks">전체 보기${vnIcon('chevron-right')}</button>
         </div>
         ${body}
       </div>
@@ -276,8 +282,8 @@ const DashboardView = {
     const body = events.length === 0
       ? `<div class="dash-empty">다가오는 일정이 없습니다</div>`
       : `<ul class="dash-list">${events.map(e => {
-          const date = e.start_date ? String(e.start_date).slice(5, 10) : '';
-          const color = e.color || '#4F6EF7';
+          const date = e.start_date ? String(e.start_date).slice(0, 10) : '';
+          const color = e.color || 'var(--vn-color-data-cat-1)';
           return `<li class="dash-list-item">
             <span class="dash-list-dot" style="background:${escHtml(color)};"></span>
             <span class="dash-list-title">${escHtml(e.title)}</span>
@@ -286,10 +292,10 @@ const DashboardView = {
         }).join('')}</ul>`;
 
     return `
-      <div class="dash-card">
-        <div class="dash-card-header">
-          <h3 class="dash-card-title">다가오는 일정</h3>
-          <button class="dash-card-action" data-goto="calendar">캘린더 →</button>
+      <div class="vn-card dash-card">
+        <div class="vn-card__head">
+          <h3 class="vn-card__title">다가오는 일정</h3>
+          <button class="vn-btn vn-btn--text vn-card__more" type="button" data-goto="calendar">캘린더${vnIcon('chevron-right')}</button>
         </div>
         ${body}
       </div>
@@ -302,10 +308,10 @@ const DashboardView = {
     const counts = { todo: 0, in_progress: 0, done: 0, blocked: 0 };
     tasks.forEach(t => { if (counts[t.status] != null) counts[t.status]++; });
     const entries = [
-      { label: '진행 중', count: counts.in_progress, color: '#4F6EF7' },
-      { label: '할 일',   count: counts.todo,        color: '#7B9BFA' },
-      { label: '완료',    count: counts.done,        color: '#5DD984' },
-      { label: '지연',  count: counts.blocked,     color: '#F07070' },
+      { label: '진행 중', count: counts.in_progress, color: 'var(--vn-color-data-cat-1)' },
+      { label: '할 일',   count: counts.todo,        color: 'var(--vn-color-data-neutral)' },
+      { label: '완료',    count: counts.done,        color: 'var(--vn-color-status-success)' },
+      { label: '지연',  count: counts.blocked,     color: 'var(--vn-color-status-error)' },
     ].filter(e => e.count > 0);
 
     const body = entries.length === 0
@@ -313,10 +319,10 @@ const DashboardView = {
       : this._renderDonut(entries);
 
     return `
-      <div class="dash-card">
-        <div class="dash-card-header">
-          <h3 class="dash-card-title">업무 상태 분포</h3>
-          <span class="dash-card-sub">전체 ${tasks.length}건</span>
+      <div class="vn-card dash-card">
+        <div class="vn-card__head">
+          <h3 class="vn-card__title">업무 상태 분포</h3>
+          <span class="vn-card__hint">전체 ${tasks.length}건</span>
         </div>
         ${body}
       </div>
@@ -331,7 +337,7 @@ const DashboardView = {
       const n = t.category_name || '미분류';
       map[n] = (map[n] || 0) + 1;
     });
-    const COLORS = ['#4F6EF7','#5DD984','#F5A94A','#7B9BFA','#B08CF9','#F07070','#6FC7E5','#F0A050'];
+    const COLORS = ['var(--vn-color-data-cat-1)', 'var(--vn-color-data-cat-2)', 'var(--vn-color-data-cat-3)', 'var(--vn-color-data-cat-4)', 'var(--vn-color-data-cat-5)', 'var(--vn-color-data-neutral)'];
     const entries = Object.entries(map)
       .sort((a, b) => b[1] - a[1])
       .map(([label, count], i) => ({ label, count, color: COLORS[i % COLORS.length] }))
@@ -342,10 +348,10 @@ const DashboardView = {
       : this._renderDonut(entries);
 
     return `
-      <div class="dash-card">
-        <div class="dash-card-header">
-          <h3 class="dash-card-title">카테고리별 업무</h3>
-          <span class="dash-card-sub">상위 ${entries.length}개</span>
+      <div class="vn-card dash-card">
+        <div class="vn-card__head">
+          <h3 class="vn-card__title">카테고리별 업무</h3>
+          <span class="vn-card__hint">상위 ${entries.length}개</span>
         </div>
         ${body}
       </div>
@@ -401,10 +407,10 @@ const DashboardView = {
     const matrix = (this._teamMatrix || []).filter(m => memberIds.includes(m.id)).slice(0, 10);
     if (!matrix.length) {
       return `
-        <div class="dash-card">
-          <div class="dash-card-header">
-            <h3 class="dash-card-title">팀 활동 (${this._formatPeriod()})</h3>
-            <button class="dash-card-action" data-goto="weekly-report">팀 활동 →</button>
+        <div class="vn-card dash-card">
+          <div class="vn-card__head">
+            <h3 class="vn-card__title">팀 활동 (${this._formatPeriod()})</h3>
+            <button class="vn-btn vn-btn--text vn-card__more" type="button" data-goto="weekly-report">팀 활동${vnIcon('chevron-right')}</button>
           </div>
           <div class="dash-empty">활동 데이터가 없습니다</div>
         </div>
@@ -422,18 +428,18 @@ const DashboardView = {
           <div class="dash-team-bar" style="width:${(m.done_count || 0) / maxDone * 100}%;"></div>
         </div>
         <span class="dash-team-stats">
-          <b>${m.done_count || 0}</b><span class="dash-team-stats-label">완료</span> ·
-          ${m.in_progress_count || 0}<span class="dash-team-stats-label">진행</span> ·
+          <b>${m.done_count || 0}</b><span class="dash-team-stats-label">완료</span>,
+          ${m.in_progress_count || 0}<span class="dash-team-stats-label">진행</span>,
           ${m.overdue_count || 0}<span class="dash-team-stats-label dash-team-stats-warn">지연</span>
         </span>
       </div>
     `).join('');
 
     return `
-      <div class="dash-card">
-        <div class="dash-card-header">
-          <h3 class="dash-card-title">팀 활동 매트릭스</h3>
-          <button class="dash-card-action" data-goto="weekly-report">상세 보기 →</button>
+      <div class="vn-card dash-card">
+        <div class="vn-card__head">
+          <h3 class="vn-card__title">팀 활동 매트릭스</h3>
+          <button class="vn-btn vn-btn--text vn-card__more" type="button" data-goto="weekly-report">상세 보기${vnIcon('chevron-right')}</button>
         </div>
         <div class="dash-team-matrix">${rows}</div>
       </div>
@@ -469,17 +475,17 @@ const DashboardView = {
 
     return `
       <div class="dash-row dash-row-2">
-        <div class="dash-card">
-          <div class="dash-card-header">
-            <h3 class="dash-card-title">⚠ 기한 초과 (D+1 이상)</h3>
-            <span class="dash-card-sub">${overdue.length > 7 ? '8건+' : overdue.length + '건'}</span>
+        <div class="vn-card dash-card">
+          <div class="vn-card__head">
+            <h3 class="vn-card__title">기한 초과(D+1 이상)</h3>
+            <span class="vn-card__hint">${overdue.length > 7 ? '8건+' : overdue.length + '건'}</span>
           </div>
           ${rowsHtml(overdue, 'overdue')}
         </div>
-        <div class="dash-card">
-          <div class="dash-card-header">
-            <h3 class="dash-card-title">🚧 지연 업무</h3>
-            <span class="dash-card-sub">${blocked.length > 7 ? '8건+' : blocked.length + '건'}</span>
+        <div class="vn-card dash-card">
+          <div class="vn-card__head">
+            <h3 class="vn-card__title">지연 업무</h3>
+            <span class="vn-card__hint">${blocked.length > 7 ? '8건+' : blocked.length + '건'}</span>
           </div>
           ${rowsHtml(blocked, 'blocked')}
         </div>

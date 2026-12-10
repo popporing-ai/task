@@ -1,15 +1,69 @@
 // 버전 관리 + 업데이트 팝업
-// — my-crm의 ReleaseNotesModal 패턴 포팅 (Vanilla JS)
-// — 새 배포 시 CURRENT_VERSION 올리고 RELEASE_NOTES에 항목 추가하면
+// - my-crm의 ReleaseNotesModal 패턴 포팅 (Vanilla JS)
+// - 새 배포 시 CURRENT_VERSION 올리고 RELEASE_NOTES에 항목 추가하면
 //   사용자가 다음 접속 시 1회 자동 팝업
+// - 지난 항목 글은 고치지 않는다. 화면에 그릴 때만 가운뎃점, 화살표, 긴 대시를 UIUX 표기로 바꾼다(_t)
 
 // 버전 규칙: SemVer (MAJOR.MINOR.PATCH)
-//   MAJOR — 호환성이 깨지는 큰 변경
-//   MINOR — 하위 호환되는 기능 추가
-//   PATCH — 하위 호환되는 버그 수정 / 소규모 개선
-const CURRENT_VERSION = '2.27.0';
+//   MAJOR: 호환성이 깨지는 큰 변경
+//   MINOR: 하위 호환되는 기능 추가
+//   PATCH: 하위 호환되는 버그 수정 / 소규모 개선
+const CURRENT_VERSION = '2.28.0';
 
 const RELEASE_NOTES = [
+  {
+    version: '2.28.0',
+    date: '2026-12-10',
+    title: '사내 업무 서비스 공통 화면 기준(UIUX) 적용',
+    sections: [
+      {
+        kind: 'design',
+        title: '다른 사내 서비스와 같은 화면 틀',
+        items: [
+          {
+            text: '왼쪽 메뉴, 상단 줄, 글꼴, 글자 크기, 색을 사내 업무 서비스 공통 기준으로 바꿨습니다. 메뉴는 업무, 콘텐츠, 팀, 관리 묶음으로 나눴고, 상단 줄 왼쪽에 지금 보고 있는 화면 이름이 나옵니다.',
+          },
+          {
+            text: '상단 줄 왼쪽 버튼으로 메뉴를 접고 펼 수 있습니다. 접은 상태는 다음 접속에도 유지됩니다.',
+            demo: '예: 메뉴 접기 -> 아이콘만 남음 -> 새로 고침해도 접힌 상태 유지',
+          },
+          {
+            text: '전체 검색 칸은 위치와 모양이 그대로이고 Ctrl+K도 그대로 씁니다.',
+          },
+          {
+            text: 'AI 스튜디오와 검수 화면도 같은 기준으로 바꿨고, 검수 메뉴 이름은 "검수와 발행"입니다.',
+          },
+        ],
+      },
+      {
+        kind: 'design',
+        title: '버튼, 아이콘, 날짜 표기 통일',
+        items: [
+          {
+            text: '추가 버튼은 더하기 아이콘과 "업무 추가"처럼 대상 이름으로 바꿨습니다. 글자 기호(화살표, 삼각형, 이모지)는 선 아이콘으로 바꿨습니다.',
+          },
+          {
+            text: '카드와 목록의 날짜는 2026-12-10 형식으로 씁니다.',
+          },
+          {
+            text: '확인 창 문구를 "삭제할까요?"처럼 짧게 바꿨고, 버튼 순서는 [취소] [삭제]입니다.',
+          },
+        ],
+      },
+      {
+        kind: 'feature',
+        title: '기간과 필터는 바꾸면 바로 적용',
+        items: [
+          {
+            text: '대시보드, 팀 활동, 변경 이력에서 기간이나 필터를 바꾸면 [적용], [조회] 버튼 없이 바로 결과가 바뀝니다.',
+          },
+          {
+            text: '대시보드 지표 카드의 "주의 필요"는 테두리 대신 숫자 색과 아이콘으로 알립니다.',
+          },
+        ],
+      },
+    ],
+  },
   {
     version: '2.27.0',
     date: '2026-12-05',
@@ -1455,8 +1509,17 @@ const ReleaseNotes = {
     this._renderModal({ all: true });
   },
 
+  // 지난 항목 글의 기호를 화면 표기로 바꾼다(원문은 그대로 둔다)
+  _t(s) {
+    const MID = String.fromCharCode(0xB7), ARROW = String.fromCharCode(0x2192), DASH = String.fromCharCode(0x2014);
+    return String(s ?? '')
+      .split(MID).map(x => x.trim()).join(', ')
+      .split(ARROW).join('->')
+      .split(DASH).join('-');
+  },
+
   _renderEntryBody(it) {
-    // 새 형식: sections — 부제별로 그룹 + 동작 데모 텍스트 첨부 가능
+    // 새 형식: sections. 부제별로 묶고 동작 데모 텍스트를 붙일 수 있다
     if (Array.isArray(it.sections) && it.sections.length) {
       const KIND_META = {
         feature: { label: '기능 추가',  cls: 'feature' },
@@ -1471,14 +1534,14 @@ const ReleaseNotes = {
           const demo = typeof itm === 'object' ? itm.demo : null;
           return `
             <div class="rn-section-item">
-              <div class="rn-section-item-text">${escHtml(text)}</div>
-              ${demo ? `<div class="rn-section-item-demo">${escHtml(demo)}</div>` : ''}
+              <div class="rn-section-item-text">${escHtml(this._t(text))}</div>
+              ${demo ? `<div class="rn-section-item-demo">${escHtml(this._t(demo))}</div>` : ''}
             </div>
           `;
         }).join('');
         return `
           <div class="rn-section ${meta.cls}">
-            <div class="rn-section-title">${meta.label}${sec.title ? ' — ' + escHtml(sec.title) : ''}</div>
+            <div class="rn-section-title">${meta.label}${sec.title ? ': ' + escHtml(this._t(sec.title)) : ''}</div>
             ${items}
           </div>
         `;
@@ -1487,7 +1550,7 @@ const ReleaseNotes = {
     // 구형식 호환: changes 배열
     if (Array.isArray(it.changes) && it.changes.length) {
       return `<ul class="rn-changes">
-        ${it.changes.map(c => `<li><span class="rn-bullet">•</span><span>${escHtml(c)}</span></li>`).join('')}
+        ${it.changes.map(c => `<li><span class="rn-bullet" aria-hidden="true"></span><span>${escHtml(this._t(c))}</span></li>`).join('')}
       </ul>`;
     }
     return '';
@@ -1505,9 +1568,9 @@ const ReleaseNotes = {
       return `
         <div class="rn-entry ${expanded ? 'rn-entry-open' : 'rn-entry-collapsed'}" data-version="${escHtml(it.version)}">
           <button type="button" class="rn-entry-head" data-rn-toggle="${escHtml(it.version)}" aria-expanded="${expanded}">
-            <span class="rn-entry-caret" aria-hidden="true">▸</span>
+            <span class="rn-entry-caret" aria-hidden="true">${vnIcon('chevron-right')}</span>
             <span class="rn-version-tag">v${escHtml(it.version)}</span>
-            <h3 class="rn-entry-title">${escHtml(it.title)}</h3>
+            <h3 class="rn-entry-title">${escHtml(this._t(it.title))}</h3>
             <span class="rn-entry-date">${escHtml(it.date)}</span>
           </button>
           <div class="rn-entry-body">${this._renderEntryBody(it)}</div>
@@ -1523,21 +1586,18 @@ const ReleaseNotes = {
         <div class="rn-header">
           <div class="rn-header-l">
             <span class="rn-icon">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d="M2 4l6 8 6-8" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-                <path d="M2 4h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-              </svg>
+              ${vnIcon('sparkles')}
             </span>
             <span class="rn-title-text">${all ? '릴리즈 노트' : '업데이트 안내'}</span>
             ${!all ? `<span class="rn-version-tag">v${latest.version}</span>` : ''}
           </div>
-          <button class="rn-close" id="rn-close" title="닫기">✕</button>
+          <button class="vn-icon-btn rn-close" id="rn-close" title="닫기" aria-label="닫기">${vnIcon('x')}</button>
         </div>
         <div class="rn-body">
           ${items.map((it, idx) => renderEntry(it, idx)).join('')}
         </div>
         <div class="rn-footer">
-          <button class="btn btn-primary" id="rn-confirm">${all ? '닫기' : '확인'}</button>
+          <button class="vn-btn vn-btn--primary" id="rn-confirm">${all ? '닫기' : '확인'}</button>
         </div>
       </div>
     `;

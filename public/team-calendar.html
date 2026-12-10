@@ -1,151 +1,96 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light" data-density="admin">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>VIRNECT 마케팅본부 캘린더</title>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+  <title>마케팅본부 캘린더 - VIRNECT</title>
+  <link rel="icon" href="/task/favicon.svg" type="image/svg+xml">
+  <!-- 화면 기준: D:/apps/UIUX/APPLY.md, 공통 CSS(css/vn-tokens) -->
+  <link rel="stylesheet" href="/task/css/vn-tokens/tokens.css">
+  <link rel="stylesheet" href="/task/css/vn-tokens/app.css">
   <style>
-    :root {
-      --color-primary: #4F6EF7;
-      --color-bg-primary: #FFFFFF;
-      --color-bg-secondary: #F7F8FA;
-      --color-border: #E5E8EB;
-      --color-text-primary: #191F28;
-      --color-text-secondary: #4E5968;
-      --color-text-muted: #6B7684;
-      --color-text-hint: #8B95A1;
-      --main-bg: #F2F4F6;
-      --shadow-sm: 0 2px 10px rgba(17,24,28,0.07), 0 0 0 1px rgba(17,24,28,0.04);
-      --shadow-md: 0 6px 20px rgba(17,24,28,0.10), 0 2px 6px rgba(17,24,28,0.05);
-      --shadow-lg: 0 16px 48px rgba(17,24,28,0.14), 0 6px 16px rgba(17,24,28,0.08);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-      background: var(--main-bg);
-      color: var(--color-text-primary);
-      -webkit-font-smoothing: antialiased;
-      padding: 24px;
-      min-height: 100vh;
-    }
+    body { background: var(--vn-color-bg-subtle); padding: var(--vn-admin-page-padding); min-height: 100vh; }
     .wrap { max-width: 1100px; margin: 0 auto; }
 
     /* 헤더 */
-    .page-head {
-      display: flex; align-items: flex-end; justify-content: space-between;
-      flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
-    }
-    .page-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-    .page-title .accent { color: var(--color-primary); }
-    .page-sub { font-size: 13px; color: var(--color-text-muted); margin-top: 4px; }
-    .live-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 12px; font-weight: 600; color: #1E883B;
-      background: #E6F4EA; padding: 6px 12px; border-radius: 999px;
-    }
-    .live-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: #1E883B;
-      animation: pulse 1.8s ease-in-out infinite;
-    }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--vn-space-12); margin-bottom: var(--vn-space-20); }
+    .page-sub { font-size: var(--vn-text-body-size); color: var(--vn-color-text-muted); margin-top: var(--vn-space-4); }
+    .live-dot { width: 8px; height: 8px; border-radius: var(--vn-radius-pill); background: currentColor; animation: pulse 1.8s ease-in-out infinite; }
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
 
     /* 네비게이션 바 */
-    .cal-nav {
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 12px; margin-bottom: 14px;
-    }
-    .cal-nav-left { display: flex; align-items: center; gap: 8px; }
-    .cal-nav-title { font-size: 17px; font-weight: 700; min-width: 130px; text-align: center; }
-    .nav-btn {
-      width: 34px; height: 34px; border: 0.5px solid var(--color-border);
-      background: var(--color-bg-primary); border-radius: 9px; cursor: pointer;
-      font-size: 15px; color: var(--color-text-secondary); transition: all 0.15s;
-      display: inline-flex; align-items: center; justify-content: center;
-    }
-    .nav-btn:hover { background: var(--color-bg-secondary); border-color: #D1D6DB; }
-    .today-btn { width: auto; padding: 0 14px; font-size: 13px; font-weight: 600; margin-left: 4px; }
-    .legend { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    .legend-item { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--color-text-secondary); }
-    .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .cal-nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--vn-space-12); margin-bottom: var(--vn-space-16); }
+    .cal-nav-left { display: flex; align-items: center; gap: var(--vn-space-8); }
+    .cal-nav-title { font-size: var(--vn-text-heading-3-size); font-weight: var(--vn-font-weight-bold); min-width: 130px; text-align: center; }
+    .legend { display: flex; flex-wrap: wrap; gap: var(--vn-space-12); align-items: center; }
+    .legend-item { display: inline-flex; align-items: center; gap: var(--vn-space-4); font-size: var(--vn-text-body-sm-size); color: var(--vn-color-text-muted); }
+    .legend-dot { width: 8px; height: 8px; border-radius: var(--vn-radius-pill); flex-shrink: 0; }
 
     /* 월간 그리드 */
-    .calendar-grid {
-      background: var(--color-bg-primary); border: 0.5px solid var(--color-border);
-      border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm);
-    }
-    .calendar-header { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--color-bg-secondary); border-bottom: 0.5px solid var(--color-border); }
-    .calendar-header-cell { padding: 10px 8px; text-align: center; font-size: 12px; font-weight: 600; color: var(--color-text-muted); }
-    .calendar-header-cell.sun { color: #F07070; }
-    .calendar-header-cell.sat { color: #7B9BFA; }
+    .calendar-grid { background: var(--vn-color-bg-default); border: 1px solid var(--vn-color-border-subtle); border-radius: var(--vn-radius-card); overflow: hidden; }
+    .calendar-header { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--vn-color-bg-subtle); border-bottom: 1px solid var(--vn-color-border-subtle); }
+    .calendar-header-cell { padding: var(--vn-space-8); text-align: center; font-size: var(--vn-text-body-sm-size); font-weight: var(--vn-font-weight-bold); color: var(--vn-color-text-muted); }
     .calendar-body { display: flex; flex-direction: column; }
-    .calendar-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 0.5px solid var(--color-border); }
+    .calendar-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid var(--vn-color-border-subtle); }
     .calendar-week:last-child { border-bottom: none; }
-    .calendar-day { min-height: 104px; padding: 6px 8px; border-right: 0.5px solid var(--color-border); position: relative; min-width: 0; overflow: hidden; }
+    .calendar-day { min-height: 104px; padding: var(--vn-space-4) var(--vn-space-8); border-right: 1px solid var(--vn-color-border-subtle); position: relative; min-width: 0; overflow: hidden; }
     .calendar-day:last-child { border-right: none; }
-    .calendar-day.today { background: rgba(79,110,247,0.10); }
-    .calendar-day.today .calendar-day-number { background: var(--color-primary); color: #fff; border-radius: 50%; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; }
-    .calendar-day.other-month { opacity: 0.35; }
-    .calendar-day.sun .calendar-day-number { color: #F07070; }
-    .calendar-day.sat .calendar-day-number { color: #7B9BFA; }
-    .calendar-day-number { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+    .calendar-day.today .calendar-day-number { background: var(--vn-color-bg-accent); color: var(--vn-color-text-inverse); border-radius: var(--vn-radius-pill); width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; }
+    .calendar-day.other-month { opacity: 0.4; }
+    .calendar-day-number { font-size: var(--vn-text-body-size); font-weight: var(--vn-font-weight-medium); margin-bottom: var(--vn-space-4); }
     .calendar-day-events { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .calendar-event {
       display: block; max-width: 100%;
-      background: var(--event-color, var(--color-primary)); color: #fff; font-size: 11px;
-      padding: 2px 6px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis;
-      white-space: nowrap; cursor: pointer; transition: opacity 0.15s, box-shadow 0.15s; line-height: 1.4;
+      background: color-mix(in srgb, var(--event-color, var(--vn-color-data-cat-1)) 14%, var(--vn-color-bg-default));
+      color: var(--vn-color-text-default); font-size: var(--vn-text-caption-size);
+      padding: 2px var(--vn-space-4); border-radius: var(--vn-radius-chip); border-left: 3px solid var(--event-color, var(--vn-color-data-cat-1));
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
     }
-    .calendar-event:hover { opacity: 0.85; box-shadow: 0 2px 8px rgba(17,24,28,0.10); }
-    .calendar-event-more { font-size: 10px; color: var(--color-text-muted); padding: 1px 4px; }
+    .calendar-event:hover { background: color-mix(in srgb, var(--event-color, var(--vn-color-data-cat-1)) 24%, var(--vn-color-bg-default)); }
+    .calendar-event-more { font-size: var(--vn-text-caption-size); color: var(--vn-color-text-muted); padding: 1px var(--vn-space-4); }
 
-    /* 상세 팝오버 (읽기 전용) */
-    .popover-overlay {
-      position: fixed; inset: 0; background: rgba(17,24,28,0.32);
-      display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px;
-    }
-    .popover {
-      background: var(--color-bg-primary); border-radius: 16px; box-shadow: var(--shadow-lg);
-      max-width: 380px; width: 90%; padding: 22px; position: relative;
-    }
-    .popover-close {
-      position: absolute; top: 14px; right: 14px; border: none; background: none;
-      font-size: 20px; color: var(--color-text-hint); cursor: pointer; line-height: 1;
-    }
-    .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 6px; }
-    .pop-meta { font-size: 13px; color: var(--color-text-secondary); display: flex; flex-direction: column; gap: 8px; background: var(--color-bg-secondary); padding: 12px 14px; border-radius: 10px; }
-    .pop-meta .k { color: var(--color-text-hint); margin-right: 6px; }
+    /* 상세 (읽기 전용) */
+    .pop-meta { font-size: var(--vn-text-body-size); color: var(--vn-color-text-muted); display: flex; flex-direction: column; gap: var(--vn-space-8); background: var(--vn-color-bg-subtle); padding: var(--vn-space-12) var(--vn-space-16); border-radius: var(--vn-radius-control); }
+    .pop-meta > div { display: flex; align-items: center; gap: var(--vn-space-8); }
 
     /* 상태 표시 */
-    .state-box { text-align: center; padding: 60px 20px; color: var(--color-text-muted); font-size: 14px; }
-    .updated { font-size: 11px; color: var(--color-text-hint); margin-top: 8px; text-align: right; }
+    .state-box { text-align: center; padding: 60px 20px; color: var(--vn-color-text-muted); }
+    .updated { font-size: var(--vn-text-caption-size); color: var(--vn-color-text-muted); margin-top: var(--vn-space-8); text-align: right; }
 
     @media (max-width: 600px) {
-      body { padding: 14px; }
-      .calendar-day { min-height: 76px; padding: 4px 5px; }
-      .calendar-day-number { font-size: 12px; }
-      .calendar-event { font-size: 10px; }
+      body { padding: var(--vn-space-16); }
+      .calendar-day { min-height: 76px; padding: var(--vn-space-4); }
     }
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    </defs>
+  </svg>
   <div class="wrap">
     <div class="page-head">
       <div>
-        <div class="page-title"><span class="accent">VIRNECT</span> 마케팅본부 캘린더</div>
-        <div class="page-sub">마케팅본부가 등록한 공개 일정입니다 · 읽기 전용</div>
+        <h1 class="vn-page-title">마케팅본부 캘린더</h1>
+        <div class="page-sub">마케팅본부가 등록한 공개 일정입니다. 읽기 전용입니다.</div>
       </div>
-      <span class="live-badge"><span class="live-dot"></span>실시간 공유</span>
+      <span class="vn-badge vn-badge--success"><span class="live-dot"></span>실시간 공유</span>
     </div>
 
     <div class="cal-nav">
       <div class="cal-nav-left">
-        <button class="nav-btn" id="prev" aria-label="이전 달">&lt;</button>
+        <button class="vn-icon-btn" id="prev" aria-label="이전 달"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
         <span class="cal-nav-title" id="title"></span>
-        <button class="nav-btn" id="next" aria-label="다음 달">&gt;</button>
-        <button class="nav-btn today-btn" id="today">오늘</button>
+        <button class="vn-icon-btn" id="next" aria-label="다음 달"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+        <button class="vn-btn" id="today">오늘</button>
       </div>
       <div class="legend" id="legend"></div>
     </div>
@@ -155,9 +100,9 @@
   </div>
 
   <script>
-    // 외부 공개 캘린더 — 인증 없이 /task/api/public/* 만 호출하는 읽기 전용 뷰.
+    // 외부 공개 캘린더 - 인증 없이 /task/api/public/* 만 호출하는 읽기 전용 뷰.
     const API_BASE = '/task/api/public';
-    const FALLBACK_COLORS = { general:'#4F6EF7', meeting:'#7B9BFA', business_trip:'#14B8A6', event:'#F5A623', holiday:'#9A9BA3' };
+    const FALLBACK_COLORS = { general:'var(--vn-color-data-cat-1)', meeting:'var(--vn-color-status-info)', business_trip:'var(--vn-color-chart-teal)', event:'var(--vn-color-status-warning)', holiday:'var(--vn-color-data-neutral)' };
     const FALLBACK_LABELS = { general:'일반', meeting:'회의', business_trip:'출장', event:'행사', holiday:'휴일' };
 
     const state = {
@@ -259,7 +204,7 @@
             const color = ev.color || state.colors[ev.event_type] || FALLBACK_COLORS.general;
             html += `<div class="calendar-event" data-id="${ev.id}" style="--event-color:${esc(color)};" title="${esc(ev.title)}">${esc(ev.title)}</div>`;
           });
-          if (dayEvents.length > 3) html += `<div class="calendar-event-more">+${dayEvents.length - 3}개</div>`;
+          if (dayEvents.length > 3) html += `<div class="calendar-event-more">${dayEvents.length - 3}개 더 있음</div>`;
           html += '</div></div>';
         }
         html += '</div>';
@@ -277,7 +222,7 @@
     }
 
     function showPopover(ev) {
-      document.querySelector('.popover-overlay')?.remove();
+      document.querySelector('.vn-dialog-scrim')?.remove();
       const typeLabel = state.labels[ev.event_type] || ev.event_type || '';
       const color = ev.color || state.colors[ev.event_type] || FALLBACK_COLORS.general;
       const sDate = ymd(ev.start_date), eDate = ymd(ev.end_date);
@@ -286,20 +231,20 @@
         ? `${hhmm(ev.start_time)}${ev.end_time ? ' ~ ' + hhmm(ev.end_time) : ''}` : '종일';
 
       const overlay = document.createElement('div');
-      overlay.className = 'popover-overlay';
+      overlay.className = 'vn-dialog-scrim';
       overlay.innerHTML = `
-        <div class="popover">
-          <button class="popover-close" aria-label="닫기">×</button>
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-right:24px;">
-            <span style="width:10px;height:10px;border-radius:50%;background:${esc(color)};flex-shrink:0;"></span>
-            <span style="font-size:17px;font-weight:700;letter-spacing:-0.02em;line-height:1.3;">${esc(ev.title)}</span>
+        <div class="vn-dialog" role="dialog" aria-modal="true" aria-label="${esc(ev.title)}" style="width:380px;max-width:90vw;">
+          <div class="vn-dialog__head">
+            <span style="width:10px;height:10px;border-radius:var(--vn-radius-pill);background:${esc(color)};flex-shrink:0;"></span>
+            <h2 class="vn-dialog__title">${esc(ev.title)}</h2>
+            <button class="vn-icon-btn popover-close" aria-label="닫기"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button>
           </div>
-          <div style="margin-bottom:14px;"><span class="badge" style="background:${esc(color)}22;color:${esc(color)};">${esc(typeLabel)}</span></div>
-          ${ev.description ? `<div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:14px;line-height:1.55;white-space:pre-wrap;">${esc(ev.description)}</div>` : ''}
+          <div style="margin-bottom:var(--vn-space-16);"><span class="vn-badge" style="background:color-mix(in srgb, ${esc(color)} 14%, transparent);">${esc(typeLabel)}</span></div>
+          ${ev.description ? `<div style="color:var(--vn-color-text-muted);margin-bottom:var(--vn-space-16);white-space:pre-wrap;">${esc(ev.description)}</div>` : ''}
           <div class="pop-meta">
-            <div><span class="k">📅</span> ${esc(dateRange || '-')}</div>
-            <div><span class="k">🕐</span> ${esc(timeRange)}</div>
-            ${ev.assignee_name ? `<div><span class="k">👤</span> ${esc(ev.assignee_name)}</div>` : ''}
+            <div><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-calendar"/></svg> ${esc(dateRange || '-')}</div>
+            <div><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-clock"/></svg> ${esc(timeRange)}</div>
+            ${ev.assignee_name ? `<div><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-user"/></svg> ${esc(ev.assignee_name)}</div>` : ''}
           </div>
         </div>`;
       document.body.appendChild(overlay);
@@ -333,18 +278,18 @@
       refresh();
     });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') document.querySelector('.popover-overlay')?.remove();
+      if (e.key === 'Escape') document.querySelector('.vn-dialog-scrim')?.remove();
     });
 
     // 초기 로드
     (async () => {
-      document.getElementById('cal').innerHTML = '<div class="state-box">불러오는 중...</div>';
+      document.getElementById('cal').innerHTML = '<div class="state-box">불러오고 있습니다</div>';
       await loadEventTypes();
       renderLegend();
       await refresh();
     })();
 
-    // 실시간 연동 — 60초 주기 폴링 + 탭 복귀 시 즉시 갱신
+    // 실시간 연동 - 60초 주기 폴링 + 탭 복귀 시 즉시 갱신
     setInterval(() => { if (!document.hidden) refresh(); }, 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   </script>

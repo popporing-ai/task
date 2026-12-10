@@ -15,7 +15,7 @@ const BrandGuideView = {
     const isAdmin = App.user?.role === 'admin';
 
     if (isAdmin) {
-      actions.innerHTML = '<button class="btn btn-primary" id="btn-publish-guide">+ 새 버전 발행</button>';
+      actions.innerHTML = '<button class="vn-btn vn-btn--primary" id="btn-publish-guide">새 버전 발행</button>';
       document.getElementById('btn-publish-guide').addEventListener('click', () => this.openPublishForm());
     } else {
       actions.innerHTML = '';
@@ -24,7 +24,7 @@ const BrandGuideView = {
     content.innerHTML = `
       <div class="loading-state">
         <div class="loading-spinner"></div>
-        <span>브랜드 가이드 불러오는 중...</span>
+        <span>브랜드 가이드를 불러오고 있습니다</span>
       </div>
     `;
 
@@ -105,16 +105,16 @@ const BrandGuideView = {
           </div>
           <div class="empty-state-title">브랜드 메시지 가이드가 없습니다</div>
           <div class="empty-state-desc">관리자가 첫 버전을 발행해주세요</div>
-          ${isAdmin ? '<div class="empty-state-action"><button class="btn btn-primary" id="empty-publish-guide">+ 새 버전 발행</button></div>' : ''}
+          ${isAdmin ? '<div class="empty-state-action"><button class="vn-btn vn-btn--primary" id="empty-publish-guide">새 버전 발행</button></div>' : ''}
         </div>
       `;
       content.querySelector('#empty-publish-guide')?.addEventListener('click', () => this.openPublishForm());
       return;
     }
 
-    const effectiveDate = guide.effective_date ? new Date(guide.effective_date).toLocaleDateString('ko-KR') : '-';
+    const effectiveDate = guide.effective_date ? vnDate(guide.effective_date) : '-';
     const historyOptions = this.history.map(h => {
-      const d = h.effective_date ? new Date(h.effective_date).toLocaleDateString('ko-KR') : '';
+      const d = h.effective_date ? vnDate(h.effective_date) : '';
       const label = `v${escHtml(h.version)}${d ? ' (' + d + ')' : ''}${h.is_current ? ' - 현재' : ''}`;
       return `<option value="${h.id}" ${h.id === guide.id ? 'selected' : ''}>${label}</option>`;
     }).join('');
@@ -157,7 +157,7 @@ const BrandGuideView = {
   },
 
   _addBtn(field, label) {
-    return this._editable ? `<button class="btn btn-default bg-add-btn" data-add-field="${field}">+ ${escHtml(label)}</button>` : '';
+    return this._editable ? `<button class="vn-btn bg-add-btn" data-add-field="${field}"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>${escHtml(label)}</button>` : '';
   },
 
   _sloganHtml(slogan) {
@@ -255,7 +255,7 @@ const BrandGuideView = {
           <div class="bg-section-actions">
             ${blocks.length ? this._copyBtn(fullText, '전체 복사') : ''}
             ${this._addBtn(field, '구역 추가')}
-            ${blocks.length ? `<button class="btn btn-default bg-ai-toggle" id="bg-ai-toggle">${this._editable ? '구역 접기' : '구역 펼치기'}</button>` : ''}
+            ${blocks.length ? `<button class="vn-btn bg-ai-toggle" id="bg-ai-toggle">${this._editable ? '구역 접기' : '구역 펼치기'}</button>` : ''}
           </div>
         </div>
         <div class="bg-ai-blocks" id="bg-ai-blocks" style="display:${this._editable ? 'block' : 'none'};">${blockHtml}</div>
@@ -287,7 +287,7 @@ const BrandGuideView = {
   async _saveField(field, value) {
     try {
       await API.put(`/brand-guide/${this.currentGuide.id}`, { [field]: value });
-      App.toast('수정되었습니다.', 'success');
+      App.toast('수정됐습니다.', 'success');
       await this.loadData();
       this.viewingVersion = null;
       this.renderGuide(document.getElementById('content'));
@@ -298,7 +298,7 @@ const BrandGuideView = {
 
   _sectionEditHint(field) {
     if (field === 'notation') {
-      return '첫 줄은 <b>## 표 제목</b>, 둘째 줄은 헤더, 이후 각 줄을 <b>|</b> 로 칸을 나눕니다. 예: <code>콘텐츠 | 컨텐츠 | 비고</code>';
+      return '첫 줄은 <b>## 표 제목</b>, 둘째 줄은 헤더, 이후 각 줄을 <b>|</b> 로 칸을 나눕니다. 예: <code>콘텐츠 | 컨텐츠 | 비고</code>'; // vn-check-ignore 틀린 표기 예시
     }
     if (field === 'ai_instructions') {
       return '첫 줄은 <b>## 구역 제목</b>, 이후는 원문 그대로 씁니다.';
@@ -344,7 +344,7 @@ const BrandGuideView = {
   async _deleteSection(field, idx) {
     const raw = this._rawSections(this.currentGuide[field]);
     const title = (raw[idx] || '').split('\n')[0].replace(/^##\s+/, '');
-    const ok = await App.confirm(`"${title}" 구역을 삭제하시겠습니까?`);
+    const ok = await App.confirm(`"${title}" 구역을 삭제할까요?`);
     if (!ok) return;
     raw.splice(idx, 1);
     await this._saveField(field, this._joinSections(raw));
@@ -354,7 +354,7 @@ const BrandGuideView = {
     const html = `
       <div class="form-group">
         <label>슬로건</label>
-        <input type="text" id="bg-slogan-inp" value="${escHtml(this.currentGuide.slogan || '')}" placeholder="제조·국방 피지컬 AI 기업, 버넥트">
+        <input type="text" id="bg-slogan-inp" value="${escHtml(this.currentGuide.slogan || '')}" placeholder="제조, 국방 피지컬 AI 기업, 버넥트">
       </div>
     `;
     App.openPanel('슬로건 수정', html, async () => {
@@ -413,7 +413,7 @@ const BrandGuideView = {
     if (!text) return;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text)
-        .then(() => App.toast('복사되었습니다.', 'success'))
+        .then(() => App.toast('복사됐습니다.', 'success'))
         .catch(() => this._fallbackCopy(text));
     } else {
       this._fallbackCopy(text);
@@ -425,7 +425,7 @@ const BrandGuideView = {
     ta.value = text;
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); App.toast('복사되었습니다.', 'success'); }
+    try { document.execCommand('copy'); App.toast('복사됐습니다.', 'success'); }
     catch { App.toast('복사에 실패했습니다.', 'error'); }
     document.body.removeChild(ta);
   },
@@ -444,7 +444,7 @@ const BrandGuideView = {
     const formHtml = `
       <p class="bg-form-hint">
         각 칸은 <b>## 제목</b> 줄로 구역을 나눕니다. 메시지 방향과 규칙은 구역 아래 한 줄에 한 항목,
-        표기 사전은 구역 아래 <b>첫 줄이 헤더</b>이고 이후 각 줄을 <b>|</b> 로 칸을 나눕니다. 예: <code>콘텐츠 | 컨텐츠 | 비고</code>
+        표기 사전은 구역 아래 <b>첫 줄이 헤더</b>이고 이후 각 줄을 <b>|</b> 로 칸을 나눕니다. 예: <code>콘텐츠 | 컨텐츠 | 비고</code>${/* vn-check-ignore 틀린 표기 예시 */''}
       </p>
       <div class="form-group">
         <label>버전 번호 <span class="required">*</span></label>
@@ -464,7 +464,7 @@ const BrandGuideView = {
       </div>
       <div class="form-group">
         <label>슬로건</label>
-        <textarea id="guide-slogan" rows="2" placeholder="제조·국방 피지컬 AI 기업, 버넥트">${escHtml(g.slogan || '')}</textarea>
+        <textarea id="guide-slogan" rows="2" placeholder="제조, 국방 피지컬 AI 기업, 버넥트">${escHtml(g.slogan || '')}</textarea>
       </div>
       <div class="form-group">
         <label>메시지 방향 (## 구역, 아래 줄마다 항목)</label>
@@ -499,7 +499,7 @@ const BrandGuideView = {
           notation: document.getElementById('guide-notation').value.trim() || null,
           ai_instructions: document.getElementById('guide-ai-instructions').value.trim() || null,
         });
-        App.toast('새 브랜드 가이드 버전이 발행되었습니다.', 'success');
+        App.toast('새 브랜드 가이드 버전이 발행됐습니다.', 'success');
         await this.loadData();
         this.viewingVersion = null;
         this.renderGuide(document.getElementById('content'));

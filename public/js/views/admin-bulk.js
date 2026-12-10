@@ -1,5 +1,5 @@
-// 관리자 — 대량 삭제 (Salesforce 스타일)
-// 엔티티 선택 → 필터 적용 → 결과 테이블 다중 체크박스 → 일괄 삭제
+// 관리자 - 대량 삭제 (Salesforce 스타일)
+// 엔티티 선택 -> 필터 적용 -> 결과 테이블 다중 체크박스 -> 일괄 삭제
 const AdminBulkView = {
   entity: 'tasks', // 현재 탭
   items: [],
@@ -7,7 +7,7 @@ const AdminBulkView = {
   filters: {}, // 엔티티별 필터 상태
   loading: false,
 
-  // 엔티티별 메타 — 컬럼·필터·리스트 엔드포인트
+  // 엔티티별 메타 - 컬럼, 필터, 목록 엔드포인트
   ENTITIES: {
     tasks: {
       label: '업무',
@@ -72,7 +72,7 @@ const AdminBulkView = {
 
     content.innerHTML = `
       <div class="bd-warn">
-        ⚠ 여기서 삭제하면 즉시 영구 삭제됩니다 (되돌릴 수 없음). 신중히 선택하세요.
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-triangle-alert"/></svg> 여기서 삭제하면 즉시 영구 삭제됩니다 (되돌릴 수 없음). 신중히 선택하세요.
       </div>
       <div class="bd-tabs">
         ${Object.entries(this.ENTITIES).map(([k, m]) =>
@@ -102,10 +102,10 @@ const AdminBulkView = {
     body.innerHTML = `
       <div class="bd-filter-bar">
         ${this._renderFilters(meta)}
-        <button class="btn btn-default" id="bd-reload">조회</button>
+        <button class="vn-btn" id="bd-reload">조회</button>
       </div>
       <div id="bd-table-wrap">
-        <div class="loading-state"><div class="loading-spinner"></div><span>불러오는 중...</span></div>
+        <div class="loading-state"><div class="loading-spinner"></div><span>불러오고 있습니다</span></div>
       </div>
     `;
 
@@ -152,7 +152,7 @@ const AdminBulkView = {
       parts.push(`<input type="date" id="bd-f-start-to" value="${escHtml(f.start_to || '')}" title="시작일 to">`);
     }
     if (fields.includes('archived')) {
-      parts.push(`<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px"><input type="checkbox" id="bd-f-archived" ${f.archived ? 'checked' : ''}> 아카이브만</label>`);
+      parts.push(`<label style="display:inline-flex;align-items:center;gap:4px;font-size:var(--vn-text-body-sm-size)"><input type="checkbox" id="bd-f-archived" ${f.archived ? 'checked' : ''}> 아카이브만</label>`);
     }
     return parts.join(' ');
   },
@@ -174,7 +174,7 @@ const AdminBulkView = {
     const meta = this.ENTITIES[this.entity];
     const wrap = document.getElementById('bd-table-wrap');
     if (!wrap) return;
-    wrap.innerHTML = `<div class="loading-state"><div class="loading-spinner"></div><span>불러오는 중...</span></div>`;
+    wrap.innerHTML = `<div class="loading-state"><div class="loading-spinner"></div><span>불러오고 있습니다</span></div>`;
     this.loading = true;
 
     // 쿼리 빌드
@@ -246,12 +246,12 @@ const AdminBulkView = {
     wrap.innerHTML = `
       <div class="bd-toolbar">
         <div class="bd-toolbar-l">
-          <span class="bd-count">총 ${this.items.length}건 · 선택 ${this.selected.size}건</span>
+          <span class="bd-count">총 ${this.items.length}건, 선택 ${this.selected.size}건</span>
         </div>
         <div class="bd-toolbar-r">
-          <button class="btn btn-default" id="bd-select-all">전체 선택</button>
-          <button class="btn btn-default" id="bd-clear-sel">선택 해제</button>
-          <button class="btn btn-danger" id="bd-delete" ${this.selected.size === 0 ? 'disabled' : ''}>선택한 ${this.selected.size}건 삭제</button>
+          <button class="vn-btn" id="bd-select-all">전체 선택</button>
+          <button class="vn-btn" id="bd-clear-sel">선택 해제</button>
+          <button class="vn-btn vn-btn--danger" id="bd-delete" ${this.selected.size === 0 ? 'disabled' : ''}>선택한 ${this.selected.size}건 삭제</button>
         </div>
       </div>
       <div class="bd-table-scroll">
@@ -283,7 +283,7 @@ const AdminBulkView = {
         if (cb.checked) this.selected.add(id);
         else this.selected.delete(id);
         // toolbar count 갱신만 빠르게 (전체 재렌더 X)
-        document.querySelector('.bd-count').textContent = `총 ${this.items.length}건 · 선택 ${this.selected.size}건`;
+        document.querySelector('.bd-count').textContent = `총 ${this.items.length}건, 선택 ${this.selected.size}건`;
         const delBtn = document.getElementById('bd-delete');
         if (delBtn) {
           delBtn.disabled = this.selected.size === 0;
@@ -310,7 +310,7 @@ const AdminBulkView = {
     if (this.selected.size === 0) return;
     const meta = this.ENTITIES[this.entity];
     const ids = [...this.selected];
-    const ok = await App.confirm(`정말 ${meta.label} ${ids.length}건을 영구 삭제하시겠습니까? 되돌릴 수 없습니다.`);
+    const ok = await App.confirm(`정말 ${meta.label} ${ids.length}건을 영구 삭제할까요? 되돌릴 수 없습니다.`);
     if (!ok) return;
 
     try {

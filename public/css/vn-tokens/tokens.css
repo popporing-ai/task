@@ -1,0 +1,635 @@
+/* VIRNECT UIUX 토큰 버전 0.2.0 (원본 03_foundations/tokens/version.json, 변경 기록 CHANGELOG.md) */
+/*
+ * Pretendard Variable 자체 호스팅 (SIL OFL 1.1). 외부망이 막힌 사내 서버에서도 글꼴이 뜨도록 fonts 폴더를 이 파일 옆에 함께 둔다.
+ * CDN을 쓰려면 아래 @font-face 대신 다음 줄을 쓸 수 있다(외부망 필요):
+ * @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+ */
+@font-face {
+  font-family: 'Pretendard Variable';
+  src: url('./fonts/PretendardVariable.woff2') format('woff2-variations'),
+       url('./fonts/PretendardVariable.woff2') format('woff2');
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * VIRNECT UI/UX 디자인 토큰. build.mjs가 만든 파일이다. 손으로 고치지 않는다.
+ * 원본: D:/apps/UIUX/03_foundations/tokens/*.json. 값을 바꾸려면 JSON을 고치고 node build.mjs를 다시 실행한다.
+ * 웹 모바일 구간: 창 폭 599px 이하 (spacing-layout.md 2.1 compact 0~599, 600부터 웹 PC)
+ * 다크 모드: [data-theme="dark"] 또는 .dark 클래스, 그리고 OS 설정(prefers-color-scheme: dark).
+ *           강제로 밝게 쓰려면 [data-theme="light"] 또는 .light 를 html에 둔다.
+ */
+
+:root {
+  /* 색 기본값. 화면에서는 아래 용도별(semantic) 변수를 먼저 쓴다 */
+  --vn-color-brand-navy: #002855;
+  --vn-color-brand-navy-deep: #0A1E45;
+  --vn-color-brand-hero-a: #16306E;
+  --vn-color-brand-blue: #1755C8;
+  --vn-color-brand-blue-hover: #1244A8;
+  --vn-color-brand-blue-bright: #6FA8DC;
+  --vn-color-dark-1: #1A1A1A;
+  --vn-color-dark-2: #0C111A;
+  --vn-color-gray-900: #2D2D2D;
+  --vn-color-gray-700: #4B5563;
+  --vn-color-gray-500: #888888;
+  --vn-color-gray-400: #AAAAAA;
+  --vn-color-gray-300: #D1D5DB;
+  --vn-color-gray-200: #E2E5EA;
+  --vn-color-gray-100: #EEF2F5;
+  --vn-color-gray-50: #F6F8FA;
+  --vn-color-white: #FFFFFF;
+  --vn-color-red-base: #C8102E;
+  --vn-color-red-bright: #F3677E;
+  --vn-color-red-tint: #FAE7EA;
+  --vn-color-red-tint-dark: #3D262A;
+  --vn-color-green-base: #138750;
+  --vn-color-green-bright: #18AB65;
+  --vn-color-green-tint: #E7F3EE;
+  --vn-color-green-tint-dark: #1A3126;
+  --vn-color-gold-base: #946F00;
+  --vn-color-gold-bright: #D9A300;
+  --vn-color-gold-tint: #F4F1E6;
+  --vn-color-gold-tint-dark: #393016;
+  --vn-color-brand-blue-tint: #E8EEFA;
+  --vn-color-brand-blue-tint-dark: #283139;
+  --vn-color-chart-blue-dark: #3F7FE0;
+  --vn-color-chart-orange: #E0701F;
+  --vn-color-chart-orange-dark: #E27028;
+  --vn-color-chart-teal: #0E9E9A;
+  --vn-color-chart-teal-dark: #14A39E;
+  --vn-color-chart-violet: #7B55D6;
+  --vn-color-chart-violet-dark: #9478E8;
+  --vn-color-chart-magenta: #D2508F;
+  --vn-color-chart-magenta-dark: #DD5E9C;
+  --vn-color-chart-vermilion: #CF3A14;
+  --vn-color-chart-vermilion-dark: #FF7A5C;
+  --vn-color-chart-cerulean: #006E9F;
+  --vn-color-chart-cerulean-dark: #4CC3F0;
+
+  /* 색 용도별(semantic), 라이트 값 */
+  --vn-color-text-default: var(--vn-color-dark-1);
+  --vn-color-text-muted: var(--vn-color-gray-700);
+  --vn-color-text-subtle: var(--vn-color-gray-500);
+  --vn-color-text-inverse: var(--vn-color-white);
+  --vn-color-text-brand: var(--vn-color-brand-navy);
+  --vn-color-text-accent: var(--vn-color-brand-blue);
+  --vn-color-text-disabled: var(--vn-color-gray-400);
+  --vn-color-text-inverse-muted: var(--vn-color-gray-300);
+  --vn-color-text-inverse-accent: var(--vn-color-brand-blue-bright);
+  --vn-color-bg-default: var(--vn-color-white);
+  --vn-color-bg-subtle: var(--vn-color-gray-50);
+  --vn-color-bg-muted: var(--vn-color-gray-100);
+  --vn-color-bg-brand: var(--vn-color-brand-navy);
+  --vn-color-bg-brand-deep: var(--vn-color-brand-navy-deep);
+  --vn-color-bg-accent: var(--vn-color-brand-blue);
+  --vn-color-bg-accent-hover: var(--vn-color-brand-blue-hover);
+  --vn-color-bg-dark: var(--vn-color-dark-1);
+  --vn-color-bg-dark-deep: var(--vn-color-dark-2);
+  --vn-color-border-default: var(--vn-color-gray-200);
+  --vn-color-border-strong: var(--vn-color-gray-300);
+  --vn-color-border-control: var(--vn-color-gray-500);
+  --vn-color-focus-ring: var(--vn-color-brand-blue);
+  --vn-color-status-error: var(--vn-color-red-base);
+  --vn-color-status-error-bg: var(--vn-color-red-tint);
+  --vn-color-status-success: var(--vn-color-green-base);
+  --vn-color-status-success-bg: var(--vn-color-green-tint);
+  --vn-color-status-warning: var(--vn-color-gold-base);
+  --vn-color-status-warning-bg: var(--vn-color-gold-tint);
+  --vn-color-status-info: var(--vn-color-brand-blue);
+  --vn-color-status-info-bg: var(--vn-color-brand-blue-tint);
+  --vn-color-bg-canvas: var(--vn-color-gray-100);
+  --vn-color-bg-elevated: var(--vn-color-white);
+  --vn-color-focus-ring-inner: var(--vn-color-white);
+  --vn-color-data-accent: var(--vn-color-brand-blue);
+  --vn-color-data-neutral: var(--vn-color-gray-500);
+  --vn-color-data-neutral-weak: var(--vn-color-gray-300);
+  --vn-color-data-cat-1: var(--vn-color-brand-blue);
+  --vn-color-data-cat-2: var(--vn-color-chart-orange);
+  --vn-color-data-cat-3: var(--vn-color-chart-teal);
+  --vn-color-data-cat-4: var(--vn-color-chart-violet);
+  --vn-color-data-cat-5: var(--vn-color-chart-magenta);
+  --vn-color-data-delta-up: var(--vn-color-chart-vermilion);
+  --vn-color-data-delta-down: var(--vn-color-chart-cerulean);
+  --vn-color-overlay-hover: rgba(26, 26, 26, 0.08); /* dark/1 8% */
+  --vn-color-overlay-pressed: rgba(26, 26, 26, 0.12); /* dark/1 12% */
+
+  /* 이미지 처리(다크 모드의 흰 바탕 이미지 밝기) */
+  --vn-image-dark-dim: 0.9;
+
+  /* 글꼴과 굵기 */
+  --vn-font-family-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --vn-font-family-mono: 'D2Coding', 'Consolas', 'Courier New', monospace;
+  --vn-font-weight-thin: 100;
+  --vn-font-weight-extralight: 200;
+  --vn-font-weight-light: 300;
+  --vn-font-weight-regular: 400;
+  --vn-font-weight-medium: 500;
+  --vn-font-weight-semibold: 600;
+  --vn-font-weight-bold: 700;
+  --vn-font-weight-extrabold: 800;
+  --vn-font-weight-black: 900;
+
+  /* 글자 단계, 웹 PC 값 (모바일은 아래 미디어 쿼리에서 바뀜) */
+  --vn-text-display-lg-size: 3.75rem; /* 60px */
+  --vn-text-display-lg-line-height: 4.5rem; /* 72px */
+  --vn-text-display-lg-letter-spacing: -0.03em;
+  --vn-text-display-lg-weight: var(--vn-font-weight-bold);
+  --vn-text-display-size: 3rem; /* 48px */
+  --vn-text-display-line-height: 3.75rem; /* 60px */
+  --vn-text-display-letter-spacing: -0.03em;
+  --vn-text-display-weight: var(--vn-font-weight-black);
+  --vn-text-heading-1-size: 2rem; /* 32px */
+  --vn-text-heading-1-line-height: 2.625rem; /* 42px */
+  --vn-text-heading-1-letter-spacing: -0.02em;
+  --vn-text-heading-1-weight: var(--vn-font-weight-bold);
+  --vn-text-heading-marketing-size: 2rem; /* 32px */
+  --vn-text-heading-marketing-line-height: 2.625rem; /* 42px */
+  --vn-text-heading-marketing-letter-spacing: -0.02em;
+  --vn-text-heading-marketing-weight: var(--vn-font-weight-bold);
+  --vn-text-heading-2-size: 1.5rem; /* 24px */
+  --vn-text-heading-2-line-height: 2rem; /* 32px */
+  --vn-text-heading-2-letter-spacing: -0.02em;
+  --vn-text-heading-2-weight: var(--vn-font-weight-bold);
+  --vn-text-heading-3-size: 1.25rem; /* 20px */
+  --vn-text-heading-3-line-height: 1.75rem; /* 28px */
+  --vn-text-heading-3-letter-spacing: -0.01em;
+  --vn-text-heading-3-weight: var(--vn-font-weight-bold);
+  --vn-text-body-lg-size: 1.125rem; /* 18px */
+  --vn-text-body-lg-line-height: 1.75rem; /* 28px */
+  --vn-text-body-lg-letter-spacing: 0;
+  --vn-text-body-lg-weight: var(--vn-font-weight-regular);
+  --vn-text-body-size: 1rem; /* 16px */
+  --vn-text-body-line-height: 1.625rem; /* 26px */
+  --vn-text-body-letter-spacing: 0;
+  --vn-text-body-weight: var(--vn-font-weight-regular);
+  --vn-text-body-sm-size: 0.875rem; /* 14px */
+  --vn-text-body-sm-line-height: 1.375rem; /* 22px */
+  --vn-text-body-sm-letter-spacing: 0;
+  --vn-text-body-sm-weight: var(--vn-font-weight-regular);
+  --vn-text-caption-size: 0.75rem; /* 12px */
+  --vn-text-caption-line-height: 1.125rem; /* 18px */
+  --vn-text-caption-letter-spacing: 0;
+  --vn-text-caption-weight: var(--vn-font-weight-regular);
+  --vn-text-label-size: 0.875rem; /* 14px */
+  --vn-text-label-line-height: 1.25rem; /* 20px */
+  --vn-text-label-letter-spacing: 0;
+  --vn-text-label-weight: var(--vn-font-weight-medium);
+
+  /* 글자 규칙 */
+  --vn-text-measure: 680px;
+  --vn-text-word-break: keep-all;
+  --vn-text-overflow-wrap: break-word;
+  --vn-text-numeric: tabular-nums;
+
+  /* 간격 기본값 (px) */
+  --vn-space-0: 0;
+  --vn-space-2: 2px;
+  --vn-space-4: 4px;
+  --vn-space-8: 8px;
+  --vn-space-12: 12px;
+  --vn-space-16: 16px;
+  --vn-space-20: 20px;
+  --vn-space-24: 24px;
+  --vn-space-32: 32px;
+  --vn-space-40: 40px;
+  --vn-space-48: 48px;
+  --vn-space-64: 64px;
+  --vn-space-80: 80px;
+  --vn-space-96: 96px;
+
+  /* 간격 용도별, 웹 PC 값 */
+  --vn-space-gap-inline: var(--vn-space-8);
+  --vn-space-gap-related: var(--vn-space-8);
+  --vn-space-gap-group: var(--vn-space-16);
+  --vn-space-gap-block: var(--vn-space-32);
+  --vn-space-gap-section: var(--vn-space-48);
+  --vn-space-inset-sm: var(--vn-space-8);
+  --vn-space-inset-md: var(--vn-space-16);
+  --vn-space-inset-lg: var(--vn-space-24);
+  --vn-space-gap-section-marketing: var(--vn-space-96);
+
+  /* 겹침 순서(z-index) */
+  --vn-z-base: 0;
+  --vn-z-sticky-local: 1;
+  --vn-z-sticky-col-header: 2;
+  --vn-z-sticky: 10;
+  --vn-z-dropdown: 20;
+  --vn-z-drawer: 40;
+  --vn-z-modal: 50;
+  --vn-z-modal-dropdown: 60;
+  --vn-z-toast: 70;
+  --vn-z-tooltip: 80;
+
+  /* 선 두께 */
+  --vn-border-width-default: 1px;
+  --vn-border-width-thick: 1.5px;
+  --vn-border-width-focus: 2px;
+  --vn-border-width-focus-offset: 2px;
+
+  /* 레이아웃 폭 */
+  --vn-content-max: 1200px;
+  --vn-content-max-admin: 1600px;
+  --vn-admin-sidebar: 240px;
+  --vn-admin-sidebar-collapsed: 64px;
+  --vn-layout-form-max-width: 680px;
+
+  /* 관리 화면 규격 (data-density="admin"일 때 쓰는 높이와 여백) */
+  --vn-admin-topbar-height: 56px;
+  --vn-admin-page-padding: 32px;
+  --vn-admin-card-gap: 16px;
+  --vn-admin-card-padding-x: 24px;
+  --vn-admin-card-padding-y: 20px;
+  --vn-admin-nav-item-height: 40px;
+  --vn-admin-control-height-sm: 28px;
+  --vn-admin-control-height-md: 36px;
+  --vn-admin-input-height: 40px;
+  --vn-admin-table-header-height: 36px;
+  --vn-admin-table-row-height: 40px;
+  --vn-admin-list-row-height: 44px;
+  --vn-admin-scroll-padding-top: 92px;
+  --vn-admin-dashboard-card-min: 280px;
+
+  /* 모서리 기본값 */
+  --vn-radius-0: 0;
+  --vn-radius-3: 3px;
+  --vn-radius-4: 4px;
+  --vn-radius-6: 6px;
+  --vn-radius-8: 8px;
+  --vn-radius-9: 9px;
+  --vn-radius-12: 12px;
+  --vn-radius-16: 16px;
+  --vn-radius-full: 9999px;
+
+  /* 모서리 용도별 */
+  --vn-radius-none: var(--vn-radius-0);
+  --vn-radius-chip: var(--vn-radius-4);
+  --vn-radius-control: var(--vn-radius-6);
+  --vn-radius-card: var(--vn-radius-9);
+  --vn-radius-dialog: var(--vn-radius-12);
+  --vn-radius-sheet: var(--vn-radius-16);
+  --vn-radius-pill: var(--vn-radius-full);
+
+  /* 그림자 기본값. 인쇄물, PPT, 영상, 어두운 면에는 그림자를 쓰지 않는다 */
+  --vn-shadow-none: none;
+  --vn-shadow-sm: 0 1px 2px rgba(10, 30, 69, 0.05);
+  --vn-shadow-md: 0 2px 7px rgba(10, 30, 69, 0.07);
+  --vn-shadow-lg: 0 6px 18px rgba(10, 30, 69, 0.12);
+  --vn-shadow-xl: 0 12px 32px rgba(10, 30, 69, 0.16);
+
+  /* 그림자 용도별(elevation)와 스크림 */
+  --vn-elevation-flat: var(--vn-shadow-none);
+  --vn-elevation-raised: var(--vn-shadow-sm);
+  --vn-elevation-card: var(--vn-shadow-md);
+  --vn-elevation-overlay: var(--vn-shadow-lg);
+  --vn-elevation-modal: var(--vn-shadow-xl);
+  --vn-overlay-scrim: rgba(12, 17, 26, 0.40);
+
+  /* 모션 기본값 */
+  --vn-motion-duration-0: 0ms;
+  --vn-motion-duration-100: 100ms;
+  --vn-motion-duration-200: 200ms;
+  --vn-motion-duration-300: 300ms;
+  --vn-motion-duration-400: 400ms;
+  --vn-motion-duration-600: 600ms;
+  --vn-motion-bezier-standard: cubic-bezier(0.2, 0, 0, 1);
+  --vn-motion-bezier-decelerate: cubic-bezier(0, 0, 0, 1);
+  --vn-motion-bezier-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --vn-motion-bezier-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --vn-motion-bezier-linear: linear;
+
+  /* 모션 용도별 */
+  --vn-motion-duration-instant: var(--vn-motion-duration-0);
+  --vn-motion-duration-fast: var(--vn-motion-duration-100);
+  --vn-motion-duration-base: var(--vn-motion-duration-200);
+  --vn-motion-duration-moderate: var(--vn-motion-duration-300);
+  --vn-motion-duration-slow: var(--vn-motion-duration-400);
+  --vn-motion-duration-slower: var(--vn-motion-duration-600);
+  --vn-motion-easing-standard: var(--vn-motion-bezier-standard);
+  --vn-motion-easing-enter: var(--vn-motion-bezier-decelerate);
+  --vn-motion-easing-exit: var(--vn-motion-bezier-accelerate);
+  --vn-motion-easing-emphasized-enter: var(--vn-motion-bezier-emphasized-decelerate);
+  --vn-motion-easing-linear: var(--vn-motion-bezier-linear);
+  --vn-motion-delay-stagger: 100ms;
+  --vn-motion-stagger-max-items: 5;
+  --vn-motion-toast-duration: 3000ms;
+  --vn-motion-toast-duration-action: 5000ms;
+  --vn-motion-autoplay-max: 5000ms;
+  --vn-motion-marketing-max-duration: var(--vn-motion-duration-400);
+  --vn-motion-reveal-duration: var(--vn-motion-duration-400);
+  --vn-motion-reveal-easing: var(--vn-motion-bezier-decelerate);
+  --vn-motion-reveal-distance: 16px;
+}
+
+/* 웹 모바일: 창 폭 599px 이하에서 글자 단계와 간격이 바뀐다 */
+@media (max-width: 599px) {
+  :root {
+    --vn-text-display-lg-size: 2rem; /* 32px */
+    --vn-text-display-lg-line-height: 2.625rem; /* 42px */
+    --vn-text-display-size: 2rem; /* 32px */
+    --vn-text-display-line-height: 2.625rem; /* 42px */
+    --vn-text-heading-1-size: 1.625rem; /* 26px */
+    --vn-text-heading-1-line-height: 2.25rem; /* 36px */
+    --vn-text-heading-marketing-size: 1.375rem; /* 22px */
+    --vn-text-heading-marketing-line-height: 1.875rem; /* 30px */
+    --vn-text-heading-2-size: 1.375rem; /* 22px */
+    --vn-text-heading-2-line-height: 1.875rem; /* 30px */
+    --vn-text-heading-3-size: 1.125rem; /* 18px */
+    --vn-text-heading-3-line-height: 1.625rem; /* 26px */
+    --vn-text-body-lg-size: 1.0625rem; /* 17px */
+    --vn-text-body-lg-line-height: 1.625rem; /* 26px */
+    --vn-text-body-line-height: 1.5rem; /* 24px */
+    --vn-text-label-size: 0.9375rem; /* 15px */
+    --vn-text-label-line-height: 1.375rem; /* 22px */
+
+    --vn-space-gap-block: var(--vn-space-24);
+    --vn-space-gap-section: var(--vn-space-32);
+    --vn-space-inset-lg: var(--vn-space-20);
+    --vn-space-screen-margin: var(--vn-space-24);
+    --vn-space-screen-margin-narrow: var(--vn-space-20);
+    --vn-space-gap-section-marketing: var(--vn-space-48);
+  }
+}
+
+/* 웹 PC medium: 창 폭 600~1199px에서 홍보 페이지 글자 단계와 섹션 간격이 바뀐다 (web-pc-medium) */
+@media (min-width: 600px) and (max-width: 1199px) {
+  :root {
+    --vn-text-display-lg-size: 3rem; /* 48px */
+    --vn-text-display-lg-line-height: 3.75rem; /* 60px */
+    --vn-text-heading-marketing-size: 1.75rem; /* 28px */
+    --vn-text-heading-marketing-line-height: 2.375rem; /* 38px */
+
+    --vn-space-gap-section-marketing: var(--vn-space-64);
+  }
+}
+
+/* 다크 모드: 바뀌는 용도별 색만 다시 지정한다 (이름은 그대로, 값만 바뀜) */
+[data-theme="dark"],
+.dark {
+  --vn-color-text-default: var(--vn-color-gray-100);
+  --vn-color-text-muted: var(--vn-color-gray-400);
+  --vn-color-text-brand: var(--vn-color-white);
+  --vn-color-text-accent: var(--vn-color-brand-blue-bright);
+  --vn-color-text-disabled: var(--vn-color-gray-700);
+  --vn-color-bg-default: var(--vn-color-dark-1);
+  --vn-color-bg-subtle: var(--vn-color-gray-900);
+  --vn-color-bg-muted: var(--vn-color-gray-900);
+  --vn-color-bg-dark: var(--vn-color-gray-900);
+  --vn-color-border-default: var(--vn-color-gray-700);
+  --vn-color-border-strong: var(--vn-color-gray-500);
+  --vn-color-focus-ring: var(--vn-color-brand-blue-bright);
+  --vn-color-status-error: var(--vn-color-red-bright);
+  --vn-color-status-error-bg: var(--vn-color-red-tint-dark);
+  --vn-color-status-success: var(--vn-color-green-bright);
+  --vn-color-status-success-bg: var(--vn-color-green-tint-dark);
+  --vn-color-status-warning: var(--vn-color-gold-bright);
+  --vn-color-status-warning-bg: var(--vn-color-gold-tint-dark);
+  --vn-color-status-info: var(--vn-color-brand-blue-bright);
+  --vn-color-status-info-bg: var(--vn-color-brand-blue-tint-dark);
+  --vn-color-bg-canvas: var(--vn-color-dark-2);
+  --vn-color-bg-elevated: var(--vn-color-gray-900);
+  --vn-color-focus-ring-inner: var(--vn-color-dark-1);
+  --vn-color-data-accent: var(--vn-color-chart-blue-dark);
+  --vn-color-data-neutral-weak: var(--vn-color-gray-700);
+  --vn-color-data-cat-1: var(--vn-color-chart-blue-dark);
+  --vn-color-data-cat-2: var(--vn-color-chart-orange-dark);
+  --vn-color-data-cat-3: var(--vn-color-chart-teal-dark);
+  --vn-color-data-cat-4: var(--vn-color-chart-violet-dark);
+  --vn-color-data-cat-5: var(--vn-color-chart-magenta-dark);
+  --vn-color-data-delta-up: var(--vn-color-chart-vermilion-dark);
+  --vn-color-data-delta-down: var(--vn-color-chart-cerulean-dark);
+  --vn-color-overlay-hover: rgba(255, 255, 255, 0.08); /* white 8% */
+  --vn-color-overlay-pressed: rgba(255, 255, 255, 0.12); /* white 12% */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(.light) {
+    --vn-color-text-default: var(--vn-color-gray-100);
+    --vn-color-text-muted: var(--vn-color-gray-400);
+    --vn-color-text-brand: var(--vn-color-white);
+    --vn-color-text-accent: var(--vn-color-brand-blue-bright);
+    --vn-color-text-disabled: var(--vn-color-gray-700);
+    --vn-color-bg-default: var(--vn-color-dark-1);
+    --vn-color-bg-subtle: var(--vn-color-gray-900);
+    --vn-color-bg-muted: var(--vn-color-gray-900);
+    --vn-color-bg-dark: var(--vn-color-gray-900);
+    --vn-color-border-default: var(--vn-color-gray-700);
+    --vn-color-border-strong: var(--vn-color-gray-500);
+    --vn-color-focus-ring: var(--vn-color-brand-blue-bright);
+    --vn-color-status-error: var(--vn-color-red-bright);
+    --vn-color-status-error-bg: var(--vn-color-red-tint-dark);
+    --vn-color-status-success: var(--vn-color-green-bright);
+    --vn-color-status-success-bg: var(--vn-color-green-tint-dark);
+    --vn-color-status-warning: var(--vn-color-gold-bright);
+    --vn-color-status-warning-bg: var(--vn-color-gold-tint-dark);
+    --vn-color-status-info: var(--vn-color-brand-blue-bright);
+    --vn-color-status-info-bg: var(--vn-color-brand-blue-tint-dark);
+    --vn-color-bg-canvas: var(--vn-color-dark-2);
+    --vn-color-bg-elevated: var(--vn-color-gray-900);
+    --vn-color-focus-ring-inner: var(--vn-color-dark-1);
+    --vn-color-data-accent: var(--vn-color-chart-blue-dark);
+    --vn-color-data-neutral-weak: var(--vn-color-gray-700);
+    --vn-color-data-cat-1: var(--vn-color-chart-blue-dark);
+    --vn-color-data-cat-2: var(--vn-color-chart-orange-dark);
+    --vn-color-data-cat-3: var(--vn-color-chart-teal-dark);
+    --vn-color-data-cat-4: var(--vn-color-chart-violet-dark);
+    --vn-color-data-cat-5: var(--vn-color-chart-magenta-dark);
+    --vn-color-data-delta-up: var(--vn-color-chart-vermilion-dark);
+    --vn-color-data-delta-down: var(--vn-color-chart-cerulean-dark);
+    --vn-color-overlay-hover: rgba(255, 255, 255, 0.08); /* white 8% */
+    --vn-color-overlay-pressed: rgba(255, 255, 255, 0.12); /* white 12% */
+  }
+}
+
+/* 글자 단계 클래스. 변수를 읽으므로 모바일 구간에서 자동으로 바뀐다 */
+.vn-text-display-lg {
+  font-size: var(--vn-text-display-lg-size);
+  line-height: var(--vn-text-display-lg-line-height);
+  letter-spacing: var(--vn-text-display-lg-letter-spacing);
+  font-weight: var(--vn-text-display-lg-weight);
+}
+.vn-text-display {
+  font-size: var(--vn-text-display-size);
+  line-height: var(--vn-text-display-line-height);
+  letter-spacing: var(--vn-text-display-letter-spacing);
+  font-weight: var(--vn-text-display-weight);
+}
+.vn-text-heading-1 {
+  font-size: var(--vn-text-heading-1-size);
+  line-height: var(--vn-text-heading-1-line-height);
+  letter-spacing: var(--vn-text-heading-1-letter-spacing);
+  font-weight: var(--vn-text-heading-1-weight);
+}
+.vn-text-heading-marketing {
+  font-size: var(--vn-text-heading-marketing-size);
+  line-height: var(--vn-text-heading-marketing-line-height);
+  letter-spacing: var(--vn-text-heading-marketing-letter-spacing);
+  font-weight: var(--vn-text-heading-marketing-weight);
+}
+.vn-text-heading-2 {
+  font-size: var(--vn-text-heading-2-size);
+  line-height: var(--vn-text-heading-2-line-height);
+  letter-spacing: var(--vn-text-heading-2-letter-spacing);
+  font-weight: var(--vn-text-heading-2-weight);
+}
+.vn-text-heading-3 {
+  font-size: var(--vn-text-heading-3-size);
+  line-height: var(--vn-text-heading-3-line-height);
+  letter-spacing: var(--vn-text-heading-3-letter-spacing);
+  font-weight: var(--vn-text-heading-3-weight);
+}
+.vn-text-body-lg {
+  font-size: var(--vn-text-body-lg-size);
+  line-height: var(--vn-text-body-lg-line-height);
+  letter-spacing: var(--vn-text-body-lg-letter-spacing);
+  font-weight: var(--vn-text-body-lg-weight);
+}
+.vn-text-body {
+  font-size: var(--vn-text-body-size);
+  line-height: var(--vn-text-body-line-height);
+  letter-spacing: var(--vn-text-body-letter-spacing);
+  font-weight: var(--vn-text-body-weight);
+}
+.vn-text-body-sm {
+  font-size: var(--vn-text-body-sm-size);
+  line-height: var(--vn-text-body-sm-line-height);
+  letter-spacing: var(--vn-text-body-sm-letter-spacing);
+  font-weight: var(--vn-text-body-sm-weight);
+}
+.vn-text-caption {
+  font-size: var(--vn-text-caption-size);
+  line-height: var(--vn-text-caption-line-height);
+  letter-spacing: var(--vn-text-caption-letter-spacing);
+  font-weight: var(--vn-text-caption-weight);
+}
+.vn-text-label {
+  font-size: var(--vn-text-label-size);
+  line-height: var(--vn-text-label-line-height);
+  letter-spacing: var(--vn-text-label-letter-spacing);
+  font-weight: var(--vn-text-label-weight);
+}
+
+/*
+ * shadcn/ui 연결. shadcn이 쓰는 변수 이름에 위 토큰을 이어 준다.
+ * 값은 HSL 숫자 3개(hsl(var(--background)) 형태 호환). 토큰의 색을 변환만 했고 새 색은 없다.
+ *   --background, --card                  <- bg/default
+ *   --popover                              <- bg/elevated (떠 있는 면, 다크 gray/900. C-01, F-09)
+ *   --foreground, --card-foreground,
+ *   --popover-foreground, --secondary-foreground, --accent-foreground  <- text/default
+ *   --primary                              <- bg/accent
+ *   --primary-foreground, --destructive-foreground  <- text/inverse
+ *   --secondary, --muted, --accent         <- bg/muted
+ *   --muted-foreground                     <- text/muted
+ *   --destructive                          <- status/error
+ *   --border                               <- border/default
+ *   --input                                <- border/control
+ *   --ring                                 <- focus/ring
+ *   --radius                               <- radius/card (shadcn 코드가 lg=radius, md=radius-2px, sm=radius-4px로 씀)
+ * 확인 필요: 다크 destructive는 밝은 빨강(red/bright) 위에 흰 글자라 대비를 따로 확인해야 한다.
+ */
+:root {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 10.2%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 10.2%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 10.2%;
+  --primary: 219 79.4% 43.7%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 205.7 25.9% 94.7%;
+  --secondary-foreground: 0 0% 10.2%;
+  --muted: 205.7 25.9% 94.7%;
+  --muted-foreground: 215 13.8% 34.1%;
+  --accent: 205.7 25.9% 94.7%;
+  --accent-foreground: 0 0% 10.2%;
+  --destructive: 350.2 85.2% 42.4%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 217.5 16% 90.2%;
+  --input: 0 0% 53.3%;
+  --ring: 219 79.4% 43.7%;
+  --radius: var(--vn-radius-card);
+}
+
+[data-theme="dark"],
+.dark {
+  --background: 0 0% 10.2%;
+  --foreground: 205.7 25.9% 94.7%;
+  --card: 0 0% 10.2%;
+  --card-foreground: 205.7 25.9% 94.7%;
+  --popover: 0 0% 17.6%;
+  --popover-foreground: 205.7 25.9% 94.7%;
+  --primary: 219 79.4% 43.7%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 17.6%;
+  --secondary-foreground: 205.7 25.9% 94.7%;
+  --muted: 0 0% 17.6%;
+  --muted-foreground: 0 0% 66.7%;
+  --accent: 0 0% 17.6%;
+  --accent-foreground: 205.7 25.9% 94.7%;
+  --destructive: 350.1 85.4% 67.8%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 215 13.8% 34.1%;
+  --input: 0 0% 53.3%;
+  --ring: 208.6 60.9% 64.9%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(.light) {
+    --background: 0 0% 10.2%;
+    --foreground: 205.7 25.9% 94.7%;
+    --card: 0 0% 10.2%;
+    --card-foreground: 205.7 25.9% 94.7%;
+    --popover: 0 0% 17.6%;
+    --popover-foreground: 205.7 25.9% 94.7%;
+    --primary: 219 79.4% 43.7%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 17.6%;
+    --secondary-foreground: 205.7 25.9% 94.7%;
+    --muted: 0 0% 17.6%;
+    --muted-foreground: 0 0% 66.7%;
+    --accent: 0 0% 17.6%;
+    --accent-foreground: 205.7 25.9% 94.7%;
+    --destructive: 350.1 85.4% 67.8%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 13.8% 34.1%;
+    --input: 0 0% 53.3%;
+    --ring: 208.6 60.9% 64.9%;
+  }
+}
+
+/*
+ * 관리 화면 밀도: <html data-density="admin"> 또는 화면 루트에 둔다. 웹 PC 구간(600px 이상)에서만
+ * 글자 단계와 모서리가 task 기준(2026-12-09) 값으로 바뀐다. 클래스 이름은 그대로 쓴다. 10_web-pc/admin-density.md
+ */
+@media (min-width: 600px) {
+  [data-density="admin"] {
+    --vn-text-display-size: 1.75rem; /* 28px */
+    --vn-text-display-line-height: 2.25rem; /* 36px */
+    --vn-text-display-letter-spacing: -0.02em;
+    --vn-text-display-weight: var(--vn-font-weight-bold);
+    --vn-text-heading-1-size: 1.125rem; /* 18px */
+    --vn-text-heading-1-line-height: 1.625rem; /* 26px */
+    --vn-text-heading-2-size: 1rem; /* 16px */
+    --vn-text-heading-2-line-height: 1.5rem; /* 24px */
+    --vn-text-heading-2-letter-spacing: -0.01em;
+    --vn-text-heading-3-size: 0.9375rem; /* 15px */
+    --vn-text-heading-3-line-height: 1.375rem; /* 22px */
+    --vn-text-body-lg-size: 0.875rem; /* 14px */
+    --vn-text-body-lg-line-height: 1.375rem; /* 22px */
+    --vn-text-body-size: 0.8125rem; /* 13px */
+    --vn-text-body-line-height: 1.25rem; /* 20px */
+    --vn-text-body-sm-size: 0.75rem; /* 12px */
+    --vn-text-body-sm-line-height: 1.125rem; /* 18px */
+    --vn-text-caption-size: 0.6875rem; /* 11px */
+    --vn-text-caption-line-height: 1rem; /* 16px */
+    --vn-text-caption-weight: var(--vn-font-weight-medium);
+    --vn-text-label-size: 0.8125rem; /* 13px */
+
+    --vn-radius-control: var(--vn-radius-8);
+    --vn-radius-card: var(--vn-radius-16);
+    --vn-radius-dialog: var(--vn-radius-16);
+    --vn-radius-chip: var(--vn-radius-6);
+    --radius: 10px;
+  }
+}

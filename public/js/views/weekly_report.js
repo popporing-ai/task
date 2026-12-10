@@ -1,7 +1,7 @@
 // 팀 활동 뷰 (구 주간보고)
-// — 3개 탭: 팀 매트릭스 / 활동 피드 / 개인 상세
-// — 실시간 반영: data-changed 이벤트 + 30초 폴링 + visibilitychange
-// — AI 정리 도우미 (대화형 채팅)
+// - 3개 탭: 팀 매트릭스 / 활동 피드 / 개인 상세
+// - 실시간 반영: data-changed 이벤트 + 30초 폴링 + visibilitychange
+// - AI 정리 도우미 (대화형 채팅)
 const WeeklyReportView = {
   // 상태
   _isAdmin: false,
@@ -36,15 +36,15 @@ const WeeklyReportView = {
 
     const actions = document.getElementById('topbar-actions');
     actions.innerHTML = `
-      <button class="btn btn-default ta-mini-btn" id="ta-copy" title="텍스트로 복사">
+      <button class="vn-btn ta-mini-btn" id="ta-copy" title="텍스트로 복사">
         <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="4" y="4" width="9" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M11 4V3a1 1 0 00-1-1H4a1 1 0 00-1 1v8a1 1 0 001 1h1" stroke="currentColor" stroke-width="1.4"/></svg>
         복사
       </button>
-      <button class="btn btn-default ta-mini-btn" id="ta-download" title="보고서 .md 다운로드">
+      <button class="vn-btn ta-mini-btn" id="ta-download" title="보고서 .md 다운로드">
         <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2v9m0 0l-3-3m3 3l3-3M3 14h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         보고서
       </button>
-      <button class="btn btn-default ta-mini-btn" id="ta-print" title="인쇄/PDF">
+      <button class="vn-btn ta-mini-btn" id="ta-print" title="인쇄/PDF">
         <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 6V2h10v4M3 11H2v-3a2 2 0 012-2h8a2 2 0 012 2v3h-1M5 9h6v5H5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
         인쇄
       </button>
@@ -56,14 +56,13 @@ const WeeklyReportView = {
     const content = document.getElementById('content');
     content.innerHTML = `
       <div class="ta-toolbar">
-        <div class="ta-presets" id="ta-presets"></div>
-        <div class="ta-period-custom">
-          <input type="date" id="ta-from" value="${escHtml(this._periodFrom)}">
+        <div class="ta-presets dash-presets" id="ta-presets"></div>
+        <div class="ta-period-custom dash-custom-range">
+          <input type="date" id="ta-from" aria-label="시작일" value="${escHtml(this._periodFrom)}">
           <span class="ta-period-sep">~</span>
-          <input type="date" id="ta-to" value="${escHtml(this._periodTo)}">
-          <button class="btn btn-primary ta-mini-btn" id="ta-apply">적용</button>
+          <input type="date" id="ta-to" aria-label="종료일" value="${escHtml(this._periodTo)}">
         </div>
-        <div class="ta-live-indicator" title="자동 갱신 중">
+        <div class="ta-live-indicator" title="자동으로 새로 고칩니다">
           <span class="ta-live-dot"></span> 실시간
         </div>
       </div>
@@ -101,7 +100,7 @@ const WeeklyReportView = {
     if (this._initialized) return;
     this._initialized = true;
 
-    // 1. 데이터 변경 이벤트 → 즉시 갱신 (디바운스 800ms)
+    // 1. 데이터 변경 이벤트 -> 즉시 갱신 (디바운스 800ms)
     let debTimer = null;
     this._eventUnsub = App.events.on('data-changed', (ev) => {
       if (!this._isActive || App.currentView !== 'weekly-report') return;
@@ -211,7 +210,7 @@ const WeeklyReportView = {
       { key: 'last_year',    label: '작년' },
     ];
     wrap.innerHTML = presets.map(p => `
-      <button class="ta-preset-btn ${this._periodPreset===p.key?'active':''}" data-preset="${p.key}">${p.label}</button>
+      <button class="ta-preset-btn dash-preset-btn ${this._periodPreset===p.key?'active':''}" data-preset="${p.key}">${p.label}</button>
     `).join('');
     wrap.querySelectorAll('.ta-preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -225,15 +224,18 @@ const WeeklyReportView = {
   },
 
   _bindToolbar() {
-    document.getElementById('ta-apply').addEventListener('click', () => {
+    // 기간 직접 입력: 두 날짜를 고르면 바로 적용한다(service-shell.md 4절). [적용] 버튼 없음
+    const apply = () => {
       const f = document.getElementById('ta-from').value;
       const t = document.getElementById('ta-to').value;
-      if (!f || !t) { App.toast('기간을 입력해주세요', 'error'); return; }
-      if (f > t) { App.toast('시작일이 종료일보다 늦습니다', 'error'); return; }
+      if (!f || !t) return;
+      if (f > t) { App.toast('시작일을 종료일보다 앞 날짜로 골라 주세요.', 'error'); return; }
       this._periodFrom = f; this._periodTo = t; this._periodPreset = 'custom';
       this._renderPresets();
       this._loadActiveTab();
-    });
+    };
+    document.getElementById('ta-from').addEventListener('change', apply);
+    document.getElementById('ta-to').addEventListener('change', apply);
   },
 
   _loadActiveTab() {
@@ -252,7 +254,7 @@ const WeeklyReportView = {
       this._matrixData = res.data || [];
       this._renderMatrix();
     } catch (e) {
-      body.innerHTML = `<div class="empty-state"><span class="empty-state-icon">⚠</span><div class="empty-state-title">불러오기 실패</div><div class="empty-state-desc">${escHtml(e.message || '알 수 없는 오류')}</div></div>`;
+      body.innerHTML = `<div class="empty-state"><span class="empty-state-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-circle-alert"/></svg></span><div class="empty-state-title">불러오기 실패</div><div class="empty-state-desc">${escHtml(e.message || '알 수 없는 오류')}</div></div>`;
     }
   },
 
@@ -269,11 +271,11 @@ const WeeklyReportView = {
 
     body.innerHTML = `
       <div class="ta-team-totals">
-        ${this._totalCard('완료',     totals.done, '#5DD984')}
-        ${this._totalCard('진행 중',  totals.in_progress, '#7B9BFA')}
-        ${this._totalCard('지연',     totals.blocked, '#F07070')}
-        ${this._totalCard('기한 초과', totals.overdue, '#F5A94A')}
-        ${this._totalCard('콘텐츠',   totals.content, '#B08CF9')}
+        ${this._totalCard('완료',     totals.done, 'var(--vn-color-status-success)')}
+        ${this._totalCard('진행 중',  totals.in_progress, 'var(--vn-color-status-info)')}
+        ${this._totalCard('지연',     totals.blocked, 'var(--vn-color-status-error)')}
+        ${this._totalCard('기한 초과', totals.overdue, 'var(--vn-color-status-warning)')}
+        ${this._totalCard('콘텐츠',   totals.content, 'var(--vn-color-chart-violet)')}
       </div>
       <div class="ta-matrix-card">
         <table class="ta-matrix-table">
@@ -291,14 +293,14 @@ const WeeklyReportView = {
               <tr class="ta-matrix-row" data-user-id="${u.id}">
                 <td class="sticky-l">
                   <div class="ta-user-cell">
-                    <span class="avatar avatar-sm" style="background:${escHtml(u.avatar_bg||'#EEF1FD')};color:${escHtml(u.avatar_text||'#4F6EF7')};">${escHtml(u.name.charAt(0))}</span>
+                    <span class="avatar avatar-sm" style="background:${escHtml(u.avatar_bg||'var(--vn-color-bg-muted)')};color:${escHtml(u.avatar_text||'var(--vn-color-data-cat-1)')};">${escHtml(u.name.charAt(0))}</span>
                     <span class="ta-user-name">${escHtml(u.name)}</span>
                   </div>
                 </td>
-                <td class="ta-num" style="color:#5DD984;font-weight:600;">${u.done_count}</td>
+                <td class="ta-num" style="color:var(--vn-color-status-success);font-weight:700;">${u.done_count}</td>
                 <td class="ta-num">${u.in_progress_count}</td>
-                <td class="ta-num" style="color:${u.blocked_count > 0 ? '#F07070' : 'var(--color-text-muted)'};">${u.blocked_count}</td>
-                <td class="ta-num" style="color:${u.overdue_count > 0 ? '#F5A94A' : 'var(--color-text-muted)'};">${u.overdue_count}</td>
+                <td class="ta-num" style="color:${u.blocked_count > 0 ? 'var(--vn-color-status-error)' : 'var(--color-text-muted)'};">${u.blocked_count}</td>
+                <td class="ta-num" style="color:${u.overdue_count > 0 ? 'var(--vn-color-status-warning)' : 'var(--color-text-muted)'};">${u.overdue_count}</td>
                 <td class="ta-num">${u.content_done}<span class="ta-num-sub">/${u.content_total}</span></td>
                 <td class="ta-num" style="color:var(--color-text-muted);">${u.comment_count}</td>
                 <td>${this._sparkline(u.sparkline)}</td>
@@ -327,7 +329,7 @@ const WeeklyReportView = {
   },
 
   _sparkline(arr) {
-    if (!arr || !arr.length) return '<span style="color:var(--color-text-hint);font-size:11px;">-</span>';
+    if (!arr || !arr.length) return '<span style="color:var(--color-text-hint);font-size:var(--vn-text-caption-size);">-</span>';
     const max = Math.max(...arr, 1);
     const W = 80, H = 22;
     const stepX = arr.length > 1 ? W / (arr.length - 1) : W;
@@ -338,8 +340,8 @@ const WeeklyReportView = {
     }).join(' ');
     const total = arr.reduce((a, b) => a + b, 0);
     return `<svg viewBox="0 0 ${W} ${H}" style="width:${W}px;height:${H}px;display:block;">
-      <polyline points="${points}" fill="none" stroke="#5DD984" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-      ${arr.map((v, i) => v > 0 ? `<circle cx="${(i*stepX).toFixed(1)}" cy="${(H - (v/max)*(H-4) - 2).toFixed(1)}" r="1.5" fill="#5DD984"/>` : '').join('')}
+      <polyline points="${points}" fill="none" stroke="var(--vn-color-status-success)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${arr.map((v, i) => v > 0 ? `<circle cx="${(i*stepX).toFixed(1)}" cy="${(H - (v/max)*(H-4) - 2).toFixed(1)}" r="1.5" fill="var(--vn-color-status-success)"/>` : '').join('')}
       <title>일별 완료 ${total}건</title>
     </svg>`;
   },
@@ -354,7 +356,7 @@ const WeeklyReportView = {
       this._feedData = res.data || [];
       this._renderFeed();
     } catch (e) {
-      body.innerHTML = `<div class="empty-state"><span class="empty-state-icon">⚠</span><div class="empty-state-title">불러오기 실패</div><div class="empty-state-desc">${escHtml(e.message || '')}</div></div>`;
+      body.innerHTML = `<div class="empty-state"><span class="empty-state-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-circle-alert"/></svg></span><div class="empty-state-title">불러오기 실패</div><div class="empty-state-desc">${escHtml(e.message || '')}</div></div>`;
     }
   },
 
@@ -413,12 +415,12 @@ const WeeklyReportView = {
 
   _renderFeedEvent(e) {
     const iconMap = {
-      task_completed:    { i: '✓', c: '#5DD984', t: '완료' },
-      task_created:      { i: '+', c: '#7B9BFA', t: '생성' },
-      content_published: { i: '◉', c: '#B08CF9', t: '발행' },
-      content_created:   { i: '○', c: '#B08CF9', t: '예정' },
-      comment_added:     { i: '💬', c: '#9A9BA3', t: '댓글' },
-      issue_reported:    { i: '⚠', c: '#F07070', t: '이슈' },
+      task_completed:    { i: vnIcon('check'), c: 'var(--vn-color-status-success)', t: '완료' },
+      task_created:      { i: '+', c: 'var(--vn-color-status-info)', t: '생성' },
+      content_published: { i: '◉', c: 'var(--vn-color-chart-violet)', t: '발행' },
+      content_created:   { i: '○', c: 'var(--vn-color-chart-violet)', t: '예정' },
+      comment_added:     { i: vnIcon('message-square'), c: 'var(--vn-color-data-neutral)', t: '댓글' },
+      issue_reported:    { i: vnIcon('triangle-alert'), c: 'var(--vn-color-status-error)', t: '이슈' },
     };
     const icon = iconMap[e.event_type] || iconMap.task_created;
     const time = new Date(e.created_at);
@@ -427,7 +429,7 @@ const WeeklyReportView = {
     return `
       <div class="ta-feed-event" data-link-view="${escHtml(e.link_view || '')}" data-link-id="${escHtml(e.link_id || '')}">
         <span class="ta-feed-time">${tStr}</span>
-        <span class="ta-feed-icon" style="background:${icon.c}22;color:${icon.c};">${icon.i}</span>
+        <span class="ta-feed-icon" style="background:color-mix(in srgb, ${icon.c} 13%, transparent);color:${icon.c};">${icon.i}</span>
         <span class="avatar avatar-sm" style="background:${escHtml(e.avatar_bg)};color:${escHtml(e.avatar_text)};">${escHtml((e.user_name||'?').charAt(0))}</span>
         <span class="ta-feed-user">${escHtml(e.user_name || '시스템')}</span>
         <span class="ta-feed-action" style="color:${icon.c};">${icon.t}</span>
@@ -449,7 +451,7 @@ const WeeklyReportView = {
       this._personalData = res.data;
       this._renderPersonal();
     } catch (e) {
-      body.innerHTML = `<div class="empty-state"><span class="empty-state-icon">⚠</span><div class="empty-state-title">불러오기 실패</div><div class="empty-state-desc">${escHtml(e.message || '')}</div></div>`;
+      body.innerHTML = `<div class="empty-state"><span class="empty-state-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-circle-alert"/></svg></span><div class="empty-state-title">불러오기 실패</div><div class="empty-state-desc">${escHtml(e.message || '')}</div></div>`;
     }
   },
 
@@ -474,13 +476,13 @@ const WeeklyReportView = {
       <div class="ta-personal">
         <div class="ta-person-header">
           <div class="ta-user-block">
-            <span class="avatar avatar-lg" style="background:${escHtml(d.user.avatar_bg||'#EEF1FD')};color:${escHtml(d.user.avatar_text||'#4F6EF7')};">${escHtml(d.user.name.charAt(0))}</span>
+            <span class="avatar avatar-lg" style="background:${escHtml(d.user.avatar_bg||'var(--vn-color-bg-muted)')};color:${escHtml(d.user.avatar_text||'var(--vn-color-data-cat-1)')};">${escHtml(d.user.name.charAt(0))}</span>
             <div>
               <div class="ta-user-name-lg">${escHtml(d.user.name)} ${userSelector}</div>
               <div class="ta-period-label">${escHtml(periodLabel)}</div>
             </div>
           </div>
-          <button class="btn btn-primary ta-ai-toggle" id="ta-chat-toggle">
+          <button class="vn-btn vn-btn--primary ta-ai-toggle" id="ta-chat-toggle">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 3h12v8H6l-3 3v-3H2V3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 6h6M5 8.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
             AI 정리 도우미
           </button>
@@ -489,11 +491,11 @@ const WeeklyReportView = {
         <div id="ta-chat-panel" style="display:none;"></div>
 
         <div class="ta-summary-cards">
-          ${this._sumCard('완료',       s.tasks_completed, '건', '#5DD984')}
-          ${this._sumCard('진행 중',    s.tasks_in_progress, '건', '#7B9BFA')}
-          ${this._sumCard('지연',       s.tasks_blocked,  '건', '#F07070')}
-          ${this._sumCard('콘텐츠 발행', s.content_published, '건', '#F5A94A')}
-          ${this._sumCard('댓글',       s.comments_added, '개', '#B08CF9')}
+          ${this._sumCard('완료',       s.tasks_completed, '건', 'var(--vn-color-status-success)')}
+          ${this._sumCard('진행 중',    s.tasks_in_progress, '건', 'var(--vn-color-status-info)')}
+          ${this._sumCard('지연',       s.tasks_blocked,  '건', 'var(--vn-color-status-error)')}
+          ${this._sumCard('콘텐츠 발행', s.content_published, '건', 'var(--vn-color-status-warning)')}
+          ${this._sumCard('댓글',       s.comments_added, '개', 'var(--vn-color-chart-violet)')}
         </div>
 
         <div class="ta-charts-row">
@@ -512,12 +514,12 @@ const WeeklyReportView = {
         </div>
 
         <div class="ta-section-grid">
-          ${this._panel('✅ 완료한 업무', this._renderTaskList(d.completed_tasks, 'done', '완료된 업무가 없습니다'))}
-          ${this._panel('🔄 진행 중 / 예정', this._renderTaskList(d.in_progress_tasks, 'mixed', '진행 중인 업무가 없습니다'))}
-          ${this._panel('📢 콘텐츠', this._renderContentList(d.content_items))}
-          ${this._panel('⚠ 이슈', this._renderIssueList(d.issues))}
+          ${this._panel('완료한 업무', this._renderTaskList(d.completed_tasks, 'done', '완료된 업무가 없습니다'))}
+          ${this._panel('진행 중 / 예정', this._renderTaskList(d.in_progress_tasks, 'mixed', '진행 중인 업무가 없습니다'))}
+          ${this._panel('콘텐츠', this._renderContentList(d.content_items))}
+          ${this._panel('이슈', this._renderIssueList(d.issues))}
           ${this._panel('💬 작성한 코멘트 <span class="ta-panel-hint">(task에 남긴 댓글이 자동으로 모입니다)</span>', this._renderCommentList(d.comments))}
-          ${this._panel('📅 다음 7일 예정', this._renderUpcomingList(d.upcoming_tasks))}
+          ${this._panel('다음 7일 예정', this._renderUpcomingList(d.upcoming_tasks))}
         </div>
       </div>
     `;
@@ -554,7 +556,7 @@ const WeeklyReportView = {
       <th style="width:64px;">${mode==='done' ? '완료' : '마감'}</th>
     </tr></thead><tbody>
       ${tasks.map(t => `<tr>
-        <td>${t.category_name ? `<span class="ta-cat-chip" style="background:${escHtml(t.category_color||'#EEF1FD')}33;color:${escHtml(t.category_color||'#4F6EF7')};">${escHtml(t.category_name)}</span>` : '-'}</td>
+        <td>${t.category_name ? `<span class="ta-cat-chip" style="background:color-mix(in srgb, ${escHtml(t.category_color||'var(--vn-color-bg-muted)')} 20%, transparent);color:${escHtml(t.category_color||'var(--vn-color-data-cat-1)')};">${escHtml(t.category_name)}</span>` : '-'}</td>
         <td>${escHtml(t.title)}${t.work_type && t.work_type!=='regular' ? ` <span class="ta-wt-chip ta-wt-${t.work_type}">${t.work_type==='extra'?'추가':'프로젝트'}</span>` : ''}</td>
         ${mode==='mixed' ? `<td>${App.statusBadge(t.status)}</td>` : ''}
         <td class="ta-mini-date">${this._fmtShortDate(mode==='done' ? t.updated_at : t.due_date)}</td>
@@ -569,7 +571,7 @@ const WeeklyReportView = {
       <div class="ta-content-item">
         <span class="ta-channel-chip">${escHtml(channelMap[c.channel] || c.channel)}</span>
         ${c.publish_url ? `<a href="${escHtml(c.publish_url)}" target="_blank" class="ta-link">${escHtml(c.title)}</a>` : `<span>${escHtml(c.title)}</span>`}
-        <span class="ta-content-meta">${escHtml(c.product_name || '')} · ${this._fmtShortDate(c.publish_date)} · ${c.status==='done'?'발행':c.status==='skipped'?'미진행':'예정'}</span>
+        <span class="ta-content-meta">${escHtml(c.product_name || '')}, ${this._fmtShortDate(c.publish_date)}, ${c.status==='done'?'발행':c.status==='skipped'?'미진행':'예정'}</span>
       </div>
     `).join('');
   },
@@ -606,7 +608,7 @@ const WeeklyReportView = {
       <div class="ta-upcoming-item">
         <span class="ta-upcoming-date">${this._fmtShortDate(t.due_date)}</span>
         <span class="ta-upcoming-title">${escHtml(t.title)}</span>
-        ${t.category_name ? `<span class="ta-cat-chip" style="background:${escHtml(t.category_color||'#EEF1FD')}33;color:${escHtml(t.category_color||'#4F6EF7')};">${escHtml(t.category_name)}</span>` : ''}
+        ${t.category_name ? `<span class="ta-cat-chip" style="background:color-mix(in srgb, ${escHtml(t.category_color||'var(--vn-color-bg-muted)')} 20%, transparent);color:${escHtml(t.category_color||'var(--vn-color-data-cat-1)')};">${escHtml(t.category_name)}</span>` : ''}
       </div>
     `).join('');
   },
@@ -635,7 +637,7 @@ const WeeklyReportView = {
       v, label: days[i],
     }));
     const polyline = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-    const dots = points.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="${p.v>0?'#5DD984':'var(--color-bg-secondary)'}" stroke="var(--color-bg-primary)" stroke-width="1.5"><title>${p.label}: ${p.v}건</title></circle>`).join('');
+    const dots = points.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="${p.v>0?'var(--vn-color-status-success)':'var(--color-bg-secondary)'}" stroke="var(--color-bg-primary)" stroke-width="1.5"><title>${p.label}: ${p.v}건</title></circle>`).join('');
     const labelStep = Math.max(1, Math.floor(days.length / 7));
     const xLabels = points.filter((_, i) => i % labelStep === 0 || i === days.length - 1).map(p => {
       const dd = new Date(p.label);
@@ -644,7 +646,7 @@ const WeeklyReportView = {
     return `<svg viewBox="0 0 ${W} ${H+4}" style="width:100%;overflow:visible;">
       <text x="2" y="6" font-size="9" fill="var(--color-text-muted)" dominant-baseline="hanging">${max}</text>
       <text x="2" y="${innerH.toFixed(1)}" font-size="9" fill="var(--color-text-muted)">0</text>
-      <polyline points="${polyline}" fill="none" stroke="#5DD984" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polyline points="${polyline}" fill="none" stroke="var(--vn-color-status-success)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
       ${dots}${xLabels}
     </svg>`;
   },
@@ -655,7 +657,7 @@ const WeeklyReportView = {
     return items.map(i => `
       <div class="ta-bar-row">
         <span class="ta-bar-label">${escHtml(i.name)}</span>
-        <div class="ta-bar-track"><div class="ta-bar-fill" style="width:${(i.count/max*100).toFixed(0)}%;background:${escHtml(i.color || '#4F6EF7')};"></div></div>
+        <div class="ta-bar-track"><div class="ta-bar-fill" style="width:${(i.count/max*100).toFixed(0)}%;background:${escHtml(i.color || 'var(--vn-color-data-cat-1)')};"></div></div>
         <span class="ta-bar-count">${i.count}</span>
       </div>
     `).join('');
@@ -664,13 +666,13 @@ const WeeklyReportView = {
   _renderWorkTypeBars(items) {
     if (!items?.length) return '<div class="ta-empty">완료된 업무가 없습니다</div>';
     const labelMap = { regular: '정규', extra: '추가', project: '프로젝트' };
-    const colorMap = { regular: '#4F6EF7', extra: '#F5A623', project: '#9B59B6' };
+    const colorMap = { regular: 'var(--vn-color-data-cat-1)', extra: 'var(--vn-color-status-warning)', project: 'var(--vn-color-chart-violet)' };
     const total = items.reduce((s, i) => s + i.count, 0);
     return items.map(i => {
       const pct = total > 0 ? (i.count / total * 100) : 0;
       return `<div class="ta-bar-row">
         <span class="ta-bar-label">${escHtml(labelMap[i.work_type] || i.work_type)}</span>
-        <div class="ta-bar-track"><div class="ta-bar-fill" style="width:${pct.toFixed(0)}%;background:${colorMap[i.work_type] || '#4F6EF7'};"></div></div>
+        <div class="ta-bar-track"><div class="ta-bar-fill" style="width:${pct.toFixed(0)}%;background:${colorMap[i.work_type] || 'var(--vn-color-data-cat-1)'};"></div></div>
         <span class="ta-bar-count">${i.count} <span style="color:var(--color-text-hint);">(${pct.toFixed(0)}%)</span></span>
       </div>`;
     }).join('');
@@ -712,13 +714,13 @@ const WeeklyReportView = {
       <div class="ta-chat-card">
         <div class="ta-chat-header">
           <div class="ta-chat-header-l">
-            <span class="ta-chat-avatar">✨</span>
+            <span class="ta-chat-avatar"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkles"/></svg></span>
             <div>
               <div class="ta-chat-title">AI 정리 도우미</div>
               <div class="ta-chat-sub">대화로 원하는 형태로 정리</div>
             </div>
           </div>
-          <button class="ta-chat-close" id="ta-chat-close" title="닫기">✕</button>
+          <button class="ta-chat-close" id="ta-chat-close" title="닫기" aria-label="닫기"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <div class="ta-chat-body" id="ta-chat-body">
           ${this._chatMessages.map(m => this._renderChatMessage(m)).join('')}
@@ -764,7 +766,7 @@ const WeeklyReportView = {
   _renderChatMessage(m) {
     const isUser = m.role === 'user';
     return `<div class="ta-chat-msg ${isUser ? 'ta-chat-msg-user' : 'ta-chat-msg-ai'}">
-      ${!isUser ? '<span class="ta-chat-msg-avatar">✨</span>' : ''}
+      ${!isUser ? '<span class="ta-chat-msg-avatar"><svg width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><use href=\"#i-sparkles\"/></svg></span>' : ''}
       <div class="ta-chat-bubble">${this._renderMarkdown(m.content)}</div>
     </div>`;
   },
@@ -831,7 +833,9 @@ const WeeklyReportView = {
     } catch (e) {
       this._chatMessages.push({
         role: 'assistant',
-        content: `⚠ 응답 실패: ${e.message || '알 수 없는 오류'}\n\n서버 LLM 설정을 확인해주세요.`,
+        content: `응답을 받지 못했습니다: ${e.message || '서버 응답 없음'}
+
+서버 LLM 설정을 관리자에게 확인해 주세요.`,
       });
     } finally {
       this._chatLoading = false;
@@ -842,23 +846,23 @@ const WeeklyReportView = {
   // ───────── 텍스트 복사 ─────────
   async _copyAsText() {
     if (this._activeTab === 'matrix' && this._matrixData) {
-      const lines = [`📊 팀 매트릭스 — ${this._formatPeriodLabel(this._periodFrom, this._periodTo)}`, ''];
+      const lines = [`팀 매트릭스 - ${this._formatPeriodLabel(this._periodFrom, this._periodTo)}`, ''];
       this._matrixData.forEach(u => {
-        lines.push(`▸ ${u.name}: 완료 ${u.done_count} / 진행 중 ${u.in_progress_count} / 지연 ${u.blocked_count} / 기한 초과 ${u.overdue_count} / 콘텐츠 ${u.content_done}`);
+        lines.push(`- ${u.name}: 완료 ${u.done_count} / 진행 중 ${u.in_progress_count} / 지연 ${u.blocked_count} / 기한 초과 ${u.overdue_count} / 콘텐츠 ${u.content_done}`);
       });
       await this._copyText(lines.join('\n'));
       return;
     }
     if (this._activeTab === 'feed' && this._feedData) {
-      const lines = [`📜 활동 피드 — ${this._formatPeriodLabel(this._periodFrom, this._periodTo)}`, ''];
+      const lines = [`활동 피드 - ${this._formatPeriodLabel(this._periodFrom, this._periodTo)}`, ''];
       this._feedData.slice(0, 100).forEach(e => {
         const t = new Date(e.created_at);
-        lines.push(`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} ${e.user_name} — ${e.event_type}: ${e.title || ''}`);
+        lines.push(`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} ${e.user_name} - ${e.event_type}: ${e.title || ''}`);
       });
       await this._copyText(lines.join('\n'));
       return;
     }
-    // 개인 상세 — 카테고리/유형별로 그룹된 마크다운 보고서 그대로 복사
+    // 개인 상세 - 카테고리/유형별로 그룹된 마크다운 보고서 그대로 복사
     const md = this._buildMarkdownReport();
     if (md) await this._copyText(md);
   },
@@ -870,7 +874,7 @@ const WeeklyReportView = {
     const today = new Date().toISOString().slice(0, 10);
 
     if (this._activeTab === 'matrix' && this._matrixData) {
-      const lines = [`# 팀 활동 매트릭스`, `**기간**: ${period}  ·  **생성일**: ${today}`, ''];
+      const lines = [`# 팀 활동 매트릭스`, `**기간**: ${period}, **생성일**: ${today}`, ''];
       lines.push(`| 담당자 | 완료 | 진행중 | 지연 | 기한 초과 | 콘텐츠 발행 | 댓글 |`);
       lines.push(`|---|---:|---:|---:|---:|---:|---:|`);
       this._matrixData.forEach(u => {
@@ -880,12 +884,12 @@ const WeeklyReportView = {
     }
 
     if (this._activeTab === 'feed' && this._feedData) {
-      const lines = [`# 팀 활동 피드`, `**기간**: ${period}  ·  **생성일**: ${today}`, ''];
+      const lines = [`# 팀 활동 피드`, `**기간**: ${period}, **생성일**: ${today}`, ''];
       const eventLabels = { task_created:'업무 생성', task_updated:'업무 수정', task_completed:'업무 완료', comment_added:'댓글', content_created:'콘텐츠 등록', content_updated:'콘텐츠 수정', timeline_created:'타임라인 추가' };
       this._feedData.slice(0, 200).forEach(e => {
         const t = new Date(e.created_at);
         const d = `${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
-        lines.push(`- **${d}** · ${e.user_name} · ${eventLabels[e.event_type] || e.event_type} — ${e.title || ''}`);
+        lines.push(`- **${d}**, ${e.user_name}, ${eventLabels[e.event_type] || e.event_type} - ${e.title || ''}`);
       });
       return lines.join('\n');
     }
@@ -895,19 +899,19 @@ const WeeklyReportView = {
 
     const lines = [];
     lines.push(`# ${d.user.name} 활동 리포트`);
-    lines.push(`**기간**: ${period}  ·  **생성일**: ${today}`);
+    lines.push(`**기간**: ${period}, **생성일**: ${today}`);
     lines.push('');
 
-    // AI 정리 (있으면 맨 앞에 — 보고서 요약에 바로 활용)
-    const lastAi = [...(this._chatMessages || [])].reverse().find(m => m.role === 'assistant' && m.content && !m.content.startsWith('⚠'));
+    // AI 정리 (있으면 맨 앞에 - 보고서 요약에 바로 활용)
+    const lastAi = [...(this._chatMessages || [])].reverse().find(m => m.role === 'assistant' && m.content && !m.content.startsWith('응답을 받지 못했습니다'));
     if (lastAi && (this._chatMessages || []).length > 1) {
-      lines.push('## ✨ AI 요약');
+      lines.push('## AI 요약');
       lines.push(lastAi.content);
       lines.push('');
     }
 
     // 요약 수치
-    lines.push('## 📊 한눈에 보기');
+    lines.push('## 한눈에 보기');
     lines.push(`- 완료 **${d.summary.tasks_completed}건** / 진행 중 **${d.summary.tasks_in_progress}건** / 지연 **${d.summary.tasks_blocked}건**`);
     lines.push(`- 콘텐츠 발행 **${d.summary.content_published}건** (예정 ${d.summary.content_planned || 0}건)`);
     lines.push(`- 작성한 코멘트 **${d.summary.comments_added}개**`);
@@ -915,7 +919,7 @@ const WeeklyReportView = {
 
     // 카테고리별 집계
     if (d.by_category?.length) {
-      lines.push('## 🗂️ 카테고리별 완료');
+      lines.push('## 카테고리별 완료');
       lines.push(`| 분류 | 완료 건수 |`);
       lines.push(`|---|---:|`);
       d.by_category.forEach(c => lines.push(`| ${c.name} | ${c.count} |`));
@@ -925,16 +929,16 @@ const WeeklyReportView = {
     // 업무 유형별 집계
     if (d.by_work_type?.length) {
       const wtLabels = { regular:'정규 (R&R)', extra:'추가 업무', project:'프로젝트' };
-      lines.push('## 🧭 업무 유형별 완료');
+      lines.push('## 업무 유형별 완료');
       lines.push(`| 유형 | 완료 건수 |`);
       lines.push(`|---|---:|`);
       d.by_work_type.forEach(w => lines.push(`| ${wtLabels[w.work_type] || w.work_type} | ${w.count} |`));
       lines.push('');
     }
 
-    // 완료 업무 — 카테고리별 그룹화
+    // 완료 업무 - 카테고리별 그룹화
     if (d.completed_tasks?.length) {
-      lines.push('## ✅ 완료한 업무');
+      lines.push('## 완료한 업무');
       const grouped = {};
       d.completed_tasks.forEach(t => {
         const k = t.category_name || '미분류';
@@ -952,10 +956,10 @@ const WeeklyReportView = {
 
     // 진행 중 / 예정
     if (d.in_progress_tasks?.length) {
-      lines.push('## 🔄 진행 중 / 예정 / 지연');
+      lines.push('## 진행 중 / 예정 / 지연');
       d.in_progress_tasks.forEach(t => {
         const statusLabel = t.status === 'in_progress' ? '진행' : t.status === 'blocked' ? '지연' : '예정';
-        const due = t.due_date ? ` · 마감 ${this._fmtShortDate(t.due_date)}` : '';
+        const due = t.due_date ? `, 마감 ${this._fmtShortDate(t.due_date)}` : '';
         lines.push(`- [${statusLabel}] ${t.category_name ? `[${t.category_name}] ` : ''}${t.title}${due}`);
       });
       lines.push('');
@@ -963,21 +967,21 @@ const WeeklyReportView = {
 
     // 콘텐츠
     if (d.content_items?.length) {
-      lines.push('## 📢 콘텐츠');
+      lines.push('## 콘텐츠');
       const channelMap = { IG:'인스타', FB:'페북', LI:'링크드인', YT:'유튜브', BL:'블로그', EM:'이메일', HM:'홈페이지' };
       d.content_items.forEach(c => {
         const status = c.status === 'done' ? '발행' : c.status === 'skipped' ? '미진행' : '예정';
         const url = c.publish_url ? ` (${c.publish_url})` : '';
-        lines.push(`- [${channelMap[c.channel] || c.channel}] ${c.title} — ${status} · ${this._fmtShortDate(c.publish_date)}${url}`);
+        lines.push(`- [${channelMap[c.channel] || c.channel}] ${c.title} - ${status}, ${this._fmtShortDate(c.publish_date)}${url}`);
       });
       lines.push('');
     }
 
     // 다음 기간 예정
     if (d.upcoming_tasks?.length) {
-      lines.push('## 📅 다음 7일 예정');
+      lines.push('## 다음 7일 예정');
       d.upcoming_tasks.forEach(t => {
-        lines.push(`- ${this._fmtShortDate(t.due_date)} · ${t.category_name ? `[${t.category_name}] ` : ''}${t.title}`);
+        lines.push(`- ${this._fmtShortDate(t.due_date)}, ${t.category_name ? `[${t.category_name}] ` : ''}${t.title}`);
       });
       lines.push('');
     }
@@ -1004,13 +1008,13 @@ const WeeklyReportView = {
   async _copyText(text) {
     try {
       await navigator.clipboard.writeText(text);
-      App.toast('클립보드에 복사되었습니다', 'success');
+      App.toast('클립보드에 복사됐습니다', 'success');
     } catch {
       const ta = document.createElement('textarea');
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand('copy'); App.toast('복사되었습니다', 'success'); } catch { App.toast('복사 실패', 'error'); }
+      try { document.execCommand('copy'); App.toast('복사됐습니다', 'success'); } catch { App.toast('복사 실패', 'error'); }
       ta.remove();
     }
   },
@@ -1056,6 +1060,6 @@ const WeeklyReportView = {
     if (diff < 3600) return `${Math.floor(diff/60)}분 전`;
     if (diff < 86400) return `${Math.floor(diff/3600)}시간 전`;
     if (diff < 7*86400) return `${Math.floor(diff/86400)}일 전`;
-    return new Date(s).toLocaleDateString('ko-KR');
+    return vnDate(s);
   },
 };

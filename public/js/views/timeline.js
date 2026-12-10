@@ -9,14 +9,14 @@ const TimelineView = {
   async render() {
     const content = document.getElementById('content');
     const actions = document.getElementById('topbar-actions');
-    actions.innerHTML = '<button class="btn btn-primary" id="btn-add-timeline">+ 추가</button>';
+    actions.innerHTML = '<button class="vn-btn vn-btn--primary" id="btn-add-timeline"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>항목 추가</button>';
     document.getElementById('btn-add-timeline').addEventListener('click', () => this.openForm());
 
     // 로딩 상태
     content.innerHTML = `
       <div class="loading-state">
         <div class="loading-spinner"></div>
-        <span>타임라인 불러오는 중...</span>
+        <span>타임라인을 불러오고 있습니다</span>
       </div>
     `;
 
@@ -82,10 +82,10 @@ const TimelineView = {
       <div style="position:relative;display:inline-block;">
         <button class="filter-btn" id="tl-gear-btn" title="빠른 필터 설정" style="padding:4px 8px;display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 2h4l.5 2.5 2.12-1.22 1.41 1.42L12.82 6.8 15 7v4l-2.5.5 1.22 2.12-1.42 1.41-2.1-1.21L10 15H6l-.5-2.5-2.12 1.22-1.41-1.42 1.21-2.1L1 10V6l2.5-.5L2.28 3.38l1.42-1.41 2.1 1.21L6 2z" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.2"/></svg></button>
         <div id="tl-gear-dropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:90;background:var(--color-bg-primary);border-radius:10px;padding:12px;min-width:200px;box-shadow:var(--shadow-lg);border:0.5px solid var(--color-border);">
-          <div style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:8px;">빠른 필터 버튼</div>
+          <div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:8px;">빠른 필터 버튼</div>
           <div style="display:flex;flex-direction:column;gap:4px;">
             ${App.categories.map(c => `
-              <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;padding:4px 6px;border-radius:6px;color:var(--color-text-primary);">
+              <label style="display:flex;align-items:center;gap:6px;font-size:var(--vn-text-body-sm-size);cursor:pointer;padding:4px 6px;border-radius:6px;color:var(--color-text-primary);">
                 <input type="checkbox" data-tl-gear-cat="${c.id}" ${quickCatIds.includes(String(c.id)) ? 'checked' : ''} style="width:auto;height:auto;margin:0;accent-color:var(--color-primary);">
                 ${escHtml(c.name)}
               </label>
@@ -102,12 +102,12 @@ const TimelineView = {
         ${quickCatBtns}
         ${gearDropdownHtml}
         <div class="filter-sep"></div>
-        <button class="filter-btn" id="btn-prev-year">◀</button>
-        <span style="font-size:14px;font-weight:600;padding:0 8px;color:var(--color-text-primary)">${this.year}년</span>
-        <button class="filter-btn" id="btn-next-year">▶</button>
+        <button class="filter-btn" id="btn-prev-year" aria-label="이전 해"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+        <span style="font-size:var(--vn-text-body-lg-size);font-weight:700;padding:0 8px;color:var(--color-text-primary)">${this.year}년</span>
+        <button class="filter-btn" id="btn-next-year" aria-label="다음 해"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
         <div class="filter-sep"></div>
-        <span style="font-size:12px;color:var(--color-text-muted);padding:0 4px 0 2px;">정렬:</span>
-        <select id="timeline-sort-select" style="background:var(--color-bg-secondary);color:var(--color-text-primary);border:1px solid var(--color-border);border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;outline:none;">
+        <span style="font-size:var(--vn-text-body-sm-size);color:var(--color-text-muted);padding:0 4px 0 2px;">정렬:</span>
+        <select id="timeline-sort-select" style="background:var(--color-bg-secondary);color:var(--color-text-primary);border:1px solid var(--color-border);border-radius:6px;padding:4px 8px;font-size:var(--vn-text-body-sm-size);cursor:pointer;outline:none;">
           <option value="sort_order" ${this.sortBy === 'sort_order' ? 'selected' : ''}>직접 정렬</option>
           <option value="category"   ${this.sortBy === 'category'   ? 'selected' : ''}>분류</option>
           <option value="start_month" ${this.sortBy === 'start_month' ? 'selected' : ''}>시작월</option>
@@ -123,8 +123,8 @@ const TimelineView = {
             <svg width="48" height="48" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h8" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><circle cx="13" cy="12" r="2" stroke="currentColor" stroke-width="0.8"/></svg>
           </div>
           <div class="empty-state-title">${this.year}년 타임라인이 없습니다</div>
-          <div class="empty-state-desc">첫 계획을 등록해보세요</div>
-          <div class="empty-state-action"><button class="btn btn-primary" id="empty-add-timeline">+ 타임라인 추가</button></div>
+          <div class="empty-state-desc">첫 계획을 등록해 주세요</div>
+          <div class="empty-state-action"><button class="vn-btn vn-btn--primary" id="empty-add-timeline"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>항목 추가</button></div>
         </div>
       `;
       content.querySelector('#empty-add-timeline')?.addEventListener('click', () => this.openForm());
@@ -155,7 +155,7 @@ const TimelineView = {
                data-item-id="${item.id}"
                data-sort="${item.sort_order ?? 0}">
             ${isDraggable ? `<span class="tl-drag-handle" title="드래그하여 순서 변경">⠿</span>` : ''}
-            <span class="category-dot" style="background:${escHtml(group.color || '#888')}"></span>
+            <span class="category-dot" style="background:${escHtml(group.color || 'var(--vn-color-data-neutral)')}"></span>
             <span>${escHtml(item.title)}</span>
           </div>
         `;
@@ -238,7 +238,7 @@ const TimelineView = {
       this.renderTimeline(content);
     });
 
-    // 셀 더블클릭 → 수정
+    // 셀 더블클릭 -> 수정
     content.querySelectorAll('.timeline-cell[data-item-id]').forEach(cell => {
       cell.addEventListener('dblclick', () => {
         const item = this.items.find(i => i.id == cell.dataset.itemId);
@@ -246,7 +246,7 @@ const TimelineView = {
       });
     });
 
-    // 행 라벨 클릭 → 수정 (드래그 핸들 제외)
+    // 행 라벨 클릭 -> 수정 (드래그 핸들 제외)
     content.querySelectorAll('.timeline-row-label').forEach(label => {
       label.style.cursor = 'pointer';
       label.addEventListener('click', (e) => {
@@ -374,7 +374,7 @@ const TimelineView = {
         <label>메모</label>
         <textarea id="f-memo" placeholder="메모를 입력하세요">${escHtml(item?.memo || '')}</textarea>
       </div>
-      ${isEdit ? '<button class="btn btn-danger" id="f-delete" style="margin-top:8px">삭제</button>' : ''}
+      ${isEdit ? '<button class="vn-btn vn-btn--danger" id="f-delete" style="margin-top:8px">삭제</button>' : ''}
     `;
 
     App.openPanel(title, html, async () => {
@@ -392,10 +392,10 @@ const TimelineView = {
       }
       if (isEdit) {
         await API.put(`/timeline/${item.id}`, data);
-        App.toast('타임라인이 수정되었습니다.', 'success');
+        App.toast('타임라인이 수정됐습니다.', 'success');
       } else {
         await API.post('/timeline', data);
-        App.toast('타임라인이 추가되었습니다.', 'success');
+        App.toast('타임라인이 추가됐습니다.', 'success');
       }
       await this.loadData();
       this.renderTimeline(document.getElementById('content'));
@@ -403,10 +403,10 @@ const TimelineView = {
 
     if (isEdit) {
       document.getElementById('f-delete')?.addEventListener('click', async () => {
-        const confirmed = await App.confirm('이 항목을 삭제하시겠습니까?');
+        const confirmed = await App.confirm('이 항목을 삭제할까요?');
         if (confirmed) {
           await API.del(`/timeline/${item.id}`);
-          App.toast('항목이 삭제되었습니다.', 'info');
+          App.toast('항목이 삭제됐습니다.', 'info');
           App.closePanel();
           await this.loadData();
           this.renderTimeline(document.getElementById('content'));

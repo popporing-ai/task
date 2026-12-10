@@ -1,7 +1,7 @@
 // 전역 LLM 채팅 위젯 (우측 하단 floating)
-// — 마케팅 업무 현황 Q&A 전용
-// — 시스템 프롬프트 가드레일로 외 답변 거부
-// — 어느 화면에서나 사용 가능, 단축키 'C'로 토글
+// - 마케팅 업무 현황 Q&A 전용
+// - 시스템 프롬프트 가드레일로 외 답변 거부
+// - 어느 화면에서나 사용 가능, 단축키 'C'로 토글
 const ChatWidget = {
   _open: false,
   _messages: [],
@@ -54,7 +54,7 @@ const ChatWidget = {
       if (this._messages.length === 0) {
         this._messages.push({
           role: 'assistant',
-          content: '안녕하세요. 마케팅 업무 현황에 대해 무엇이든 물어보세요.\n\n예시:\n- "이번 주 마감인데 안 끝난 업무는?"\n- "지연된 PR 업무 누가 담당이야?"\n- "전시회 카테고리 진행 상황 정리해줘"\n- "오늘 완료된 거 알려줘"',
+          content: '안녕하세요. 마케팅 업무 현황에 대해 무엇이든 질문해 주세요.\n\n예시:\n- "이번 주 마감인데 안 끝난 업무는?"\n- "지연된 PR 업무 누가 담당이야?"\n- "전시회 카테고리 진행 상황 정리해줘"\n- "오늘 완료된 거 알려줘"',
         });
       }
       this._render();
@@ -87,14 +87,14 @@ const ChatWidget = {
             </span>
             <div>
               <div class="cw-title">업무 어시스턴트</div>
-              <div class="cw-sub">마케팅 업무 전용 · 단축키 C</div>
+              <div class="cw-sub">마케팅 업무 전용, 단축키 C</div>
             </div>
           </div>
           <div class="cw-actions">
             <button class="cw-icon-btn" id="cw-clear" title="대화 초기화">
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 4h10M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1M5 7v6M11 7v6M4 4l1 10a1 1 0 001 1h4a1 1 0 001-1l1-10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
             </button>
-            <button class="cw-icon-btn" id="cw-close" title="닫기">✕</button>
+            <button class="cw-icon-btn" id="cw-close" title="닫기" aria-label="닫기"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button>
           </div>
         </div>
         <div class="cw-body" id="cw-body">
@@ -110,7 +110,7 @@ const ChatWidget = {
           ${suggestions.map(s => `<button class="cw-sug" data-text="${escHtml(s)}">${escHtml(s)}</button>`).join('')}
         </div>` : ''}
         <div class="cw-input-row">
-          <textarea id="cw-input" class="cw-input" rows="1" placeholder="업무에 대해 물어보세요…  (Shift+Enter 줄바꿈)" ${this._loading ? 'disabled' : ''}></textarea>
+          <textarea id="cw-input" class="cw-input" rows="1" placeholder="업무에 대해 질문해 주세요 (Shift+Enter 줄바꿈)" ${this._loading ? 'disabled' : ''}></textarea>
           <button class="cw-send" id="cw-send" ${this._loading ? 'disabled' : ''}>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 8l12-6-5 14-2-6-5-2z" fill="currentColor"/></svg>
           </button>
@@ -160,7 +160,7 @@ const ChatWidget = {
       });
     });
 
-    // 액션 카드 — "열기" 버튼 → 해당 뷰로 이동
+    // 액션 카드 - "열기" 버튼 -> 해당 뷰로 이동
     panel.querySelectorAll('.cw-tool-link[data-link-view]').forEach(btn => {
       btn.addEventListener('click', () => {
         const view = btn.dataset.linkView;
@@ -261,7 +261,9 @@ const ChatWidget = {
     } catch (e) {
       this._messages.push({
         role: 'assistant',
-        content: `⚠ 응답 실패: ${e.message || '알 수 없는 오류'}\n\n서버 LLM 설정을 확인해주세요. (관리자에게 문의)`,
+        content: `응답을 받지 못했습니다: ${e.message || '서버 응답 없음'}
+
+서버 LLM 설정을 관리자에게 확인해 주세요.`,
       });
     } finally {
       this._loading = false;
@@ -276,17 +278,17 @@ const ChatWidget = {
       const r = tr.result || {};
       const ok = r.ok;
       const cls = ok ? 'cw-tool-card ok' : 'cw-tool-card err';
-      const icon = ok ? '✓' : '⚠';
+      const icon = ok ? vnIcon('check') : vnIcon('triangle-alert');
       const label = r.summary || (ok ? `${tr.name} 실행` : (r.error || '실패'));
       const data = r.data || {};
       const linkView = data.link_view;
       const linkId = data.link_id;
       const linkBtn = linkView
-        ? `<button class="cw-tool-link" data-link-view="${escHtml(linkView)}" data-link-id="${escHtml(linkId || '')}">열기 →</button>`
+        ? `<button class="cw-tool-link" data-link-view="${escHtml(linkView)}" data-link-id="${escHtml(linkId || '')}">열기${vnIcon('chevron-right')}</button>`
         : '';
       // 보고서면 다운로드 버튼
       const reportBtn = data.report
-        ? `<button class="cw-tool-link" data-dl-report="${escHtml(data.report.user_name || '')}_${escHtml(data.report.date_from)}_${escHtml(data.report.date_to)}">📥 다운로드</button>`
+        ? `<button class="cw-tool-link" data-dl-report="${escHtml(data.report.user_name || '')}_${escHtml(data.report.date_from)}_${escHtml(data.report.date_to)}">${vnIcon('download')}다운로드</button>`
         : '';
       return `<div class="${cls}"><span class="cw-tool-icon">${icon}</span><span class="cw-tool-label">${escHtml(label)}</span>${linkBtn}${reportBtn}</div>`;
     }).join('');

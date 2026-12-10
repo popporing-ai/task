@@ -10,19 +10,19 @@ const TasksView = {
   sortBy: 'default',     // 정렬 기준: default | due_date | created_at | title
   viewMode: localStorage.getItem('task_view_mode') || 'kanban', // 'kanban' | 'list'
   compactMode: localStorage.getItem('task_compact_mode') === 'true', // 컴팩트/확장 토글
-  selectedTaskIds: [],   // 리스트 뷰 다중 선택
+  selectedTaskIds: [],   // 표 보기 다중 선택
 
   async render() {
     const content = document.getElementById('content');
     const actions = document.getElementById('topbar-actions');
-    actions.innerHTML = '<button class="btn btn-primary" id="btn-add-task">+ 업무 추가</button>';
+    actions.innerHTML = '<button class="vn-btn vn-btn--primary" id="btn-add-task"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>업무 추가</button>';
     document.getElementById('btn-add-task').addEventListener('click', () => this.openForm());
 
     // 로딩 상태
     content.innerHTML = `
       <div class="loading-state">
         <div class="loading-spinner"></div>
-        <span>업무 목록 불러오는 중...</span>
+        <span>업무 목록을 불러오고 있습니다</span>
       </div>
     `;
 
@@ -80,54 +80,54 @@ const TasksView = {
     const activeTags = [
       ...this.filterCategories.map(id => {
         const cat = App.categories.find(c => String(c.id) === id);
-        return cat ? `<span class="filter-tag" data-remove-cat="${id}">${escHtml(cat.name)} ×</span>` : '';
+        return cat ? `<span class="filter-tag" data-remove-cat="${id}">${escHtml(cat.name)}<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></span>` : '';
       }),
       ...this.filterAssignees.map(id => {
         const user = App.users.find(u => String(u.id) === id);
-        return user ? `<span class="filter-tag" data-remove-user="${id}">${escHtml(user.name)} ×</span>` : '';
+        return user ? `<span class="filter-tag" data-remove-user="${id}">${escHtml(user.name)}<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></span>` : '';
       }),
-      this.filterDateFrom || this.filterDateTo ? `<span class="filter-tag" data-remove-date="1">마감일 ${this.filterDateFrom || ''}~${this.filterDateTo || ''} ×</span>` : '',
+      this.filterDateFrom || this.filterDateTo ? `<span class="filter-tag" data-remove-date="1">마감일 ${this.filterDateFrom || ''}~${this.filterDateTo || ''}<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></span>` : '',
     ].join('');
 
-    // 필터 드롭다운 HTML — 다크 테마 색상 사용
+    // 필터 드롭다운 HTML - 다크 테마 색상 사용
     const dropdownHtml = `
       <div class="filter-dropdown" id="filter-dropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:80;background:var(--color-bg-primary);border-radius:10px;padding:16px;min-width:320px;box-shadow:var(--shadow-lg);border:0.5px solid var(--color-border);">
-        <div style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:8px;">분류</div>
+        <div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:8px;">분류</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
           ${App.categories.map(c => `
-            <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;padding:3px 8px;border-radius:6px;border:0.5px solid var(--color-border);background:${this.filterCategories.includes(String(c.id)) ? 'var(--color-primary-bg)' : 'var(--color-bg-secondary)'};color:var(--color-text-primary);transition:background 0.12s;">
+            <label style="display:flex;align-items:center;gap:5px;font-size:var(--vn-text-body-sm-size);cursor:pointer;padding:3px 8px;border-radius:6px;border:0.5px solid var(--color-border);background:${this.filterCategories.includes(String(c.id)) ? 'var(--color-primary-bg)' : 'var(--color-bg-secondary)'};color:var(--color-text-primary);transition:background 0.12s;">
               <input type="checkbox" data-filter-cat="${c.id}" ${this.filterCategories.includes(String(c.id)) ? 'checked' : ''} style="width:auto;height:auto;margin:0;accent-color:var(--color-primary);">
               ${escHtml(c.name)}
             </label>
           `).join('')}
         </div>
-        <div style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:8px;">담당자</div>
+        <div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:8px;">담당자</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
           ${App.assignableUsers().map(u => `
-            <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;padding:3px 8px;border-radius:6px;border:0.5px solid var(--color-border);background:${this.filterAssignees.includes(String(u.id)) ? 'var(--color-primary-bg)' : 'var(--color-bg-secondary)'};color:var(--color-text-primary);transition:background 0.12s;">
+            <label style="display:flex;align-items:center;gap:5px;font-size:var(--vn-text-body-sm-size);cursor:pointer;padding:3px 8px;border-radius:6px;border:0.5px solid var(--color-border);background:${this.filterAssignees.includes(String(u.id)) ? 'var(--color-primary-bg)' : 'var(--color-bg-secondary)'};color:var(--color-text-primary);transition:background 0.12s;">
               <input type="checkbox" data-filter-user="${u.id}" ${this.filterAssignees.includes(String(u.id)) ? 'checked' : ''} style="width:auto;height:auto;margin:0;accent-color:var(--color-primary);">
               ${escHtml(u.name)}
             </label>
           `).join('')}
         </div>
-        <div style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:8px;">마감일 범위</div>
+        <div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:8px;">마감일 범위</div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
-          <input type="date" id="filter-date-from" value="${this.filterDateFrom}" style="flex:1;font-size:12px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border);background:var(--color-bg-secondary);color:var(--color-text-primary);">
-          <span style="color:var(--color-text-muted);font-size:12px;">~</span>
-          <input type="date" id="filter-date-to" value="${this.filterDateTo}" style="flex:1;font-size:12px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border);background:var(--color-bg-secondary);color:var(--color-text-primary);">
+          <input type="date" id="filter-date-from" value="${this.filterDateFrom}" style="flex:1;font-size:var(--vn-text-body-sm-size);padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border);background:var(--color-bg-secondary);color:var(--color-text-primary);">
+          <span style="color:var(--color-text-muted);font-size:var(--vn-text-body-sm-size);">~</span>
+          <input type="date" id="filter-date-to" value="${this.filterDateTo}" style="flex:1;font-size:var(--vn-text-body-sm-size);padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border);background:var(--color-bg-secondary);color:var(--color-text-primary);">
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:8px;border-top:1px solid var(--color-border);">
-          <button class="btn" id="filter-reset" style="font-size:12px;padding:5px 12px;">초기화</button>
-          <button class="btn btn-primary" id="filter-apply" style="font-size:12px;padding:5px 12px;">적용</button>
+          <button class="vn-btn vn-btn--sm" id="filter-reset">초기화</button>
+          <button class="vn-btn vn-btn--primary vn-btn--sm" id="filter-apply">적용</button>
         </div>
       </div>
     `;
 
     // 정렬 드롭다운 HTML
-    const sortLabels = { default: '정렬 ▼', due_date: '마감일순 ▼', created_at: '최신순 ▼', title: '이름순 ▼' };
+    const sortLabels = { default: '정렬: 기본', due_date: '정렬: 마감일순', created_at: '정렬: 최신순', title: '정렬: 이름순' };
     const sortDropdownHtml = `
       <div style="position:relative;">
-        <button class="filter-btn ${this.sortBy !== 'default' ? 'active' : ''}" id="sort-toggle-btn">${sortLabels[this.sortBy] || '정렬 ▼'}</button>
+        <button class="filter-btn ${this.sortBy !== 'default' ? 'active' : ''}" id="sort-toggle-btn">${sortLabels[this.sortBy] || '정렬: 기본'}<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
         <div id="sort-dropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:80;background:var(--color-bg-primary);border-radius:10px;padding:8px;min-width:140px;box-shadow:var(--shadow-lg);border:0.5px solid var(--color-border);">
           ${[
             { key: 'default', label: '기본순' },
@@ -135,7 +135,7 @@ const TasksView = {
             { key: 'created_at', label: '최신순' },
             { key: 'title', label: '이름순' },
           ].map(opt => `
-            <button data-sort="${opt.key}" style="display:block;width:100%;text-align:left;padding:7px 10px;font-size:12px;border:none;background:${this.sortBy === opt.key ? 'var(--color-primary-bg)' : 'transparent'};color:${this.sortBy === opt.key ? 'var(--color-primary)' : 'var(--color-text-primary)'};border-radius:6px;cursor:pointer;">
+            <button data-sort="${opt.key}" style="display:block;width:100%;text-align:left;padding:7px 10px;font-size:var(--vn-text-body-sm-size);border:none;background:${this.sortBy === opt.key ? 'var(--color-primary-bg)' : 'transparent'};color:${this.sortBy === opt.key ? 'var(--color-primary)' : 'var(--color-text-primary)'};border-radius:6px;cursor:pointer;">
               ${opt.label}
             </button>
           `).join('')}
@@ -152,9 +152,9 @@ const TasksView = {
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="4" height="14" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="6" y="1" width="4" height="14" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="11" y="1" width="4" height="14" rx="1" stroke="currentColor" stroke-width="1.4"/></svg>
           칸반
         </button>
-        <button class="view-toggle-btn ${this.viewMode === 'list' ? 'active' : ''}" id="view-list-btn" title="리스트 보기">
+        <button class="view-toggle-btn ${this.viewMode === 'list' ? 'active' : ''}" id="view-list-btn" title="표 보기">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 4h10M3 8h10M3 12h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-          리스트
+          표
         </button>
       </div>
     `;
@@ -173,10 +173,10 @@ const TasksView = {
       <div style="position:relative;display:inline-block;">
         <button class="filter-btn" id="quick-filter-gear-btn" title="빠른 필터 설정" style="padding:4px 8px;display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 2h4l.5 2.5 2.12-1.22 1.41 1.42L12.82 6.8 15 7v4l-2.5.5 1.22 2.12-1.42 1.41-2.1-1.21L10 15H6l-.5-2.5-2.12 1.22-1.41-1.42 1.21-2.1L1 10V6l2.5-.5L2.28 3.38l1.42-1.41 2.1 1.21L6 2z" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.2"/></svg></button>
         <div id="quick-filter-gear-dropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:90;background:var(--color-bg-primary);border-radius:10px;padding:12px;min-width:200px;box-shadow:var(--shadow-lg);border:0.5px solid var(--color-border);">
-          <div style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:8px;">빠른 필터 버튼</div>
+          <div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:8px;">빠른 필터 버튼</div>
           <div style="display:flex;flex-direction:column;gap:4px;">
             ${App.categories.map(c => `
-              <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;padding:4px 6px;border-radius:6px;color:var(--color-text-primary);">
+              <label style="display:flex;align-items:center;gap:6px;font-size:var(--vn-text-body-sm-size);cursor:pointer;padding:4px 6px;border-radius:6px;color:var(--color-text-primary);">
                 <input type="checkbox" data-gear-cat="${c.id}" ${quickCatIds.includes(String(c.id)) ? 'checked' : ''} style="width:auto;height:auto;margin:0;accent-color:var(--color-primary);">
                 ${escHtml(c.name)}
               </label>
@@ -205,12 +205,12 @@ const TasksView = {
     ];
     const cardFieldDropdownHtml = `
       <div style="position:relative;display:inline-block;">
-        <button class="filter-btn" id="card-fields-btn" title="표시 항목 설정" style="font-size:11px;padding:4px 8px;">표시 항목</button>
+        <button class="filter-btn" id="card-fields-btn" title="표시 항목 설정">표시 항목</button>
         <div id="card-fields-dropdown" style="display:none;position:absolute;top:calc(100% + 6px);right:0;z-index:90;background:var(--color-bg-primary);border-radius:10px;padding:12px;min-width:180px;box-shadow:var(--shadow-lg);border:0.5px solid var(--color-border);">
-          <div style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:8px;">카드 표시 항목</div>
+          <div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:8px;">카드 표시 항목</div>
           <div style="display:flex;flex-direction:column;gap:4px;">
             ${cardFieldOptions.map(opt => `
-              <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;padding:4px 6px;border-radius:6px;color:var(--color-text-primary);">
+              <label style="display:flex;align-items:center;gap:6px;font-size:var(--vn-text-body-sm-size);cursor:pointer;padding:4px 6px;border-radius:6px;color:var(--color-text-primary);">
                 <input type="checkbox" data-card-field="${opt.key}" ${cardFields[opt.key] ? 'checked' : ''} style="width:auto;height:auto;margin:0;accent-color:var(--color-primary);">
                 ${opt.label}
               </label>
@@ -228,7 +228,7 @@ const TasksView = {
         ${this.viewMode === 'kanban' ? cardFieldDropdownHtml : ''}
         <button class="filter-btn ${!hasFilters && !this.showArchived ? 'active' : ''}" id="filter-all">전체</button>
         <div style="position:relative;">
-          <button class="filter-btn ${hasFilters ? 'active' : ''}" id="filter-toggle-btn">필터 ▼</button>
+          <button class="filter-btn ${hasFilters ? 'active' : ''}" id="filter-toggle-btn">필터<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
           ${dropdownHtml}
         </div>
         ${sortDropdownHtml}
@@ -248,12 +248,12 @@ const TasksView = {
             <div style="flex:1;min-width:0;">
               ${t.category_name ? categoryTag(t.category_name) : ''}
               <div class="card-title" style="margin-top:4px;">${escHtml(t.title)}</div>
-              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+              <div style="font-size:var(--vn-text-caption-size);color:var(--color-text-muted);margin-top:4px;">
                 ${t.assignee_name ? escHtml(t.assignee_name) : '담당자 없음'}
-                ${t.due_date ? ' · 마감 ' + t.due_date.slice(0, 10) : ''}
+                ${t.due_date ? ', 마감 ' + t.due_date.slice(0, 10) : ''}
               </div>
             </div>
-            <button class="btn" data-restore-id="${t.id}" style="font-size:12px;padding:5px 12px;flex-shrink:0;">복원</button>
+            <button class="vn-btn vn-btn--sm" data-restore-id="${t.id}" style="flex-shrink:0;">복원</button>
           </div>
         `).join('')
         : `<div style="text-align:center;padding:48px;color:var(--color-text-muted);">아카이브된 업무가 없습니다.</div>`;
@@ -269,17 +269,17 @@ const TasksView = {
       ];
       const periodHtml = `
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
-          <span style="font-size:11px;color:var(--color-text-muted);font-weight:600;">기간:</span>
+          <span style="font-size:var(--vn-text-caption-size);color:var(--color-text-muted);font-weight:700;">기간:</span>
           ${periodBtns.map(p => `
-            <button class="filter-btn archive-period-btn" data-from="${p.from}" data-to="${p.to}" style="font-size:11px;padding:3px 8px;">${p.label}</button>
+            <button class="filter-btn archive-period-btn" data-from="${p.from}" data-to="${p.to}" style="font-size:var(--vn-text-caption-size);padding:3px 8px;">${p.label}</button>
           `).join('')}
-          <button class="filter-btn" id="archive-period-reset" style="font-size:11px;padding:3px 8px;">전체</button>
+          <button class="filter-btn" id="archive-period-reset" style="font-size:var(--vn-text-caption-size);padding:3px 8px;">전체</button>
         </div>
       `;
 
       content.innerHTML = filterHtml + `
         <div style="max-width:720px;">
-          <div style="font-size:13px;font-weight:600;color:var(--color-text-muted);margin-bottom:10px;">아카이브된 업무 ${sorted.length}건</div>
+          <div style="font-size:var(--vn-text-body-size);font-weight:700;color:var(--color-text-muted);margin-bottom:10px;">아카이브된 업무 ${sorted.length}건</div>
           ${periodHtml}
           <div id="archive-list">${archiveItemsHtml}</div>
         </div>
@@ -290,7 +290,7 @@ const TasksView = {
         btn.addEventListener('click', async (e) => {
           e.stopPropagation();
           await API.patch(`/tasks/${btn.dataset.restoreId}/archive`, { archived: false });
-          App.toast('복원되었습니다.', 'success');
+          App.toast('복원됐습니다.', 'success');
           await this.loadTasks();
           this.renderBoard(content);
         });
@@ -314,7 +314,7 @@ const TasksView = {
       return;
     }
 
-    // 리스트 뷰
+    // 표 보기
     if (this.viewMode === 'list') {
       const sorted = this.getSorted(filtered);
       const allChecked = sorted.length > 0 && sorted.every(t => this.selectedTaskIds.includes(t.id));
@@ -324,16 +324,16 @@ const TasksView = {
         <div class="list-view-wrap">
           ${someChecked ? `
             <div class="bulk-action-bar">
-              <span style="font-size:13px;color:var(--color-text-muted);">${this.selectedTaskIds.length}개 선택됨</span>
-              <button class="btn" id="bulk-status-btn">상태 변경</button>
-              <button class="btn" id="bulk-assignee-btn">담당자 변경</button>
-              <button class="btn btn-danger" id="bulk-delete-btn">삭제</button>
-              <button class="btn" id="bulk-cancel-btn">취소</button>
+              <span style="font-size:var(--vn-text-body-size);color:var(--color-text-muted);">${this.selectedTaskIds.length}개 선택됨</span>
+              <button class="vn-btn" id="bulk-status-btn">상태 변경</button>
+              <button class="vn-btn" id="bulk-assignee-btn">담당자 변경</button>
+              <button class="vn-btn vn-btn--danger" id="bulk-delete-btn">삭제</button>
+              <button class="vn-btn" id="bulk-cancel-btn">취소</button>
               <div id="bulk-status-dropdown" style="display:none;position:absolute;top:calc(100% + 4px);left:0;background:var(--color-bg-primary);border:0.5px solid var(--color-border);border-radius:8px;padding:6px;z-index:90;box-shadow:var(--shadow-md);">
-                ${[{v:'todo',l:'할 일'},{v:'in_progress',l:'진행 중'},{v:'done',l:'완료'},{v:'blocked',l:'지연'}].map(s=>`<button class="bulk-status-opt" data-status="${s.v}" style="display:block;width:100%;text-align:left;padding:6px 10px;font-size:12px;border:none;background:transparent;color:var(--color-text-primary);border-radius:6px;cursor:pointer;">${s.l}</button>`).join('')}
+                ${[{v:'todo',l:'할 일'},{v:'in_progress',l:'진행 중'},{v:'done',l:'완료'},{v:'blocked',l:'지연'}].map(s=>`<button class="bulk-status-opt" data-status="${s.v}" style="display:block;width:100%;text-align:left;padding:6px 10px;font-size:var(--vn-text-body-sm-size);border:none;background:transparent;color:var(--color-text-primary);border-radius:6px;cursor:pointer;">${s.l}</button>`).join('')}
               </div>
               <div id="bulk-assignee-dropdown" style="display:none;position:absolute;top:calc(100% + 4px);left:0;background:var(--color-bg-primary);border:0.5px solid var(--color-border);border-radius:8px;padding:6px;z-index:90;box-shadow:var(--shadow-md);">
-                ${App.assignableUsers().map(u=>`<button class="bulk-assignee-opt" data-user-id="${u.id}" style="display:block;width:100%;text-align:left;padding:6px 10px;font-size:12px;border:none;background:transparent;color:var(--color-text-primary);border-radius:6px;cursor:pointer;">${escHtml(u.name)}</button>`).join('')}
+                ${App.assignableUsers().map(u=>`<button class="bulk-assignee-opt" data-user-id="${u.id}" style="display:block;width:100%;text-align:left;padding:6px 10px;font-size:var(--vn-text-body-sm-size);border:none;background:transparent;color:var(--color-text-primary);border-radius:6px;cursor:pointer;">${escHtml(u.name)}</button>`).join('')}
               </div>
             </div>
           ` : ''}
@@ -365,7 +365,7 @@ const TasksView = {
                       <span class="list-cell-display">${t.due_date ? t.due_date.slice(0,10) : '<span style="color:var(--color-text-hint)">-</span>'} ${App.dday(t.due_date, t.status)}</span>
                     </td>
                     <td>
-                      <select class="list-status-select" data-id="${t.id}" style="font-size:11px;padding:2px 6px;background:var(--color-bg-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border);border-radius:6px;cursor:pointer;">
+                      <select class="list-status-select" data-id="${t.id}" style="font-size:var(--vn-text-caption-size);padding:2px 6px;background:var(--color-bg-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border);border-radius:6px;cursor:pointer;">
                         ${[{v:'todo',l:'할 일'},{v:'in_progress',l:'진행 중'},{v:'done',l:'완료'},{v:'blocked',l:'지연'}].map(s=>`<option value="${s.v}" ${t.status===s.v?'selected':''}>${s.l}</option>`).join('')}
                       </select>
                     </td>
@@ -376,7 +376,7 @@ const TasksView = {
         </div>
       `;
 
-      // 브랜드 가이드 참조 핀 (리스트 뷰 상단)
+      // 브랜드 가이드 참조 핀 (표 보기 상단)
       const listPinHtml = `
         <div class="brand-guide-pin" id="brand-guide-pin">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0"><path d="M3 2h7l3 3v9a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 8h6M5 11h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
@@ -429,7 +429,7 @@ const TasksView = {
                   : `<div class="kanban-empty">
                        <span class="kanban-empty-icon">${empty.icon}</span>
                        <span>${empty.msg}</span>
-                       ${col.key === 'todo' ? '<button class="btn btn-default kanban-empty-add" style="margin-top:8px;font-size:11px;padding:4px 12px;">+ 업무 추가</button>' : ''}
+                       ${col.key === 'todo' ? '<button class="vn-btn vn-btn--sm kanban-empty-add" style="margin-top:8px;"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>업무 추가</button>' : ''}
                      </div>`
                 }
               </div>
@@ -486,9 +486,9 @@ const TasksView = {
     // 드래그 앤 드롭
     this.bindDragDrop(content);
 
-    // 카드 이벤트 — 좌클릭 + 우클릭 컨텍스트 메뉴
+    // 카드 이벤트 - 좌클릭 + 우클릭 컨텍스트 메뉴
     content.querySelectorAll('.kanban-card').forEach(card => {
-      // 우클릭 → 빠른 상태 변경 컨텍스트 메뉴
+      // 우클릭 -> 빠른 상태 변경 컨텍스트 메뉴
       card.addEventListener('contextmenu', (e) => {
         e.preventDefault();
         this._showContextMenu(e, card.dataset.id, content);
@@ -506,18 +506,18 @@ const TasksView = {
       });
       card.querySelector('.card-delete')?.addEventListener('click', async (e) => {
         e.stopPropagation();
-        const confirmed = await App.confirm('이 업무를 삭제하시겠습니까?');
+        const confirmed = await App.confirm('이 업무를 삭제할까요?');
         if (confirmed) {
           const taskId = card.dataset.id;
           const task = this.tasks.find(t => t.id == taskId);
           await API.del(`/tasks/${taskId}`);
           await this.loadTasks();
           this.renderBoard(content);
-          App.toast('업무가 삭제되었습니다.', 'info', async () => {
+          App.toast('업무가 삭제됐습니다.', 'info', async () => {
             // 취소: 삭제된 업무 복원
             if (task) {
               await API.post('/tasks', { title: task.title, description: task.description, category_id: task.category_id, assignee_id: task.assignee_id, status: task.status, due_date: task.due_date });
-              App.toast('삭제가 취소되었습니다.', 'success');
+              App.toast('삭제가 취소됐습니다.', 'success');
               await this.loadTasks();
               this.renderBoard(document.getElementById('content'));
             }
@@ -530,10 +530,10 @@ const TasksView = {
         await API.patch(`/tasks/${taskId}/archive`, { archived: true });
         await this.loadTasks();
         this.renderBoard(content);
-        App.toast('아카이브되었습니다.', 'info', async () => {
+        App.toast('아카이브됐습니다.', 'info', async () => {
           // 취소: 아카이브 복원
           await API.patch(`/tasks/${taskId}/archive`, { archived: false });
-          App.toast('아카이브가 취소되었습니다.', 'success');
+          App.toast('아카이브가 취소됐습니다.', 'success');
           await this.loadTasks();
           this.renderBoard(document.getElementById('content'));
         });
@@ -543,7 +543,7 @@ const TasksView = {
     this._bindFilterBarEvents(content);
   },
 
-  // 리스트 뷰 이벤트 바인딩
+  // 표 보기 이벤트 바인딩
   _bindListViewEvents(content) {
     // 전체 선택
     content.querySelector('#list-check-all')?.addEventListener('change', (e) => {
@@ -566,7 +566,7 @@ const TasksView = {
       });
     });
 
-    // 행 클릭 → 상세
+    // 행 클릭 -> 상세
     content.querySelectorAll('.list-row').forEach(row => {
       row.addEventListener('click', (e) => {
         if (e.target.closest('input') || e.target.closest('select') || e.target.closest('.list-cell-edit')) return;
@@ -590,7 +590,7 @@ const TasksView = {
       });
     });
 
-    // 인라인 제목 편집 (클릭 → input)
+    // 인라인 제목 편집 (클릭 -> input)
     content.querySelectorAll('.list-cell-title').forEach(cell => {
       cell.addEventListener('dblclick', (e) => {
         e.stopPropagation();
@@ -600,7 +600,7 @@ const TasksView = {
         if (!task) return;
         const input = document.createElement('input');
         input.value = task.title;
-        input.style.cssText = 'width:100%;background:var(--color-bg-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-primary);border-radius:4px;padding:2px 6px;font-size:13px;font-family:inherit;';
+        input.style.cssText = 'width:100%;background:var(--color-bg-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-primary);border-radius:4px;padding:2px 6px;font-size:var(--vn-text-body-size);font-family:inherit;';
         display.replaceWith(input);
         input.focus();
         const save = async () => {
@@ -633,14 +633,14 @@ const TasksView = {
 
     // 일괄 삭제
     content.querySelector('#bulk-delete-btn')?.addEventListener('click', async () => {
-      const confirmed = await App.confirm(`선택한 ${this.selectedTaskIds.length}개 업무를 삭제하시겠습니까?`);
+      const confirmed = await App.confirm(`선택한 ${this.selectedTaskIds.length}개 업무를 삭제할까요?`);
       if (!confirmed) return;
       try {
         await Promise.all(this.selectedTaskIds.map(id => API.del(`/tasks/${id}`)));
         this.selectedTaskIds = [];
         await this.loadTasks();
         this.renderBoard(content);
-        App.toast('삭제되었습니다.', 'success');
+        App.toast('삭제됐습니다.', 'success');
       } catch {
         App.toast('일부 삭제 실패', 'error');
       }
@@ -661,7 +661,7 @@ const TasksView = {
           this.selectedTaskIds = [];
           await this.loadTasks();
           this.renderBoard(content);
-          App.toast('상태가 변경되었습니다.', 'success');
+          App.toast('상태가 변경됐습니다.', 'success');
         } catch {
           App.toast('일부 변경 실패', 'error');
         }
@@ -684,7 +684,7 @@ const TasksView = {
           this.selectedTaskIds = [];
           await this.loadTasks();
           this.renderBoard(content);
-          App.toast('담당자가 변경되었습니다.', 'success');
+          App.toast('담당자가 변경됐습니다.', 'success');
         } catch {
           App.toast('일부 변경 실패', 'error');
         }
@@ -811,7 +811,7 @@ const TasksView = {
       gearDropdown.style.display = isOpen ? 'none' : 'block';
     });
 
-    // 기어 체크박스 변경 → 저장 + 리렌더
+    // 기어 체크박스 변경 -> 저장 + 리렌더
     content.querySelectorAll('[data-gear-cat]').forEach(cb => {
       cb.addEventListener('change', () => {
         const current = this._getQuickFilterButtons();
@@ -913,15 +913,15 @@ const TasksView = {
 
     // 서브태스크 진행 상황
     const subtaskBadge = (prefs.subtasks && t.subtask_count > 0)
-      ? `<span class="subtask-progress">✓ ${t.subtask_done_count || 0}/${t.subtask_count}</span>`
+      ? `<span class="subtask-progress"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg> ${t.subtask_done_count || 0}/${t.subtask_count}</span>`
       : '';
 
     // 댓글 수
     const commentBadge = (prefs.comments && t.comment_count > 0)
-      ? `<span class="comment-count">💬 ${t.comment_count}</span>`
+      ? `<span class="comment-count"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message-square"/></svg> ${t.comment_count}</span>`
       : '';
 
-    // 첨부파일 수 — 클립 아이콘
+    // 첨부파일 수 - 클립 아이콘
     const attachmentBadge = (prefs.attachments && t.attachment_count > 0)
       ? `<span class="attachment-count" title="첨부파일 ${t.attachment_count}개"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="vertical-align:-1px"><path d="M10.5 3.5l-5.6 5.6a2.5 2.5 0 003.55 3.55l6.6-6.6a4 4 0 00-5.66-5.66l-6.6 6.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg> ${t.attachment_count}</span>`
       : '';
@@ -932,7 +932,7 @@ const TasksView = {
     // 마감일 (설정에 따라)
     const dueDateHtml = prefs.due_date ? `<span style="margin-left:auto">${App.dday(t.due_date, t.status)}</span>` : '';
 
-    // 업무 유형 뱃지 (항상 표시 — extra/project만, regular은 기본이므로 생략)
+    // 업무 유형 뱃지 (항상 표시 - extra/project만, regular은 기본이므로 생략)
     const workType = t.work_type || 'regular';
     const workTypeLabels = { regular: '정규', extra: '추가', project: '프로젝트' };
     const workTypeBadge = workType !== 'regular'
@@ -981,7 +981,7 @@ const TasksView = {
         <button class="ctx-menu-item${task.status === s.key ? ' active' : ''}" data-ctx-status="${s.key}">
           <span class="ctx-menu-dot" style="background:${s.color}"></span>
           ${s.label}
-          ${task.status === s.key ? '<span style="margin-left:auto;font-size:11px;color:var(--color-text-muted)">✓</span>' : ''}
+          ${task.status === s.key ? '<span style="margin-left:auto;font-size:var(--vn-text-caption-size);color:var(--color-text-muted)">✓</span>' : ''}
         </button>
       `).join('')}
     `;
@@ -1004,7 +1004,7 @@ const TasksView = {
         if (newStatus === task.status) return;
         try {
           await API.patch(`/tasks/${taskId}/status`, { status: newStatus });
-          App.toast('상태가 변경되었습니다.', 'success');
+          App.toast('상태가 변경됐습니다.', 'success');
           await this.loadTasks();
           this.renderBoard(content);
         } catch {
@@ -1044,20 +1044,20 @@ const TasksView = {
         <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;flex-shrink:0;">
           <div style="flex:1;padding-right:16px;">
             ${task.category_name ? `<div style="margin-bottom:8px;">${categoryTag(task.category_name)}</div>` : ''}
-            <div style="font-size:18px;font-weight:700;line-height:1.4;color:var(--color-text-primary);">${escHtml(task.title)}</div>
-            <button class="btn btn-default" id="detail-edit-btn" style="padding:4px 12px;font-size:12px;display:inline-flex;align-items:center;gap:5px;margin-top:8px;" title="업무 수정">
+            <div style="font-size:var(--vn-text-heading-1-size);font-weight:700;line-height:1.4;color:var(--color-text-primary);">${escHtml(task.title)}</div>
+            <button class="vn-btn vn-btn--sm" id="detail-edit-btn" style="display:inline-flex;align-items:center;gap:5px;margin-top:8px;" title="업무 수정">
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M11.5 1.5l3 3-9 9H2.5v-3l9-9z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
               업무 수정
             </button>
           </div>
-          <button class="popover-close" id="detail-close" style="flex-shrink:0;" aria-label="닫기">×</button>
+          <button class="popover-close" id="detail-close" style="flex-shrink:0;" aria-label="닫기"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
 
         <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;flex-shrink:0;">
           <span class="badge ${statusClass}">${statusLabel}</span>
         </div>
 
-        <!-- 탭 헤더 -->
+        ${/* 탭 헤더 */''}
         <div class="detail-tabs" style="flex-shrink:0;">
           <button class="detail-tab active" data-tab="info">상세</button>
           <button class="detail-tab" data-tab="subtasks">서브태스크</button>
@@ -1065,86 +1065,86 @@ const TasksView = {
           <button class="detail-tab" data-tab="attachments">첨부파일</button>
         </div>
 
-        <!-- 탭 콘텐츠 -->
+        ${/* 탭 콘텐츠 */''}
         <div class="detail-tab-content" style="flex:1;overflow-y:auto;padding-top:16px;">
 
-          <!-- 상세 탭 -->
+          ${/* 상세 탭 */''}
           <div class="detail-tab-pane active" data-pane="info">
             ${task.description ? `
               <div style="margin-bottom:20px;">
-                <div style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">업무 상세</div>
-                <div style="font-size:13px;line-height:1.6;color:var(--color-text-primary);white-space:pre-wrap;background:var(--color-bg-secondary);padding:12px;border-radius:8px;">${escHtml(task.description)}</div>
+                <div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">업무 상세</div>
+                <div style="font-size:var(--vn-text-body-size);line-height:1.6;color:var(--color-text-primary);white-space:pre-wrap;background:var(--color-bg-secondary);padding:12px;border-radius:8px;">${escHtml(task.description)}</div>
               </div>
             ` : ''}
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
               <div>
-                <div style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">담당자</div>
-                <div style="font-size:13px;">${assigneeHtml}</div>
+                <div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">담당자</div>
+                <div style="font-size:var(--vn-text-body-size);">${assigneeHtml}</div>
               </div>
               <div>
-                <div style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">마감일</div>
-                <div style="font-size:13px;display:flex;align-items:center;gap:6px;">${dueHtml}</div>
+                <div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">마감일</div>
+                <div style="font-size:var(--vn-text-body-size);display:flex;align-items:center;gap:6px;">${dueHtml}</div>
               </div>
               <div>
-                <div style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">작성자</div>
-                <div style="font-size:13px;">${escHtml(task.created_by_name || '-')}</div>
+                <div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">작성자</div>
+                <div style="font-size:var(--vn-text-body-size);">${escHtml(task.created_by_name || '-')}</div>
               </div>
               <div>
-                <div style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">생성일</div>
-                <div style="font-size:13px;">${createdAt}</div>
+                <div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">생성일</div>
+                <div style="font-size:var(--vn-text-body-size);">${createdAt}</div>
               </div>
               <div>
-                <div style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">업무 ID</div>
-                <div style="font-size:13px;"><span class="task-id-badge">T-${String(task.id).padStart(5,'0')}</span></div>
+                <div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">업무 ID</div>
+                <div style="font-size:var(--vn-text-body-size);"><span class="task-id-badge">T-${String(task.id).padStart(5,'0')}</span></div>
               </div>
             </div>
 
           </div>
 
-          <!-- 서브태스크 탭 -->
+          ${/* 서브태스크 탭 */''}
           <div class="detail-tab-pane" data-pane="subtasks" style="display:none;">
             <div id="subtask-progress-bar" style="margin-bottom:12px;"></div>
             <div class="subtask-list" id="subtask-list">
-              <div style="text-align:center;padding:20px;color:var(--color-text-muted);font-size:12px;">불러오는 중...</div>
+              <div style="text-align:center;padding:20px;color:var(--color-text-muted);font-size:var(--vn-text-body-sm-size);">불러오고 있습니다</div>
             </div>
             <div class="subtask-add" style="flex-direction:column;gap:6px;padding-top:10px;border-top:0.5px solid var(--color-border);margin-top:10px;">
               <input type="text" placeholder="서브태스크 제목..." id="new-subtask" style="width:100%;">
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <select id="new-subtask-assignee" style="flex:1;min-width:100px;height:32px;font-size:12px;background:var(--color-bg-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border);border-radius:6px;padding:0 8px;">
+                <select id="new-subtask-assignee" style="flex:1;min-width:100px;height:32px;font-size:var(--vn-text-body-sm-size);background:var(--color-bg-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border);border-radius:6px;padding:0 8px;">
                   <option value="">담당자 선택</option>
                   ${App.assignableUsers().map(u => `<option value="${u.id}">${escHtml(u.name)}</option>`).join('')}
                 </select>
-                <select id="new-subtask-status" style="width:100px;height:32px;font-size:12px;background:var(--color-bg-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border);border-radius:6px;padding:0 8px;">
+                <select id="new-subtask-status" style="width:100px;height:32px;font-size:var(--vn-text-body-sm-size);background:var(--color-bg-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border);border-radius:6px;padding:0 8px;">
                   <option value="todo">할 일</option>
                   <option value="in_progress">진행 중</option>
                   <option value="done">완료</option>
                 </select>
-                <input type="date" id="new-subtask-due" style="flex:1;min-width:120px;height:32px;font-size:12px;background:var(--color-bg-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border);border-radius:6px;padding:0 8px;">
-                <button class="btn btn-primary" id="btn-add-subtask" style="padding:6px 14px;font-size:12px;">추가</button>
+                <input type="date" id="new-subtask-due" style="flex:1;min-width:120px;height:32px;font-size:var(--vn-text-body-sm-size);background:var(--color-bg-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border);border-radius:6px;padding:0 8px;">
+                <button class="vn-btn vn-btn--sm vn-btn--primary" id="btn-add-subtask">추가</button>
               </div>
             </div>
           </div>
 
-          <!-- 댓글 탭 -->
+          ${/* 댓글 탭 */''}
           <div class="detail-tab-pane" data-pane="comments" style="display:none;">
             <div class="comment-list" id="comment-list">
-              <div style="text-align:center;padding:20px;color:var(--color-text-muted);font-size:12px;">불러오는 중...</div>
+              <div style="text-align:center;padding:20px;color:var(--color-text-muted);font-size:var(--vn-text-body-sm-size);">불러오고 있습니다</div>
             </div>
             <div class="comment-add">
               <textarea placeholder="댓글을 입력하세요... (@이름으로 멘션)" id="new-comment" rows="3"></textarea>
-              <button class="btn btn-primary" id="btn-add-comment">등록</button>
+              <button class="vn-btn vn-btn--primary" id="btn-add-comment">등록</button>
             </div>
           </div>
 
-          <!-- 첨부파일 탭 -->
+          ${/* 첨부파일 탭 */''}
           <div class="detail-tab-pane" data-pane="attachments" style="display:none;">
             <div class="attachment-section">
               <div class="attachment-upload">
                 <input type="file" id="attachment-input" style="display:none" multiple>
-                <button class="btn btn-default" id="attachment-btn">파일 첨부</button>
+                <button class="vn-btn" id="attachment-btn">파일 첨부</button>
               </div>
               <div class="attachment-list" id="attachment-list">
-                <div style="text-align:center;padding:20px;color:var(--color-text-muted);font-size:12px;">불러오는 중...</div>
+                <div style="text-align:center;padding:20px;color:var(--color-text-muted);font-size:var(--vn-text-body-sm-size);">불러오고 있습니다</div>
               </div>
             </div>
           </div>
@@ -1152,7 +1152,7 @@ const TasksView = {
         </div>
 
         <div style="display:flex;justify-content:flex-end;padding-top:16px;border-top:1px solid var(--color-border);flex-shrink:0;margin-top:4px;">
-          <button class="btn" id="detail-close-btn">닫기</button>
+          <button class="vn-btn" id="detail-close-btn">닫기</button>
         </div>
       </div>
     `;
@@ -1198,7 +1198,7 @@ const TasksView = {
       });
     });
 
-    // 서브태스크 추가 — 중복 제출 방지(busy 플래그) + Enter 키 preventDefault
+    // 서브태스크 추가 - 중복 제출 방지(busy 플래그) + Enter 키 preventDefault
     let _subtaskAddBusy = false;
     const addSubtask = async () => {
       if (_subtaskAddBusy) return;
@@ -1315,14 +1315,14 @@ const TasksView = {
       const colorInput = overlay.querySelector('#new-tag-color');
       const name = nameInput?.value.trim();
       if (!name) { App.toast('태그 이름을 입력하세요', 'error'); return; }
-      const color = colorInput?.value || '#4F6EF7';
+      const color = colorInput?.value || 'var(--vn-color-data-cat-1)';
       try {
         const res = await API.post('/tags', { name, color });
         const newTag = res.data;
         // 생성된 태그를 현재 업무에 자동 연결
         await API.post(`/tasks/${task.id}/tags`, { tag_id: newTag.id });
         nameInput.value = '';
-        colorInput.value = '#4F6EF7';
+        colorInput.value = 'var(--vn-color-data-cat-1)';
         await this._loadTags(task.id, overlay);
         App.toast(`태그 "${name}" 생성 및 추가됨`, 'success');
       } catch (e) {
@@ -1330,12 +1330,12 @@ const TasksView = {
       }
     });
 
-    // 첨부파일 버튼 클릭 → file input 트리거
+    // 첨부파일 버튼 클릭 -> file input 트리거
     overlay.querySelector('#attachment-btn')?.addEventListener('click', () => {
       overlay.querySelector('#attachment-input')?.click();
     });
 
-    // 파일 선택 → 업로드
+    // 파일 선택 -> 업로드
     overlay.querySelector('#attachment-input')?.addEventListener('change', async (e) => {
       const files = e.target.files;
       if (!files || files.length === 0) return;
@@ -1349,7 +1349,7 @@ const TasksView = {
         e.target.value = '';
         attachmentsLoaded = false;
         await this._loadAttachments(task.id, overlay);
-        App.toast('파일이 첨부되었습니다.', 'success');
+        App.toast('파일이 첨부됐습니다.', 'success');
       } catch {
         App.toast('업로드 실패', 'error');
       }
@@ -1372,10 +1372,10 @@ const TasksView = {
           const pct = Math.round((done / subtasks.length) * 100);
           progressWrap.innerHTML = `
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-              <div style="flex:1;height:5px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;">
+              <div style="flex:1;height:5px;background:var(--vn-color-border-default);border-radius:3px;overflow:hidden;">
                 <div style="height:100%;width:${pct}%;background:var(--color-primary);border-radius:3px;transition:width 0.3s;"></div>
               </div>
-              <span style="font-size:11px;color:var(--color-text-muted);flex-shrink:0;">${done}/${subtasks.length} 완료</span>
+              <span style="font-size:var(--vn-text-caption-size);color:var(--color-text-muted);flex-shrink:0;">${done}/${subtasks.length} 완료</span>
             </div>`;
         } else {
           progressWrap.innerHTML = '';
@@ -1383,7 +1383,7 @@ const TasksView = {
       }
 
       if (subtasks.length === 0) {
-        container.innerHTML = '<div style="padding:12px;color:var(--color-text-muted);font-size:12px;text-align:center;">서브태스크가 없습니다</div>';
+        container.innerHTML = '<div style="padding:12px;color:var(--color-text-muted);font-size:var(--vn-text-body-sm-size);text-align:center;">서브태스크가 없습니다</div>';
         return;
       }
 
@@ -1393,10 +1393,10 @@ const TasksView = {
       container.innerHTML = subtasks.map(s => {
         const st = s.status || (s.done ? 'done' : 'todo');
         const assigneeHtml = s.assignee_name
-          ? `<span style="font-size:11px;color:var(--color-text-muted);margin-left:4px;">@${escHtml(s.assignee_name)}</span>`
+          ? `<span style="font-size:var(--vn-text-caption-size);color:var(--color-text-muted);margin-left:4px;">@${escHtml(s.assignee_name)}</span>`
           : '';
         const dueHtml = s.due_date
-          ? `<span style="font-size:10px;color:var(--color-text-hint);">${s.due_date.slice(0,10)}</span>`
+          ? `<span style="font-size:var(--vn-text-caption-size);color:var(--color-text-hint);">${s.due_date.slice(0,10)}</span>`
           : '';
         const statusSelectHtml = `
           <select class="subtask-status-select ${statusClass[st] || 'subtask-status-todo'}" title="상태 변경">
@@ -1414,11 +1414,11 @@ const TasksView = {
                 ${assigneeHtml}${dueHtml}
               </div>
             </div>
-            <button class="subtask-delete" title="삭제">✕</button>
+            <button class="subtask-delete" title="삭제" aria-label="삭제"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button>
           </div>`;
       }).join('');
 
-      // 체크박스 토글 → status 동기화 (todo ↔ done)
+      // 체크박스 토글 -> status 동기화 (todo ↔ done)
       container.querySelectorAll('.subtask-check').forEach(cb => {
         cb.addEventListener('change', async () => {
           const item = cb.closest('.subtask-item');
@@ -1433,7 +1433,7 @@ const TasksView = {
         });
       });
 
-      // 상태 dropdown 변경 → 직접 상태 지정 (todo / in_progress / done)
+      // 상태 dropdown 변경 -> 직접 상태 지정 (todo / in_progress / done)
       container.querySelectorAll('.subtask-status-select').forEach(sel => {
         sel.addEventListener('change', async (e) => {
           e.stopPropagation();
@@ -1460,11 +1460,11 @@ const TasksView = {
         });
       });
     } catch (e) {
-      container.innerHTML = '<div style="padding:12px;color:var(--color-warn-text);font-size:12px;">불러오기 실패</div>';
+      container.innerHTML = '<div style="padding:12px;color:var(--color-warn-text);font-size:var(--vn-text-body-sm-size);">불러오기 실패</div>';
     }
   },
 
-  // 댓글 로드 및 렌더 — 본인 댓글에 수정/삭제 UI 포함
+  // 댓글 로드 및 렌더 - 본인 댓글에 수정/삭제 UI 포함
   async _loadComments(taskId, overlay) {
     const container = overlay.querySelector('#comment-list');
     if (!container) return;
@@ -1472,7 +1472,7 @@ const TasksView = {
       const res = await API.get(`/tasks/${taskId}/comments`);
       const comments = res.data || [];
       if (comments.length === 0) {
-        container.innerHTML = '<div style="padding:12px;color:var(--color-text-muted);font-size:12px;text-align:center;">댓글이 없습니다</div>';
+        container.innerHTML = '<div style="padding:12px;color:var(--color-text-muted);font-size:var(--vn-text-body-sm-size);text-align:center;">댓글이 없습니다</div>';
         return;
       }
       const currentUserId = App.user?.id;
@@ -1514,17 +1514,17 @@ const TasksView = {
       container.querySelectorAll('.comment-delete-btn').forEach(btn => {
         btn.addEventListener('click', async (e) => {
           e.stopPropagation();
-          const confirmed = await App.confirm('이 댓글을 삭제하시겠습니까?');
+          const confirmed = await App.confirm('이 댓글을 삭제할까요?');
           if (!confirmed) return;
           try {
             await API.del(`/tasks/${taskId}/comments/${btn.dataset.commentId}`);
-            App.toast('댓글이 삭제되었습니다.', 'success');
+            App.toast('댓글이 삭제됐습니다.', 'success');
             await this._loadComments(taskId, overlay);
           } catch { App.toast('댓글 삭제 실패', 'error'); }
         });
       });
 
-      // 수정 버튼 — 인라인 편집
+      // 수정 버튼 - 인라인 편집
       container.querySelectorAll('.comment-edit-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1534,10 +1534,10 @@ const TasksView = {
           const rawContent = bodyEl.dataset.rawContent;
 
           bodyEl.innerHTML = `
-            <textarea class="comment-edit-textarea" style="width:100%;min-height:60px;font-size:12px;font-family:inherit;padding:8px;border-radius:6px;border:0.5px solid var(--color-primary);background:var(--color-bg-secondary);color:var(--color-text-primary);resize:vertical;outline:none;">${escHtml(rawContent)}</textarea>
+            <textarea class="comment-edit-textarea" style="width:100%;min-height:60px;font-size:var(--vn-text-body-sm-size);font-family:inherit;padding:8px;border-radius:6px;border:0.5px solid var(--color-primary);background:var(--color-bg-secondary);color:var(--color-text-primary);resize:vertical;outline:none;">${escHtml(rawContent)}</textarea>
             <div style="display:flex;gap:6px;margin-top:6px;">
-              <button class="btn btn-primary comment-save-btn" style="font-size:11px;padding:4px 10px;">저장</button>
-              <button class="btn comment-cancel-btn" style="font-size:11px;padding:4px 10px;">취소</button>
+              <button class="vn-btn vn-btn--sm vn-btn--primary comment-save-btn">저장</button>
+              <button class="vn-btn vn-btn--sm comment-cancel-btn">취소</button>
             </div>
           `;
           bodyEl.querySelector('.comment-edit-textarea').focus();
@@ -1547,7 +1547,7 @@ const TasksView = {
             if (!newContent) { App.toast('댓글 내용을 입력하세요', 'error'); return; }
             try {
               await API.put(`/tasks/${taskId}/comments/${commentId}`, { content: newContent });
-              App.toast('댓글이 수정되었습니다.', 'success');
+              App.toast('댓글이 수정됐습니다.', 'success');
               await this._loadComments(taskId, overlay);
             } catch { App.toast('댓글 수정 실패', 'error'); }
           });
@@ -1568,11 +1568,11 @@ const TasksView = {
       });
 
     } catch (e) {
-      container.innerHTML = '<div style="padding:12px;color:var(--color-warn-text);font-size:12px;">불러오기 실패</div>';
+      container.innerHTML = '<div style="padding:12px;color:var(--color-warn-text);font-size:var(--vn-text-body-sm-size);">불러오기 실패</div>';
     }
   },
 
-  // 태그 로드 및 렌더 — 전체 태그를 체크박스 리스트로 표시
+  // 태그 로드 및 렌더 - 전체 태그를 체크박스 목록로 표시
   async _loadTags(taskId, overlay) {
     const container = overlay.querySelector('#task-tags-list');
     if (!container) return;
@@ -1586,7 +1586,7 @@ const TasksView = {
       const attachedIds = taskTags.map(t => String(t.id));
 
       if (allTags.length === 0) {
-        container.innerHTML = '<div style="font-size:12px;color:var(--color-text-muted);">태그가 없습니다. 아래에서 새 태그를 만들어보세요.</div>';
+        container.innerHTML = '<div style="font-size:var(--vn-text-body-sm-size);color:var(--color-text-muted);">태그가 없습니다. 아래에서 새 태그를 만들 수 있습니다.</div>';
         return;
       }
 
@@ -1596,10 +1596,10 @@ const TasksView = {
       container.innerHTML = sorted.map(tag => {
         const isAttached = attachedIds.includes(String(tag.id));
         return `
-          <div class="tag-select-item${isAttached ? ' tag-selected' : ''}" data-tag-id="${tag.id}" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;cursor:pointer;border:1px solid ${isAttached ? escHtml(tag.color) + '80' : 'var(--color-border)'};background:${isAttached ? escHtml(tag.color) + '20' : 'transparent'};transition:all 0.15s;font-size:12px;white-space:nowrap;position:relative;">
+          <div class="tag-select-item${isAttached ? ' tag-selected' : ''}" data-tag-id="${tag.id}" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;cursor:pointer;border:1px solid ${isAttached ? escHtml(tag.color) + '80' : 'var(--color-border)'};background:${isAttached ? escHtml(tag.color) + '20' : 'transparent'};transition:all 0.15s;font-size:var(--vn-text-body-sm-size);white-space:nowrap;position:relative;">
             <span style="width:8px;height:8px;border-radius:50%;background:${escHtml(tag.color)};flex-shrink:0;"></span>
             <span class="tag-select-name" style="color:${isAttached ? escHtml(tag.color) : 'var(--color-text-primary)'};font-weight:${isAttached ? '600' : '400'};">${escHtml(tag.name)}</span>
-            ${isAttached ? '<span style="font-size:10px;color:var(--color-done-text);margin-left:2px;">✓</span>' : ''}
+            ${isAttached ? '<span style="font-size:var(--vn-text-caption-size);color:var(--color-done-text);margin-left:2px;">✓</span>' : ''}
             <button class="tag-edit-btn" data-tag-id="${tag.id}" title="수정" style="display:none;padding:1px;border:none;background:transparent;cursor:pointer;color:var(--color-text-muted);flex-shrink:0;">
               <svg width="10" height="10" viewBox="0 0 16 16" fill="none"><path d="M11.5 1.5l3 3-9 9H2.5v-3l9-9z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
             </button>
@@ -1648,10 +1648,10 @@ const TasksView = {
           if (!tag) return;
           const item = btn.closest('.tag-select-item');
           item.innerHTML = `
-            <input type="text" class="tag-edit-name" value="${escHtml(tag.name)}" style="flex:1;font-size:12px;padding:3px 6px;border-radius:4px;border:0.5px solid var(--color-primary);background:var(--color-bg-secondary);color:var(--color-text-primary);font-family:inherit;outline:none;">
+            <input type="text" class="tag-edit-name" value="${escHtml(tag.name)}" style="flex:1;font-size:var(--vn-text-body-sm-size);padding:3px 6px;border-radius:4px;border:0.5px solid var(--color-primary);background:var(--color-bg-secondary);color:var(--color-text-primary);font-family:inherit;outline:none;">
             <input type="color" class="tag-edit-color" value="${escHtml(tag.color)}" style="width:28px;height:28px;padding:1px;border:0.5px solid var(--color-border);border-radius:4px;cursor:pointer;background:transparent;">
-            <button class="btn btn-primary tag-save-btn" style="font-size:11px;padding:3px 8px;">저장</button>
-            <button class="btn tag-cancel-btn" style="font-size:11px;padding:3px 8px;">취소</button>
+            <button class="vn-btn vn-btn--sm vn-btn--primary tag-save-btn">저장</button>
+            <button class="vn-btn vn-btn--sm tag-cancel-btn">취소</button>
           `;
           item.querySelector('.tag-edit-name').focus();
           item.querySelector('.tag-save-btn').addEventListener('click', async (ev) => {
@@ -1661,7 +1661,7 @@ const TasksView = {
             if (!newName) { App.toast('태그 이름을 입력하세요', 'error'); return; }
             try {
               await API.put(`/tags/${tagId}`, { name: newName, color: newColor });
-              App.toast('태그가 수정되었습니다.', 'success');
+              App.toast('태그가 수정됐습니다.', 'success');
               await this._loadTags(taskId, overlay);
             } catch { App.toast('태그 수정 실패', 'error'); }
           });
@@ -1682,18 +1682,18 @@ const TasksView = {
           e.stopPropagation();
           const tagId = btn.dataset.tagId;
           const tag = allTags.find(t => String(t.id) === String(tagId));
-          const confirmed = await App.confirm(`태그 "${tag?.name || ''}"을(를) 삭제하시겠습니까?`);
+          const confirmed = await App.confirm(`태그 "${tag?.name || ''}"을(를) 삭제할까요?`);
           if (!confirmed) return;
           try {
             await API.del(`/tags/${tagId}`);
-            App.toast('태그가 삭제되었습니다.', 'success');
+            App.toast('태그가 삭제됐습니다.', 'success');
             await this._loadTags(taskId, overlay);
           } catch { App.toast('태그 삭제 실패', 'error'); }
         });
       });
 
     } catch (e) {
-      container.innerHTML = '<div style="font-size:12px;color:var(--color-warn-text);">불러오기 실패</div>';
+      container.innerHTML = '<div style="font-size:var(--vn-text-body-sm-size);color:var(--color-warn-text);">불러오기 실패</div>';
     }
   },
 
@@ -1705,17 +1705,17 @@ const TasksView = {
       const res = await API.get(`/attachments/task/${taskId}`);
       const attachments = res.data || [];
       if (attachments.length === 0) {
-        list.innerHTML = '<div style="padding:12px;color:var(--color-text-muted);font-size:12px;text-align:center;">첨부파일이 없습니다</div>';
+        list.innerHTML = '<div style="padding:12px;color:var(--color-text-muted);font-size:var(--vn-text-body-sm-size);text-align:center;">첨부파일이 없습니다</div>';
         return;
       }
       list.innerHTML = attachments.map(a => {
         const size = a.filesize ? this._formatFileSize(a.filesize) : '';
         return `
           <div class="attachment-item" data-attach-id="${a.id}">
-            <span class="attachment-icon">📎</span>
+            <span class="attachment-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-paperclip"/></svg></span>
             <a href="/task/api/attachments/download/${a.id}" target="_blank" class="attachment-name">${escHtml(a.filename)}</a>
             ${size ? `<span class="attachment-size">${size}</span>` : ''}
-            <button class="attachment-del" title="삭제">✕</button>
+            <button class="attachment-del" title="삭제" aria-label="삭제"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button>
           </div>
         `;
       }).join('');
@@ -1725,7 +1725,7 @@ const TasksView = {
         btn.addEventListener('click', async () => {
           const item = btn.closest('.attachment-item');
           const attachId = item.dataset.attachId;
-          const confirmed = await App.confirm('이 파일을 삭제하시겠습니까?');
+          const confirmed = await App.confirm('이 파일을 삭제할까요?');
           if (!confirmed) return;
           try {
             await API.del(`/attachments/${attachId}`);
@@ -1736,7 +1736,7 @@ const TasksView = {
         });
       });
     } catch {
-      list.innerHTML = '<div style="padding:12px;color:var(--color-warn-text);font-size:12px;">불러오기 실패</div>';
+      list.innerHTML = '<div style="padding:12px;color:var(--color-warn-text);font-size:var(--vn-text-body-sm-size);">불러오기 실패</div>';
     }
   },
 
@@ -1781,7 +1781,7 @@ const TasksView = {
     if (diff < 60) return `${diff}초 전`;
     if (diff < 3600) return `${Math.floor(diff / 60)}분 전`;
     if (diff < 86400) return `${Math.floor(diff / 3600)}시간 전`;
-    return new Date(dateStr).toLocaleDateString('ko-KR');
+    return vnDate(dateStr);
   },
 
   bindDragDrop(content) {
@@ -1850,14 +1850,14 @@ const TasksView = {
         <label>분류 카테고리</label>
         <div style="display:flex;align-items:center;gap:6px;">
           <select id="f-category" style="flex:1">${App.categoryOptions(task?.category_id)}</select>
-          <button type="button" class="btn btn-default" id="btn-inline-add-cat" style="white-space:nowrap;padding:8px 10px;font-size:12px;">+ 신규</button>
+          <button type="button" class="vn-btn vn-btn--sm" id="btn-inline-add-cat"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>추가</button>
         </div>
         <div id="inline-add-cat-area" style="display:none;margin-top:8px;padding:10px 12px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-bg-secondary);">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <input type="text" id="inline-cat-name" placeholder="분류명" style="flex:1;min-width:120px;padding:6px 10px;font-size:13px;">
-            <input type="color" id="inline-cat-color" value="#4F6EF7" style="width:36px;height:32px;padding:1px;border-radius:6px;cursor:pointer;background:transparent;border:1px solid var(--color-border);">
-            <button type="button" class="btn btn-primary" id="btn-inline-cat-confirm" style="padding:6px 12px;font-size:12px;">추가</button>
-            <button type="button" class="btn btn-default" id="btn-inline-cat-cancel" style="padding:6px 12px;font-size:12px;">취소</button>
+            <input type="text" id="inline-cat-name" placeholder="분류명" style="flex:1;min-width:120px;padding:6px 10px;font-size:var(--vn-text-body-size);">
+            <input type="color" id="inline-cat-color" value="${vnToken('--vn-color-brand-blue')}" style="width:36px;height:32px;padding:1px;border-radius:6px;cursor:pointer;background:transparent;border:1px solid var(--color-border);">
+            <button type="button" class="vn-btn vn-btn--sm" id="btn-inline-cat-cancel">취소</button>
+            <button type="button" class="vn-btn vn-btn--sm vn-btn--primary" id="btn-inline-cat-confirm">추가</button>
           </div>
         </div>
       </div>
@@ -1882,7 +1882,7 @@ const TasksView = {
           <option value="extra" ${task?.work_type==='extra'?'selected':''}>추가 업무</option>
           <option value="project" ${task?.work_type==='project'?'selected':''}>프로젝트</option>
         </select>
-        <div style="font-size:11px;color:var(--color-text-hint);margin-top:4px;">업무의 성격 분류 (반기 리포트에서 집계됨)</div>
+        <div style="font-size:var(--vn-text-caption-size);color:var(--color-text-hint);margin-top:4px;">업무의 성격 분류 (반기 리포트에서 집계됨)</div>
       </div>
       ${statusHtml}
     `;
@@ -1906,10 +1906,10 @@ const TasksView = {
       }
       if (isEdit) {
         await API.put(`/tasks/${task.id}`, data);
-        App.toast('업무가 수정되었습니다.', 'success');
+        App.toast('업무가 수정됐습니다.', 'success');
       } else {
         await API.post('/tasks', data);
-        App.toast('업무가 추가되었습니다.', 'success');
+        App.toast('업무가 추가됐습니다.', 'success');
       }
       await this.loadTasks();
       this.renderBoard(document.getElementById('content'));
@@ -1918,7 +1918,7 @@ const TasksView = {
       if (pendingCategoryReview) {
         const review = pendingCategoryReview;
         pendingCategoryReview = null;
-        const ok = await App.confirm(`방금 추가한 분류 "${review.name}"의 세부 설정을 설정 화면에서 확인하시겠어요?`, { confirmLabel: '확인', confirmClass: 'btn btn-primary' });
+        const ok = await App.confirm(`방금 추가한 분류 "${review.name}"의 세부 설정을 설정 화면에서 확인할까요?`, { confirmLabel: '설정 열기', confirmClass: 'vn-btn vn-btn--primary' });
         if (ok) {
           SettingsView.focusEntity = { type: 'category', id: review.id };
           App.navigate('settings');
@@ -1941,7 +1941,7 @@ const TasksView = {
       if (!name) { App.toast('분류명을 입력해주세요.', 'error'); return; }
       try {
         const res = await API.post('/categories', { name, color });
-        App.toast(`"${res.data.name}" 분류가 추가되었습니다.`, 'success');
+        App.toast(`"${res.data.name}" 분류가 추가됐습니다.`, 'success');
         await App.loadMeta();
         // select 옵션만 갱신 (다른 필드 유지)
         const sel = document.getElementById('f-category');

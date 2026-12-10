@@ -1,5 +1,5 @@
 // 전시회 (외부 행사 참가 이력 + 검토) 뷰
-// 업무 현황과 같은 구성: 필터 바 -> 리스트 표 -> 상세 팝오버(탭) -> 슬라이드 패널 폼
+// 업무 현황과 같은 구성: 필터 바 -> 목록 표 -> 상세 팝오버(탭) -> 슬라이드 패널 폼
 const ExhibitionsView = {
   items: [],
   editor: false,
@@ -15,7 +15,7 @@ const ExhibitionsView = {
   DECISIONS: ['검토중', '참가', '불참', '보류', '참관', '취소'],
   NO_BOOTH_FORMS: ['발표', '패널', '참석'],
   PARTNER_FORMS: ['공동관', '파트너 부스 지원'],
-  // 진행 기록 제목 추천 (2025년 전시회 체크리스트 단계명)
+  // 진행 기록 제목 추천 (2025년 전시회 점검 목록 단계명)
   LOG_STEPS: ['참가 검토', '부스 신청', '부스 기안', '부대시설 신청', '부대시설 기안', '부스 배정', '디렉토리 등 서류 제출',
     '출입증 신청', '부대행사 신청', '부스 디자인 컨펌', '전시 콘텐츠 구성', '백월 문구 확정', '부스 인력 확정',
     '현장 운영', '리드 수집', 'DB 수취 및 Relate 입력', 'EDM 발송', '결과 보고서'],
@@ -25,13 +25,13 @@ const ExhibitionsView = {
     content.innerHTML = `
       <div class="loading-state">
         <div class="loading-spinner"></div>
-        <span>행사 목록 불러오는 중...</span>
+        <span>행사 목록을 불러오고 있습니다</span>
       </div>
     `;
     await this.load();
 
     const actions = document.getElementById('topbar-actions');
-    actions.innerHTML = this.editor ? '<button class="btn btn-primary" id="btn-add-exh">+ 행사 추가</button>' : '';
+    actions.innerHTML = this.editor ? '<button class="vn-btn vn-btn--primary" id="btn-add-exh"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>행사 추가</button>' : '';
     document.getElementById('btn-add-exh')?.addEventListener('click', () => this.openForm());
 
     if (!this.editor) this.mode = 'history';
@@ -118,17 +118,17 @@ const ExhibitionsView = {
     const hasFilters = this.filterYears.length || this.filterKinds.length || this.filterProducts.length;
 
     const chip = (attr, value, label, checked) => `
-      <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;padding:3px 8px;border-radius:6px;border:0.5px solid var(--color-border);background:${checked ? 'var(--color-primary-bg)' : 'var(--color-bg-secondary)'};color:var(--color-text-primary);">
+      <label style="display:flex;align-items:center;gap:5px;font-size:var(--vn-text-body-sm-size);cursor:pointer;padding:3px 8px;border-radius:6px;border:0.5px solid var(--color-border);background:${checked ? 'var(--color-primary-bg)' : 'var(--color-bg-secondary)'};color:var(--color-text-primary);">
         <input type="checkbox" ${attr}="${escHtml(value)}" ${checked ? 'checked' : ''} style="width:auto;height:auto;margin:0;accent-color:var(--color-primary);">
         ${escHtml(label)}
       </label>`;
-    const groupLabel = (t) => `<div style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:8px;">${t}</div>`;
+    const groupLabel = (t) => `<div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:8px;">${t}</div>`;
 
     const dropdownHtml = `
       <div class="filter-dropdown" id="exh-filter-dropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:80;background:var(--color-bg-primary);border-radius:10px;padding:16px;min-width:340px;max-width:440px;box-shadow:var(--shadow-lg);border:0.5px solid var(--color-border);">
         ${groupLabel('연도')}
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
-          ${years.map(y => chip('data-f-year', y, y, this.filterYears.includes(y))).join('') || '<span style="font-size:12px;color:var(--color-text-hint);">없음</span>'}
+          ${years.map(y => chip('data-f-year', y, y, this.filterYears.includes(y))).join('') || '<span style="font-size:var(--vn-text-body-sm-size);color:var(--color-text-hint);">없음</span>'}
         </div>
         ${groupLabel('유형')}
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
@@ -139,16 +139,16 @@ const ExhibitionsView = {
           ${App.products.map(p => chip('data-f-product', p.id, p.name, this.filterProducts.includes(String(p.id)))).join('')}
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:8px;border-top:1px solid var(--color-border);">
-          <button class="btn" id="exh-filter-reset" style="font-size:12px;padding:5px 12px;">초기화</button>
-          <button class="btn btn-primary" id="exh-filter-apply" style="font-size:12px;padding:5px 12px;">적용</button>
+          <button class="vn-btn vn-btn--sm" id="exh-filter-reset">초기화</button>
+          <button class="vn-btn vn-btn--primary vn-btn--sm" id="exh-filter-apply">적용</button>
         </div>
       </div>
     `;
 
     const activeTags = [
-      ...this.filterYears.map(y => `<span class="filter-tag" data-rm-year="${escHtml(y)}">${escHtml(y)} ×</span>`),
-      ...this.filterKinds.map(k => `<span class="filter-tag" data-rm-kind="${escHtml(k)}">${escHtml(k)} ×</span>`),
-      ...this.filterProducts.map(id => `<span class="filter-tag" data-rm-product="${escHtml(id)}">${escHtml(App.getProductName(id))} ×</span>`),
+      ...this.filterYears.map(y => `<span class="filter-tag" data-rm-year="${escHtml(y)}">${escHtml(y)}<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></span>`),
+      ...this.filterKinds.map(k => `<span class="filter-tag" data-rm-kind="${escHtml(k)}">${escHtml(k)}<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></span>`),
+      ...this.filterProducts.map(id => `<span class="filter-tag" data-rm-product="${escHtml(id)}">${escHtml(App.getProductName(id))}<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></span>`),
     ].join('');
 
     const modeToggle = this.editor ? `
@@ -163,7 +163,7 @@ const ExhibitionsView = {
         ${modeToggle}
         <button class="filter-btn ${!hasFilters && !this.query ? 'active' : ''}" id="exh-filter-all">전체</button>
         <div style="position:relative;">
-          <button class="filter-btn ${hasFilters ? 'active' : ''}" id="exh-filter-toggle">필터 ▼</button>
+          <button class="filter-btn ${hasFilters ? 'active' : ''}" id="exh-filter-toggle">필터<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
           ${dropdownHtml}
         </div>
         <input type="search" id="exh-search" class="exh-search" value="${escHtml(this.query)}" placeholder="행사명, 장소, 백월 문구, 제품 검색">
@@ -234,7 +234,7 @@ const ExhibitionsView = {
           <td class="list-cell-title"><span class="list-cell-display">${escHtml(e.name)}</span></td>
           <td>${escHtml(e.event_kind || '')}</td>
           <td>
-            <select class="list-status-select exh-decision" data-id="${e.id}" style="font-size:11px;padding:2px 6px;background:var(--color-bg-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border);border-radius:6px;cursor:pointer;">
+            <select class="list-status-select exh-decision" data-id="${e.id}" style="font-size:var(--vn-text-caption-size);padding:2px 6px;background:var(--color-bg-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border);border-radius:6px;cursor:pointer;">
               ${this.DECISIONS.map(d => `<option value="${d}" ${e.decision === d ? 'selected' : ''}>${d}</option>`).join('')}
             </select>
           </td>
@@ -364,7 +364,8 @@ const ExhibitionsView = {
   exportCsv() {
     const esc = (v) => {
       const s = String(v ?? '');
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      const Q = String.fromCharCode(34); // 큰따옴표
+      return /[\x22,\n]/.test(s) ? `${Q}${s.replace(/\x22/g, Q + Q)}${Q}` : s;
     };
     const csv = '﻿' + this.exportRows().map(r => r.map(esc).join(',')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
@@ -397,13 +398,13 @@ const ExhibitionsView = {
     App.setDeepLink('exhibitions', e.id);
     document.querySelector('.exh-detail-overlay')?.remove();
 
-    const label = (t) => `<div style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">${t}</div>`;
-    const field = (t, v) => `<div>${label(t)}<div style="font-size:13px;line-height:1.5;">${v || '<span style="color:var(--color-text-hint)">-</span>'}</div></div>`;
-    const block = (t, v) => v ? `
+    const label = (t) => `<div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">${t}</div>`;
+    const field = (t, v) => `<div>${label(t)}<div style="font-size:var(--vn-text-body-size);line-height:1.5;">${v || '<span style="color:var(--color-text-hint)">-</span>'}</div></div>`;
+    const block = (t, v) => (v ? `
       <div style="margin-bottom:16px;">
         ${label(t)}
-        <div style="font-size:13px;line-height:1.6;white-space:pre-wrap;background:var(--color-bg-secondary);padding:10px 12px;border-radius:8px;">${escHtml(v)}</div>
-      </div>` : '';
+        <div style="font-size:var(--vn-text-body-size);line-height:1.6;white-space:pre-wrap;background:var(--color-bg-secondary);padding:10px 12px;border-radius:8px;">${escHtml(v)}</div>
+      </div>` : '');
 
     const keyFiles = (e.files || []).filter(f => f.is_key);
     const keyImages = keyFiles.filter(f => this.isImage(f));
@@ -464,14 +465,14 @@ const ExhibitionsView = {
         <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;flex-shrink:0;">
           <div style="flex:1;padding-right:16px;">
             <div style="margin-bottom:8px;">${categoryTag(e.event_kind || '전시회')}</div>
-            <div style="font-size:18px;font-weight:700;line-height:1.4;color:var(--color-text-primary);">${escHtml(e.name)}</div>
+            <div style="font-size:var(--vn-text-heading-1-size);font-weight:700;line-height:1.4;color:var(--color-text-primary);">${escHtml(e.name)}</div>
             ${this.editor ? `
-              <button class="btn btn-default" id="exh-edit-btn" style="padding:4px 12px;font-size:12px;display:inline-flex;align-items:center;gap:5px;margin-top:8px;">
+              <button class="vn-btn vn-btn--sm" id="exh-edit-btn" style="display:inline-flex;align-items:center;gap:5px;margin-top:8px;">
                 <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M11.5 1.5l3 3-9 9H2.5v-3l9-9z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
                 행사 수정
               </button>` : ''}
           </div>
-          <button class="popover-close" id="exh-detail-close" style="flex-shrink:0;" aria-label="닫기">×</button>
+          <button class="popover-close" id="exh-detail-close" style="flex-shrink:0;" aria-label="닫기"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
 
         <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;flex-shrink:0;">
@@ -497,8 +498,8 @@ const ExhibitionsView = {
         </div>
 
         <div style="display:flex;justify-content:space-between;padding-top:16px;border-top:1px solid var(--color-border);flex-shrink:0;margin-top:4px;">
-          ${this.editor ? '<button class="btn btn-danger" id="exh-delete-btn">삭제</button>' : '<span></span>'}
-          <button class="btn" id="exh-detail-close-btn">닫기</button>
+          ${this.editor ? '<button class="vn-btn vn-btn--danger" id="exh-delete-btn">삭제</button>' : '<span></span>'}
+          <button class="vn-btn" id="exh-detail-close-btn">닫기</button>
         </div>
       </div>
     `;
@@ -569,7 +570,7 @@ const ExhibitionsView = {
         ${editable ? `
           <button class="exh-file-act exh-key-toggle ${f.is_key ? 'on' : ''}" data-key="${f.is_key ? '1' : '0'}" title="핵심 자료는 사업팀에도 보입니다">${f.is_key ? '핵심 자료' : '핵심 지정'}</button>
           ${this.isImage(f) ? '<button class="exh-file-act exh-cover-btn" title="목록 썸네일로 사용">대표 사진</button>' : ''}
-          <button class="attachment-del" title="삭제">✕</button>
+          <button class="attachment-del" title="삭제" aria-label="삭제"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button>
         ` : ''}
       </div>
     `;
@@ -580,8 +581,8 @@ const ExhibitionsView = {
     const upload = this.editor ? `
       <div class="attachment-upload" style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
         <input type="file" id="exh-file-input" style="display:none" multiple>
-        <button class="btn btn-default" id="exh-file-btn">파일 올리기</button>
-        <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--color-text-muted);cursor:pointer;">
+        <button class="vn-btn" id="exh-file-btn">파일 올리기</button>
+        <label style="display:flex;align-items:center;gap:5px;font-size:var(--vn-text-body-sm-size);color:var(--color-text-muted);cursor:pointer;">
           <input type="checkbox" id="exh-file-key" checked style="width:auto;height:auto;margin:0;accent-color:var(--color-primary);">
           핵심 자료로 올리기
         </label>
@@ -618,7 +619,7 @@ const ExhibitionsView = {
     input?.addEventListener('change', async () => {
       if (!input.files.length) return;
       try {
-        App.toast('업로드 중...', 'info');
+        App.toast('올리고 있습니다', 'info');
         await this.uploadFiles(e.id, input.files, { isKey: overlay.querySelector('#exh-file-key')?.checked });
         App.toast('파일을 올렸습니다.', 'success');
         this.reopen(e.id);
@@ -682,7 +683,7 @@ const ExhibitionsView = {
           <span style="flex:1;"></span>
           <span class="exh-sub">${escHtml(l.author_name || '')}</span>
           <button class="exh-file-act exh-log-edit">수정</button>
-          <button class="attachment-del exh-log-del" title="삭제">✕</button>
+          <button class="attachment-del exh-log-del" title="삭제" aria-label="삭제"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         ${l.body ? `<div class="exh-log-body">${escHtml(l.body)}</div>` : ''}
         ${(filesByLog[l.id] || []).map(f => this.fileRow(f, false)).join('')}
@@ -700,8 +701,8 @@ const ExhibitionsView = {
         </div>
         <textarea id="exh-log-body" rows="3" placeholder="확인한 내용, 결정한 내용"></textarea>
         <div style="display:flex;align-items:center;gap:8px;">
-          <input type="file" id="exh-log-files" multiple style="flex:1;font-size:12px;">
-          <button class="btn btn-primary" id="exh-log-add-btn" style="padding:6px 14px;font-size:12px;">기록 추가</button>
+          <input type="file" id="exh-log-files" multiple style="flex:1;font-size:var(--vn-text-body-sm-size);">
+          <button class="vn-btn vn-btn--sm vn-btn--primary" id="exh-log-add-btn">기록 추가</button>
         </div>
       </div>
     `;
@@ -747,8 +748,8 @@ const ExhibitionsView = {
           </div>
           <textarea class="el-body" rows="3">${escHtml(log.body || '')}</textarea>
           <div style="display:flex;justify-content:flex-end;gap:6px;">
-            <button class="btn el-cancel" style="padding:5px 12px;font-size:12px;">취소</button>
-            <button class="btn btn-primary el-save" style="padding:5px 12px;font-size:12px;">저장</button>
+            <button class="vn-btn vn-btn--sm el-cancel">취소</button>
+            <button class="vn-btn vn-btn--sm vn-btn--primary el-save">저장</button>
           </div>
         </div>
       `;
@@ -772,7 +773,7 @@ const ExhibitionsView = {
     const total = costs.reduce((s, c) => s + (Number(c.amount) || 0), 0);
     const input = (cls, ph, w) => `<input type="text" class="${cls}" placeholder="${ph}" style="${w ? `width:${w};` : 'flex:1;'}min-width:0;">`;
     return `
-      <div style="font-size:11px;font-weight:600;color:var(--color-text-muted);letter-spacing:0.3px;margin-bottom:8px;">비용 ${costs.length ? `<span style="font-weight:500;">합계 ${total.toLocaleString('ko-KR')}원</span>` : ''}</div>
+      <div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);letter-spacing:0.3px;margin-bottom:8px;">비용 ${costs.length ? `<span style="font-weight:500;">합계 ${total.toLocaleString('ko-KR')}원</span>` : ''}</div>
       <table class="list-view-table exh-mini-table">
         <tbody>
           ${costs.map(c => `
@@ -780,16 +781,16 @@ const ExhibitionsView = {
               <td>${escHtml(c.item)}</td>
               <td class="exh-num">${c.amount != null ? Number(c.amount).toLocaleString('ko-KR') + '원' : '-'}</td>
               <td class="exh-sub">${escHtml(c.memo || '')}</td>
-              <td style="width:28px;"><button class="attachment-del exh-cost-del" title="삭제">✕</button></td>
+              <td style="width:28px;"><button class="attachment-del exh-cost-del" title="삭제" aria-label="삭제"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button></td>
             </tr>`).join('') || '<tr><td colspan="4" class="exh-empty">비용 항목이 없습니다</td></tr>'}
         </tbody>
       </table>
       <div style="display:flex;gap:6px;margin:8px 0 24px;">
         ${input('exh-cost-item', '항목 (예: 부스비)')}${input('exh-cost-amount', '금액', '110px')}${input('exh-cost-memo', '메모')}
-        <button class="btn btn-default exh-cost-add" style="padding:6px 12px;font-size:12px;">추가</button>
+        <button class="vn-btn vn-btn--sm exh-cost-add">추가</button>
       </div>
 
-      <div style="font-size:11px;font-weight:600;color:var(--color-text-muted);letter-spacing:0.3px;margin-bottom:8px;">인력과 연락처</div>
+      <div style="font-size:var(--vn-text-caption-size);font-weight:700;color:var(--color-text-muted);letter-spacing:0.3px;margin-bottom:8px;">인력과 연락처</div>
       <table class="list-view-table exh-mini-table">
         <tbody>
           ${(e.people || []).map(p => `
@@ -798,13 +799,13 @@ const ExhibitionsView = {
               <td>${escHtml(p.name)}</td>
               <td class="exh-sub">${escHtml(p.org || '')}</td>
               <td class="exh-sub">${escHtml(p.contact || '')}</td>
-              <td style="width:28px;"><button class="attachment-del exh-person-del" title="삭제">✕</button></td>
+              <td style="width:28px;"><button class="attachment-del exh-person-del" title="삭제" aria-label="삭제"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button></td>
             </tr>`).join('') || '<tr><td colspan="5" class="exh-empty">등록된 인력이 없습니다</td></tr>'}
         </tbody>
       </table>
       <div style="display:flex;gap:6px;margin-top:8px;">
         ${input('exh-p-role', '역할 (예: 부스 운영)', '120px')}${input('exh-p-name', '이름', '90px')}${input('exh-p-org', '소속')}${input('exh-p-contact', '연락처')}
-        <button class="btn btn-default exh-person-add" style="padding:6px 12px;font-size:12px;">추가</button>
+        <button class="vn-btn vn-btn--sm exh-person-add">추가</button>
       </div>
       <div class="exh-hint" style="margin-top:12px;">주최 사이트 비밀번호 같은 로그인 정보는 적지 마세요. 변경 이력에 그대로 남습니다.</div>
     `;
@@ -860,7 +861,7 @@ const ExhibitionsView = {
         <input type="text" id="ef-name" list="ef-line-list" value="${v('name')}" placeholder="예: SEDEX 2026" autocomplete="off">
         <datalist id="ef-line-list">${lineNames.map(n => `<option value="${escHtml(n)}">`).join('')}</datalist>
         <input type="hidden" id="ef-line-id" value="">
-        <div id="ef-line-hint" style="font-size:11px;color:var(--color-text-hint);margin-top:4px;">지난 행사명을 고르면 주최, 장소, 홈페이지를 채우고 다른 해 기록과 연결합니다.</div>
+        <div id="ef-line-hint" style="font-size:var(--vn-text-caption-size);color:var(--color-text-hint);margin-top:4px;">지난 행사명을 고르면 주최, 장소, 홈페이지를 채우고 다른 해 기록과 연결합니다.</div>
       </div>
       <div class="form-row">
         <div class="form-group"><label>시작일</label><input type="date" id="ef-start" value="${this._d(e.start_date)}"></div>
@@ -875,7 +876,7 @@ const ExhibitionsView = {
         <div class="radio-group">
           ${this.DECISIONS.map(d => `<label><input type="radio" name="ef-decision" value="${d}" ${e.decision === d ? 'checked' : ''}>${d}</label>`).join('')}
         </div>
-        <div style="font-size:11px;color:var(--color-text-hint);margin-top:4px;">참가로 정하면 팀 캘린더와 외부 공개 캘린더에 행사 일정이 자동으로 들어갑니다.</div>
+        <div style="font-size:var(--vn-text-caption-size);color:var(--color-text-hint);margin-top:4px;">참가로 정하면 팀 캘린더와 외부 공개 캘린더에 행사 일정이 자동으로 들어갑니다.</div>
       </div>
       <div class="form-group"><label>결정 사유</label><textarea id="ef-reason" style="height:64px;" placeholder="참가, 불참 이유 (마케팅본부만 봄)">${v('decision_reason')}</textarea></div>
 
@@ -915,7 +916,7 @@ const ExhibitionsView = {
       <div class="form-group"><label>배포 자료</label><input type="text" id="ef-material" value="${v('material_text')}" placeholder="예: 리플렛, 브로슈어"></div>
 
       ${section('결과')}
-      <div style="font-size:11px;color:var(--color-text-hint);margin:-6px 0 12px;">모르는 값은 비워 두세요. 0과 빈 값은 다르게 저장됩니다.</div>
+      <div style="font-size:var(--vn-text-caption-size);color:var(--color-text-hint);margin:-6px 0 12px;">모르는 값은 비워 두세요. 0과 빈 값은 다르게 저장됩니다.</div>
       <div class="form-row">${numInput('ef-visitors', 'booth_visitors', '부스 방문')}${numInput('ef-consult', 'consult_count', '상담')}</div>
       <div class="form-row">${numInput('ef-db', 'db_count', 'DB')}${numInput('ef-db-large', 'db_large_corp', '대기업 DB')}</div>
       <div class="form-row">${numInput('ef-opp', 'opportunity_count', '영업 기회')}<div class="form-group"></div></div>

@@ -16,8 +16,6 @@ VIRNECT 마케팅팀 내부 업무 관리 웹 애플리케이션.
 - **앱 포트**: 3004
 - **Nginx 라우팅**: `location /task { proxy_pass http://task:3004; }`
 - **인증**: bcrypt 비밀번호 해싱 + HttpOnly 쿠키 세션
-- **폰트**: Pretendard
-- **주 색상**: #4F6EF7
 
 ## 디렉토리 구조
 ```
@@ -85,11 +83,8 @@ IG, FB, LI, YT, BL, EM, HM
 ## 콘텐츠 타입 코드
 I, C, V, S, Q, A, L, T
 
-## 디자인 레퍼런스
-Taskworld 스타일 — docs/디자인가이드.md 참조
-- 사이드바: 다크(#1C1E26), 카테고리 컬러 도트
-- 메인: 연회색 배경(#F2F3F7) + 흰 카드
-- 칸반: 진행중=파란 좌측 보더, 미진행=빨간 좌측 보더, 완료=투명도 75%
+## 화면 기준
+화면 기준: D:\apps\UIUX\APPLY.md 와 공통 CSS(src/styles/vn-tokens 또는 public/css/vn-tokens)를 따른다. 이 프로젝트에 화면 값을 따로 적지 않는다.
 
 ## 주요 기능
 - [ ] 로그인 / 회원가입
@@ -104,7 +99,7 @@ Taskworld 스타일 — docs/디자인가이드.md 참조
 - 기능 상세: docs/기능정의.md
 - 화면 구성: docs/화면정의.md
 - DB 스키마: docs/DB설계.md
-- 디자인 규칙: docs/디자인가이드.md
+- 화면 규칙: D:\apps\UIUX\APPLY.md (docs/디자인가이드.md는 이 한 줄로 바꿨다)
 
 ## 코딩 규칙
 - 변수명/함수명: 영어 camelCase

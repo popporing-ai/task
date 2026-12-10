@@ -12,7 +12,7 @@ const AuditView = {
   async render() {
     const content = document.getElementById('content');
     const actions = document.getElementById('topbar-actions');
-    actions.innerHTML = '<button class="btn btn-default" id="btn-export-csv">CSV 내보내기</button>';
+    actions.innerHTML = '<button class="vn-btn" id="btn-export-csv">CSV 내보내기</button>';
     document.getElementById('btn-export-csv').addEventListener('click', () => this.exportCsv());
 
     // 기본 날짜 범위: 최근 30일
@@ -27,7 +27,7 @@ const AuditView = {
     content.innerHTML = `
       <div class="loading-state">
         <div class="loading-spinner"></div>
-        <span>변경 이력 불러오는 중...</span>
+        <span>변경 이력을 불러오고 있습니다</span>
       </div>
     `;
 
@@ -66,24 +66,23 @@ const AuditView = {
       return `<span class="badge ${map[action] || ''}">${label[action] || action}</span>`;
     };
 
-    // 필터 바 — CSS 클래스 기반, 인라인 light 색상 제거
+    // 필터 바 - CSS 클래스 기반, 인라인 light 색상 제거
     const filterHtml = `
       <div class="filter-bar">
-        <label style="font-size:12px;color:var(--color-text-muted)">대상:</label>
+        <label style="font-size:var(--vn-text-body-sm-size);color:var(--color-text-muted)">대상:</label>
         <select id="f-table">
           <option value="">전체</option>
           ${tables.map(t => `<option value="${t.key}" ${this.filterTable===t.key?'selected':''}>${t.label}</option>`).join('')}
         </select>
-        <label style="font-size:12px;color:var(--color-text-muted);margin-left:8px">작업자:</label>
+        <label style="font-size:var(--vn-text-body-sm-size);color:var(--color-text-muted);margin-left:8px">작업자:</label>
         <select id="f-user">
           <option value="">전체</option>
           ${App.users.map(u => `<option value="${u.id}" ${this.filterUser==u.id?'selected':''}>${escHtml(u.name)}</option>`).join('')}
         </select>
-        <label style="font-size:12px;color:var(--color-text-muted);margin-left:8px">기간:</label>
+        <label style="font-size:var(--vn-text-body-sm-size);color:var(--color-text-muted);margin-left:8px">기간:</label>
         <input type="date" id="f-from" value="${this.dateFrom}">
         <span style="color:var(--color-text-hint)">~</span>
         <input type="date" id="f-to" value="${this.dateTo}">
-        <button class="btn btn-default" id="f-search" style="font-size:12px;padding:4px 12px;">조회</button>
       </div>
     `;
 
@@ -121,8 +120,8 @@ const AuditView = {
                 <td>${escHtml(tableLabel)}</td>
                 <td>${escHtml(log.record_id)}</td>
                 <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(summary)}</td>
-                <td><button class="btn btn-default" data-detail-idx="${log.id}" style="font-size:11px;padding:2px 8px">보기</button></td>
-                ${isAdmin ? `<td><button class="btn btn-default" data-restore-log="${log.id}" style="font-size:11px;padding:2px 8px;color:var(--color-primary)">복구</button></td>` : ''}
+                <td><button class="vn-btn vn-btn--sm" data-detail-idx="${log.id}">보기</button></td>
+                ${isAdmin ? `<td><button class="vn-btn vn-btn--sm" data-restore-log="${log.id}" style="color:var(--color-primary)">복구</button></td>` : ''}
               </tr>
             `;
           }).join('')}
@@ -134,7 +133,7 @@ const AuditView = {
           <svg width="48" height="48" viewBox="0 0 16 16" fill="none"><path d="M3 2h10a1 1 0 011 1v10a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" stroke-width="1"/><path d="M5 6h6M5 9h6M5 12h3" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
         </div>
         <div class="empty-state-title">변경 이력이 없습니다</div>
-        <div class="empty-state-desc">조회 기간 또는 필터를 변경해보세요</div>
+        <div class="empty-state-desc">조회 기간이나 필터를 바꿔 주세요</div>
       </div>
     `;
 
@@ -143,31 +142,28 @@ const AuditView = {
     let paginationHtml = '';
     if (totalPages > 1) {
       paginationHtml = '<div class="pagination">';
-      paginationHtml += `<button class="page-btn" ${this.page <= 1 ? 'disabled' : ''} data-page="${this.page - 1}">◀</button>`;
+      paginationHtml += `<button class="page-btn" ${this.page <= 1 ? 'disabled' : ''} data-page="${this.page - 1}" aria-label="이전 쪽"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>`;
       for (let i = 1; i <= totalPages && i <= 10; i++) {
         paginationHtml += `<button class="page-btn ${this.page === i ? 'active' : ''}" data-page="${i}">${i}</button>`;
       }
-      paginationHtml += `<button class="page-btn" ${this.page >= totalPages ? 'disabled' : ''} data-page="${this.page + 1}">▶</button>`;
+      paginationHtml += `<button class="page-btn" ${this.page >= totalPages ? 'disabled' : ''} data-page="${this.page + 1}" aria-label="다음 쪽"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>`;
       paginationHtml += '</div>';
     }
 
     content.innerHTML = filterHtml + tableHtml + paginationHtml;
 
     // 이벤트
-    document.getElementById('f-search')?.addEventListener('click', () => {
+    // 필터와 기간은 바꾸는 즉시 적용한다(service-shell.md 4절). [조회] 버튼 없음
+    const applyFilters = () => {
       this.filterTable = document.getElementById('f-table').value || null;
       this.filterUser = document.getElementById('f-user').value || null;
       this.dateFrom = document.getElementById('f-from').value || null;
       this.dateTo = document.getElementById('f-to').value || null;
       this.page = 1;
       this.render();
-    });
-
-    // 조회 입력에서 엔터 키 처리
-    content.querySelectorAll('#f-from, #f-to').forEach(el => {
-      el.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') document.getElementById('f-search')?.click();
-      });
+    };
+    content.querySelectorAll('#f-table, #f-user, #f-from, #f-to').forEach(el => {
+      el.addEventListener('change', applyFilters);
     });
 
     content.querySelectorAll('.page-btn[data-page]').forEach(btn => {
@@ -194,13 +190,13 @@ const AuditView = {
     content.querySelectorAll('[data-restore-log]').forEach(btn => {
       btn.addEventListener('click', async () => {
         const logId = btn.dataset.restoreLog;
-        const confirmed = await App.confirm('이 변경 사항을 복구하시겠습니까? 현재 데이터가 변경될 수 있습니다.');
+        const confirmed = await App.confirm('이 변경 사항을 복구할까요? 현재 데이터가 바뀝니다.', { confirmLabel: '복구', confirmClass: 'vn-btn vn-btn--primary' });
         if (!confirmed) return;
         try {
           btn.disabled = true;
-          btn.textContent = '복구 중...';
+          btn.textContent = '복구하고 있습니다';
           const res = await API.post(`/audit/${logId}/restore`, {});
-          App.toast(res.message || '복구되었습니다.', 'success');
+          App.toast(res.message || '복구됐습니다.', 'success');
           await this.loadData();
           this.renderTable(content);
         } catch (err) {
@@ -229,7 +225,7 @@ const AuditView = {
       if (['updated_at', 'created_at', 'id'].includes(key)) continue;
       if (JSON.stringify(ov[key]) !== JSON.stringify(nv[key])) {
         const label = key === 'status' ? '상태' : key === 'title' ? '제목' : key;
-        changes.push(`${label}: ${ov[key] || '-'} → ${nv[key] || '-'}`);
+        changes.push(`${label}: ${ov[key] || '-'} -> ${nv[key] || '-'}`);
       }
     }
     return changes.join(', ') || '변경 사항 없음';
@@ -240,15 +236,15 @@ const AuditView = {
     overlay.className = 'popover-overlay';
     overlay.innerHTML = `
       <div class="popover">
-        <button class="popover-close">✕</button>
+        <button class="popover-close" aria-label="닫기"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button>
         <div class="popover-title">변경 상세</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
           <div>
-            <div style="font-size:12px;font-weight:500;margin-bottom:8px;color:var(--color-text-muted)">변경 전</div>
+            <div style="font-size:var(--vn-text-body-sm-size);font-weight:500;margin-bottom:8px;color:var(--color-text-muted)">변경 전</div>
             <pre>${escHtml(detail.old ? JSON.stringify(detail.old, null, 2) : '(없음)')}</pre>
           </div>
           <div>
-            <div style="font-size:12px;font-weight:500;margin-bottom:8px;color:var(--color-text-muted)">변경 후</div>
+            <div style="font-size:var(--vn-text-body-sm-size);font-weight:500;margin-bottom:8px;color:var(--color-text-muted)">변경 후</div>
             <pre>${escHtml(detail.new ? JSON.stringify(detail.new, null, 2) : '(없음)')}</pre>
           </div>
         </div>

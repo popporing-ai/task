@@ -2,11 +2,11 @@
 const CalendarView = {
   // 빌트인 폴백 (API 로드 실패 시 사용)
   EVENT_COLORS: {
-    general:       '#4F6EF7',
-    meeting:       '#7B9BFA',
-    business_trip: '#14B8A6',
-    event:         '#F5A623',
-    holiday:       '#9A9BA3',
+    general:       'var(--vn-color-data-cat-1)',
+    meeting:       'var(--vn-color-status-info)',
+    business_trip: 'var(--vn-color-chart-teal)',
+    event:         'var(--vn-color-status-warning)',
+    holiday:       'var(--vn-color-data-neutral)',
   },
   EVENT_TYPE_LABELS: {
     general:       '일반',
@@ -27,9 +27,9 @@ const CalendarView = {
   async render() {
     const content = document.getElementById('content');
     const actions = document.getElementById('topbar-actions');
-    actions.innerHTML = `<button class="btn btn-primary" id="btn-add-event">+ 일정 추가</button>`;
+    actions.innerHTML = `<button class="vn-btn vn-btn--primary" id="btn-add-event"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>일정 추가</button>`;
 
-    content.innerHTML = '<div class="loading-state"><div class="loading-spinner"></div><span>캘린더 불러오는 중...</span></div>';
+    content.innerHTML = '<div class="loading-state"><div class="loading-spinner"></div><span>캘린더를 불러오고 있습니다</span></div>';
 
     document.getElementById('btn-add-event').addEventListener('click', () => this.openForm());
 
@@ -75,10 +75,10 @@ const CalendarView = {
     const navHtml = `
       <div class="calendar-nav">
         <div class="calendar-nav-left">
-          <button class="btn btn-default calendar-nav-btn" id="cal-prev">&lt;</button>
+          <button class="vn-btn calendar-nav-btn" id="cal-prev" aria-label="이전"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
           <span class="calendar-nav-title">${this._year}년 ${monthNames[this._month]}</span>
-          <button class="btn btn-default calendar-nav-btn" id="cal-next">&gt;</button>
-          <button class="btn btn-default calendar-nav-btn" id="cal-today" style="margin-left:8px;">오늘</button>
+          <button class="vn-btn calendar-nav-btn" id="cal-next" aria-label="다음"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          <button class="vn-btn calendar-nav-btn" id="cal-today" style="margin-left:8px;">오늘</button>
         </div>
         <div class="calendar-nav-right">
           <div class="calendar-view-toggle">
@@ -288,7 +288,7 @@ const CalendarView = {
       });
     });
 
-    // 날짜 셀 클릭 → 일정 추가
+    // 날짜 셀 클릭 -> 일정 추가
     document.querySelectorAll('.calendar-day, .week-view-cell').forEach(cell => {
       cell.addEventListener('click', (e) => {
         if (e.target.closest('.calendar-event') || e.target.closest('.calendar-event-more')) return;
@@ -297,7 +297,7 @@ const CalendarView = {
       });
     });
 
-    // 이벤트 pill 클릭 → 상세 팝오버
+    // 이벤트 pill 클릭 -> 상세 팝오버
     document.querySelectorAll('.calendar-event[data-event-id]').forEach(pill => {
       pill.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -314,7 +314,7 @@ const CalendarView = {
     const typeLabel = this.EVENT_TYPE_LABELS[ev.event_type] || ev.event_type;
     const color = ev.color || this.EVENT_COLORS[ev.event_type] || this.EVENT_COLORS.general;
     const assigneeName = ev.assignee_name || '미지정';
-    // 날짜·시간 안전 슬라이스 (DB ISO timestamp 대응)
+    // 날짜, 시간 안전 슬라이스 (DB ISO timestamp 대응)
     const ymd = (v) => v ? String(v).slice(0, 10) : '';
     const hhmm = (v) => v ? String(v).slice(0, 5) : '';
     const sDate = ymd(ev.start_date);
@@ -328,24 +328,24 @@ const CalendarView = {
     overlay.className = 'popover-overlay';
     overlay.innerHTML = `
       <div class="popover" style="max-width:380px;width:90%;">
-        <button class="popover-close" title="닫기">×</button>
+        <button class="popover-close" title="닫기" aria-label="닫기"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button>
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-right:24px;">
           <span style="width:10px;height:10px;border-radius:50%;background:${color};flex-shrink:0;"></span>
-          <span style="font-size:17px;font-weight:700;letter-spacing:-0.02em;line-height:1.3;">${escHtml(ev.title)}</span>
+          <span style="font-size:var(--vn-text-heading-1-size);font-weight:700;letter-spacing:-0.02em;line-height:1.3;">${escHtml(ev.title)}</span>
         </div>
         <div style="margin-bottom:14px;display:flex;gap:6px;flex-wrap:wrap;">
-          <span class="badge" style="background:${color}22;color:${color};">${escHtml(typeLabel)}</span>
-          ${ev.is_public ? `<span class="badge" style="background:#E6F4EA;color:#1E883B;">🌐 외부 공개</span>` : ''}
+          <span class="badge" style="background:color-mix(in srgb, ${color} 13%, transparent);color:${color};">${escHtml(typeLabel)}</span>
+          ${ev.is_public ? `<span class="badge" style="background:var(--vn-color-status-success-bg);color:var(--vn-color-status-success);">🌐 외부 공개</span>` : ''}
         </div>
-        ${ev.description ? `<div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:14px;line-height:1.55;white-space:pre-wrap;">${escHtml(ev.description)}</div>` : ''}
-        <div style="font-size:13px;color:var(--color-text-secondary);display:flex;flex-direction:column;gap:8px;background:var(--color-bg-secondary);padding:12px 14px;border-radius:10px;">
-          <div><span style="color:var(--color-text-hint);margin-right:6px;">📅</span> ${escHtml(dateRange || '-')}</div>
-          <div><span style="color:var(--color-text-hint);margin-right:6px;">🕐</span> ${escHtml(timeRange)}</div>
-          <div><span style="color:var(--color-text-hint);margin-right:6px;">👤</span> ${escHtml(assigneeName)}</div>
+        ${ev.description ? `<div style="font-size:var(--vn-text-body-size);color:var(--color-text-secondary);margin-bottom:14px;line-height:1.55;white-space:pre-wrap;">${escHtml(ev.description)}</div>` : ''}
+        <div style="font-size:var(--vn-text-body-size);color:var(--color-text-secondary);display:flex;flex-direction:column;gap:8px;background:var(--color-bg-secondary);padding:12px 14px;border-radius:10px;">
+          <div><span style="color:var(--color-text-hint);margin-right:6px;"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-calendar"/></svg></span> ${escHtml(dateRange || '-')}</div>
+          <div><span style="color:var(--color-text-hint);margin-right:6px;"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-clock"/></svg></span> ${escHtml(timeRange)}</div>
+          <div><span style="color:var(--color-text-hint);margin-right:6px;"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-user"/></svg></span> ${escHtml(assigneeName)}</div>
         </div>
         <div style="display:flex;gap:8px;margin-top:18px;justify-content:flex-end;">
-          <button class="btn btn-default" id="popover-edit-event">수정</button>
-          <button class="btn btn-danger" id="popover-delete-event">삭제</button>
+          <button class="vn-btn" id="popover-edit-event">수정</button>
+          <button class="vn-btn vn-btn--danger" id="popover-delete-event">삭제</button>
         </div>
       </div>
     `;
@@ -363,11 +363,11 @@ const CalendarView = {
     });
 
     overlay.querySelector('#popover-delete-event').addEventListener('click', async () => {
-      const ok = await App.confirm('이 일정을 삭제하시겠습니까?');
+      const ok = await App.confirm('이 일정을 삭제할까요?');
       if (!ok) return;
       try {
         await API.del(`/calendar/${ev.id}`);
-        App.toast('일정이 삭제되었습니다.', 'success');
+        App.toast('일정이 삭제됐습니다.', 'success');
         overlay.remove();
         await this.loadEvents();
         this.renderCalendar();
@@ -404,17 +404,17 @@ const CalendarView = {
         <label>유형</label>
         <div style="display:flex;align-items:center;gap:6px;">
           <select id="cal-type" style="flex:1">${typeOptions}</select>
-          <button type="button" class="btn btn-default" id="btn-inline-add-etype" style="white-space:nowrap;padding:8px 10px;font-size:12px;">+ 신규</button>
+          <button type="button" class="vn-btn vn-btn--sm" id="btn-inline-add-etype"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>추가</button>
         </div>
         <div id="inline-add-etype-area" style="display:none;margin-top:8px;padding:10px 12px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-bg-secondary);">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <input type="text" id="inline-etype-label" placeholder="유형 이름" style="flex:1;min-width:120px;padding:6px 10px;font-size:13px;">
-            <input type="color" id="inline-etype-color" value="#4F6EF7" style="width:36px;height:32px;padding:1px;border-radius:6px;cursor:pointer;background:transparent;border:1px solid var(--color-border);">
-            <button type="button" class="btn btn-primary" id="btn-inline-etype-confirm" style="padding:6px 12px;font-size:12px;">추가</button>
-            <button type="button" class="btn btn-default" id="btn-inline-etype-cancel" style="padding:6px 12px;font-size:12px;">취소</button>
+            <input type="text" id="inline-etype-label" placeholder="유형 이름" style="flex:1;min-width:120px;padding:6px 10px;font-size:var(--vn-text-body-size);">
+            <input type="color" id="inline-etype-color" value="${vnToken('--vn-color-brand-blue')}" style="width:36px;height:32px;padding:1px;border-radius:6px;cursor:pointer;background:transparent;border:1px solid var(--color-border);">
+            <button type="button" class="vn-btn vn-btn--sm" id="btn-inline-etype-cancel">취소</button>
+            <button type="button" class="vn-btn vn-btn--sm vn-btn--primary" id="btn-inline-etype-confirm">추가</button>
           </div>
         </div>
-        <div style="font-size:11px;color:var(--color-text-hint);margin-top:4px;">유형에 따라 색상이 자동 적용됩니다.</div>
+        <div style="font-size:var(--vn-text-caption-size);color:var(--color-text-hint);margin-top:4px;">유형에 따라 색상이 자동 적용됩니다.</div>
       </div>
       <div class="form-row">
         <div class="form-group">
@@ -453,7 +453,7 @@ const CalendarView = {
           <span class="cal-allday-switch"></span>
           <span class="cal-allday-text">외부 공개 (다른 부서 공유 캘린더에 노출)</span>
         </label>
-        <div style="font-size:11px;color:var(--color-text-hint);margin-top:4px;">켜면 로그인 없이 볼 수 있는 공유 URL(/task/calendar)에 이 일정이 표시됩니다.</div>
+        <div style="font-size:var(--vn-text-caption-size);color:var(--color-text-hint);margin-top:4px;">켜면 로그인 없이 볼 수 있는 공유 URL(/task/calendar)에 이 일정이 표시됩니다.</div>
       </div>
     `;
 
@@ -489,10 +489,10 @@ const CalendarView = {
       try {
         if (isEdit) {
           await API.put(`/calendar/${event.id}`, data);
-          App.toast('일정이 수정되었습니다.', 'success');
+          App.toast('일정이 수정됐습니다.', 'success');
         } else {
           await API.post('/calendar', data);
-          App.toast('일정이 생성되었습니다.', 'success');
+          App.toast('일정이 생성됐습니다.', 'success');
         }
         await this.loadEvents();
         this.renderCalendar();
@@ -501,7 +501,7 @@ const CalendarView = {
         if (pendingEventTypeReview) {
           const review = pendingEventTypeReview;
           pendingEventTypeReview = null;
-          const ok = await App.confirm(`방금 추가한 일정 유형 "${review.label}"의 세부 설정을 설정 화면에서 확인하시겠어요?`, { confirmLabel: '확인', confirmClass: 'btn btn-primary' });
+          const ok = await App.confirm(`방금 추가한 일정 유형 "${review.label}"의 세부 설정을 설정 화면에서 확인할까요?`, { confirmLabel: '설정 열기', confirmClass: 'vn-btn vn-btn--primary' });
           if (ok) {
             SettingsView.focusEntity = { type: 'eventType', id: review.id };
             App.navigate('settings');
@@ -533,7 +533,7 @@ const CalendarView = {
       if (!label) { App.toast('유형 이름을 입력해주세요.', 'error'); return; }
       try {
         const res = await API.post('/calendar/event-types', { label, color });
-        App.toast(`"${res.data.label}" 유형이 추가되었습니다.`, 'success');
+        App.toast(`"${res.data.label}" 유형이 추가됐습니다.`, 'success');
         // 이벤트 유형 캐시 갱신
         await this.loadEventTypes();
         // select 옵션 갱신 (새 유형 선택)
@@ -561,7 +561,7 @@ const CalendarView = {
     });
   },
 
-  // 유틸: 주간 뷰 — 특정 날짜+시간대의 이벤트
+  // 유틸: 주간 뷰 - 특정 날짜+시간대의 이벤트
   _getEventsForDateHour(dateStr, hour) {
     return this._events.filter(ev => {
       const start = ev.start_date?.slice(0, 10);
@@ -578,7 +578,7 @@ const CalendarView = {
     });
   },
 
-  // 유틸: Date → 'YYYY-MM-DD'
+  // 유틸: Date -> 'YYYY-MM-DD'
   _toDateStr(date) {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, '0');
